@@ -1284,3 +1284,8 @@ body.is-zen section[aria-labelledby="ear-trainer-heading"] {
     color: #000;
   }
 }
+
+/* Fase 7 v1.1.0 — Manual Duplo */
+.micro-keyboard-svg.is-dual-manual {
+  max-width: 720px;
+}

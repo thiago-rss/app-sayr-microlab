@@ -24,6 +24,7 @@ const jsFiles = [
   'js/theory/microEarTrainer.js',
   'js/theory/hardwarePro.js',
   'js/theory/teacherAndSheets.js',
+  'js/theory/studentSessionReport.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -40,7 +41,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.0.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.1.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -305,6 +306,29 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.equal(sheet.rows.length, 12);
   assert.equal(sheet.rows[0].cents, 100);
   console.log('  ✓ Fase 6 v1.0.0 (Modo Professor .sayrpack teacher-assignment e Prancha Imprimível) validada');
+}
+
+
+// 15. Dual Manual e Relatorio do Aluno .sayrpack (v1.1.0)
+{
+  const repMod = await import(new URL('../js/theory/studentSessionReport.js', import.meta.url).href);
+  const kbMod = await import(new URL('../js/ui/keyboardRenderer.js', import.meta.url).href);
+  assert.equal(kbMod.resolveVisualKeyboardModel({ visualModel: 'dual_manual' }), 'dual_manual');
+  const rep = repMod.buildStudentSessionReport({
+    studentName: 'Ana',
+    systemLabel: 'Meantone 1/4-Coma',
+    temperamentId: 'meantone_quarter',
+    rootPc: 0,
+    a4Hz: 440,
+    timbre: 'grand_piano',
+    earStats: { total: 4, correctCount: 3, streak: 2, bestStreak: 2, accuracyPct: 75 },
+    micCapturedCount: 6,
+    customBanksCount: 1
+  });
+  assert.equal(rep.schema, 'sayrpack/v1');
+  assert.equal(rep.kind, 'student-report');
+  assert.equal(rep.summary.earTrainer.accuracyPct, 75);
+  console.log('  ✓ Fase 7 v1.1.0 (Dual Manual e Relatório do Aluno .sayrpack student-report) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

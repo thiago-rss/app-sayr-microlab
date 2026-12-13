@@ -15,7 +15,7 @@ const fmtC = (c) => {
 
 export function resolveVisualKeyboardModel(opts = {}) {
   const pref = opts.visualModel || 'auto';
-  if (pref === 'piano12' || pref === 'tet24' || pref === 'tet32' || pref === 'edo_keys' || pref === 'isomorphic' || pref === 'harmonic_table' || pref === 'janko') return pref;
+  if (pref === 'piano12' || pref === 'tet24' || pref === 'tet32' || pref === 'edo_keys' || pref === 'isomorphic' || pref === 'harmonic_table' || pref === 'janko' || pref === 'dual_manual') return pref;
   if (opts.compareEqual12Tet) return 'piano12';
   if (opts.customScl && opts.customScl.ok) {
     if (opts.customScl.degreeCount === 24) return 'tet24';
@@ -440,6 +440,98 @@ function renderExtraIsomorphicKeyboard(container, opts, variant) {
   container.replaceChildren(svg);
 }
 
+
+function renderDualManualKeyboard(container, opts) {
+  const { startMidi, keyCount, tuningTable, equal12Table, rootPc, activeMidis, wolfPcs = new Set(), onNoteDown, onNoteUp } = opts;
+  const endMidi = Math.min(127, startMidi + octavesOf(keyCount) * 12 - 1);
+  const whites = [];
+  const blacks = [];
+  let whiteIdx = 0;
+  for (let m = startMidi; m <= endMidi; m += 1) {
+    if (BLACK_PCS.has(m % 12)) blacks.push({ midi: m, afterWhiteIdx: whiteIdx });
+    else { whites.push({ midi: m, whiteIdx }); whiteIdx += 1; }
+  }
+
+  const wW = 48;
+  const wH = 128;
+  const bW = 30;
+  const bH = 76;
+  const gapY = 14;
+  const totalW = Math.max(1, whites.length) * wW;
+  const totalH = wH * 2 + gapY;
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+  svg.setAttribute('class', 'micro-keyboard-svg is-dual-manual');
+  svg.setAttribute('data-manual-mode', 'dual');
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', 'Dual Manual Comparison Keyboard (Upper Active / Lower 12-TET)');
+
+  const drawManual = (yTop, tableRef, manualTag) => {
+    for (const w of whites) {
+      const info = tableRef?.[w.midi];
+      const freqHz = info ? info.freqHz : 261.63;
+      const cents = info ? info.centsFrom12Tet : 0;
+      const noteName = info ? info.noteName : ('#' + w.midi);
+      const isRoot = (w.midi % 12) === rootPc;
+      const isActive = Boolean(activeMidis && activeMidis.has(w.midi));
+
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', String(w.whiteIdx * wW + 1));
+      rect.setAttribute('y', String(yTop));
+      rect.setAttribute('width', String(wW - 2));
+      rect.setAttribute('height', String(wH));
+      rect.setAttribute('rx', '5');
+      rect.dataset.midi = String(w.midi);
+      rect.dataset.manual = manualTag;
+      rect.setAttribute('class', ['key-white', isRoot ? 'is-root' : '', isActive ? 'is-active' : ''].filter(Boolean).join(' '));
+      bindPtr(rect, { midi: w.midi, freqHz, centsFrom12Tet: cents, noteName }, onNoteDown, onNoteUp);
+      svg.append(rect);
+
+      const lbl = document.createElementNS(SVG_NS, 'text');
+      lbl.setAttribute('x', String(w.whiteIdx * wW + wW / 2));
+      lbl.setAttribute('y', String(yTop + wH - 22));
+      lbl.setAttribute('class', 'key-label-white');
+      lbl.textContent = noteName;
+      svg.append(lbl);
+
+      const cLbl = document.createElementNS(SVG_NS, 'text');
+      cLbl.setAttribute('x', String(w.whiteIdx * wW + wW / 2));
+      cLbl.setAttribute('y', String(yTop + wH - 8));
+      cLbl.setAttribute('class', 'key-cents-white');
+      cLbl.textContent = fmtC(cents);
+      svg.append(cLbl);
+    }
+
+    for (const b of blacks) {
+      const info = tableRef?.[b.midi];
+      const freqHz = info ? info.freqHz : 277.18;
+      const cents = info ? info.centsFrom12Tet : 0;
+      const noteName = info ? info.noteName : ('#' + b.midi);
+      const isRoot = (b.midi % 12) === rootPc;
+      const isWolf = manualTag === 'upper' && wolfPcs.has(b.midi % 12);
+      const isActive = Boolean(activeMidis && activeMidis.has(b.midi));
+      const x = b.afterWhiteIdx * wW - bW / 2;
+
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', String(x));
+      rect.setAttribute('y', String(yTop));
+      rect.setAttribute('width', String(bW));
+      rect.setAttribute('height', String(bH));
+      rect.setAttribute('rx', '4');
+      rect.dataset.midi = String(b.midi);
+      rect.dataset.manual = manualTag;
+      rect.setAttribute('class', ['key-black', isRoot ? 'is-root' : '', isWolf ? 'is-wolf' : '', isActive ? 'is-active' : ''].filter(Boolean).join(' '));
+      bindPtr(rect, { midi: b.midi, freqHz, centsFrom12Tet: cents, noteName }, onNoteDown, onNoteUp);
+      svg.append(rect);
+    }
+  };
+
+  drawManual(0, tuningTable, 'upper');
+  drawManual(wH + gapY, equal12Table || tuningTable, 'lower');
+  container.replaceChildren(svg);
+}
+
 export function renderMicrotonalKeyboard(container, opts) {
   const model = resolveVisualKeyboardModel(opts);
   const activeKeys = opts.activeKeys || new Set();
@@ -450,6 +542,7 @@ export function renderMicrotonalKeyboard(container, opts) {
   if (model === 'isomorphic') { renderIsomorphicVisualKeyboard(container, { ...opts, activeKeys }); return model; }
   if (model === 'harmonic_table') { renderExtraIsomorphicKeyboard(container, { ...opts, activeKeys }, 'harmonic_table'); return model; }
   if (model === 'janko') { renderExtraIsomorphicKeyboard(container, { ...opts, activeKeys }, 'janko'); return model; }
+  if (model === 'dual_manual') { renderDualManualKeyboard(container, opts); return model; }
 
   const { startMidi, keyCount, tuningTable, rootPc, activeMidis, wolfPcs = new Set(), onNoteDown, onNoteUp } = opts;
   const endMidi = Math.min(127, startMidi + octavesOf(keyCount) * 12 - 1);

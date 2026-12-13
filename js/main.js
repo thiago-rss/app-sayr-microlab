@@ -80,6 +80,7 @@ import {
   buildPrintableSheetModel
 } from './theory/teacherAndSheets.js';
 import { renderPrintableSheetView } from './ui/printableSheetView.js';
+import { buildStudentSessionReport } from './theory/studentSessionReport.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STORAGE_LANG = 'sayr_microlab_lang_v1';
@@ -140,6 +141,7 @@ const state = {
   orientalBanks: loadSavedOrientalBanks(),
   assignmentTplId: ASSIGNMENT_TEMPLATES[0].id,
   assignmentTitle: '',
+  studentName: '',
   orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   /** @type {ReturnType<typeof parseScalaScl> | null} */
   customScl: null,
@@ -1165,7 +1167,7 @@ function renderAll() {
   setText('lbl-visual-kb', c.lblVisualKb);
   setText('lbl-range', c.lblRange);
   const selVis = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-visual-kb'));
-  if (selVis && selVis.options.length >= 8) {
+  if (selVis && selVis.options.length >= 9) {
     selVis.options[0].textContent = c.visAuto;
     selVis.options[1].textContent = c.vis12;
     selVis.options[2].textContent = c.vis24;
@@ -1174,6 +1176,7 @@ function renderAll() {
     selVis.options[5].textContent = c.visIso;
     selVis.options[6].textContent = c.visHarmonic;
     selVis.options[7].textContent = c.visJanko;
+    selVis.options[8].textContent = c.visDual;
     selVis.value = state.visualKeyboardModel;
   }
   document.body.classList.toggle('is-zen', state.zenMode);
@@ -1219,8 +1222,11 @@ function renderAll() {
   setText('lbl-assignment-tpl', c.lblAssignmentTpl);
   setText('btn-export-assignment', c.btnExportAssignment);
   setText('btn-print-sheet', c.btnPrintSheet);
+  setText('btn-export-student-report', c.btnExportStudentReport);
   const asgInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-assignment-title'));
   if (asgInp) asgInp.placeholder = c.inpAssignmentPlaceholder;
+  const stuInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-student-name'));
+  if (stuInp) stuInp.placeholder = c.inpStudentPlaceholder;
   const bankInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-oriental-bank-name'));
   if (bankInp) bankInp.placeholder = c.orientalBankPlaceholder;
   const selVel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-velocity-curve'));
@@ -1496,7 +1502,8 @@ const commandPalette = new MicroCommandPalette({
       ['edo_keys', c.visEdo],
       ['isomorphic', c.visIso],
       ['harmonic_table', c.visHarmonic],
-      ['janko', c.visJanko]
+      ['janko', c.visJanko],
+      ['dual_manual', c.visDual]
     ];
     for (const [id, label] of visModels) {
       items.push({
@@ -1971,6 +1978,40 @@ function bindEvents() {
   document.getElementById('btn-print-sheet')?.addEventListener('click', () => {
     renderTeacherAndSheetSection();
     window.print();
+  });
+
+  const inpStu = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-student-name'));
+  inpStu?.addEventListener('input', () => {
+    state.studentName = inpStu.value;
+  });
+
+  document.getElementById('btn-export-student-report')?.addEventListener('click', () => {
+    const c = getMicroCopy(state.lang);
+    const temp = getTemperamentById(state.temperamentId);
+    const sysLabel = state.compareEqual12Tet
+      ? '12-TET (A/B)'
+      : state.customScl
+        ? state.customScl.description
+        : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
+    const stu = (inpStu?.value || state.studentName || 'Student').trim();
+    const report = buildStudentSessionReport({
+      studentName: stu,
+      systemLabel: sysLabel,
+      temperamentId: state.temperamentId,
+      rootPc: state.rootPc,
+      a4Hz: state.a4Hz,
+      timbre: state.timbre,
+      earStats: state.earStats,
+      micCapturedCount: state.micSamplesHz.length,
+      customBanksCount: state.orientalBanks.length
+    });
+    downloadTextFile(
+      'report-' + stu.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.sayrpack',
+      JSON.stringify(report, null, 2),
+      'application/json'
+    );
+    const note = document.getElementById('assignment-status-note');
+    if (note) note.textContent = c.studentReportExportedMsg + ' (' + report.student + ')';
   });
 
   document.getElementById('btn-save-oriental-bank')?.addEventListener('click', () => {

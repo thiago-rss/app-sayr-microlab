@@ -7,6 +7,10 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    visDual: 'Manual Duplo (Ativo / 12-TET)',
+    inpStudentPlaceholder: 'Nome do aluno (ex.: Ana)',
+    btnExportStudentReport: 'Exportar Relatório .sayrpack',
+    studentReportExportedMsg: 'Relatório do aluno .sayrpack exportado.',
     teacherSheetHeading: 'Modo Professor (.sayrpack) & Pranchas Imprimíveis',
     teacherSheetHint: 'Gere tarefas docentes em .sayrpack e pranchas de estudo CSP-safe prontas para impressão.',
     lblAssignmentTpl: 'Modelo de Tarefa',
@@ -159,9 +163,13 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.0.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    visDual: 'Dual Manual (Active / 12-TET)',
+    inpStudentPlaceholder: 'Student name (e.g. Ana)',
+    btnExportStudentReport: 'Export Student .sayrpack',
+    studentReportExportedMsg: 'Student .sayrpack report exported.',
     teacherSheetHeading: 'Teacher Mode (.sayrpack) & Printable Sheets',
     teacherSheetHint: 'Build .sayrpack assignments and CSP-safe printable study sheets for class or offline practice.',
     lblAssignmentTpl: 'Assignment Template',
@@ -314,9 +322,13 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.0.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    visDual: 'Manual Doble (Activo / 12-TET)',
+    inpStudentPlaceholder: 'Nombre del alumno (ej. Ana)',
+    btnExportStudentReport: 'Exportar Informe .sayrpack',
+    studentReportExportedMsg: 'Informe del alumno .sayrpack exportado.',
     teacherSheetHeading: 'Modo Profesor (.sayrpack) y Láminas Imprimibles',
     teacherSheetHint: 'Crea tareas docentes en .sayrpack y láminas de estudio CSP-safe listas para imprimir.',
     lblAssignmentTpl: 'Plantilla de Tarea',
@@ -469,9 +481,13 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.0.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    visDual: 'Double Clavier (Actif / 12-TET)',
+    inpStudentPlaceholder: 'Nom de l élève (ex. Ana)',
+    btnExportStudentReport: 'Exporter Bilan .sayrpack',
+    studentReportExportedMsg: 'Bilan élève .sayrpack exporté.',
     teacherSheetHeading: 'Mode Professeur (.sayrpack) & Fiches Imprimables',
     teacherSheetHint: 'Créez des devoirs .sayrpack et des fiches d étude CSP-safe prêtes à l impression.',
     lblAssignmentTpl: 'Modèle de Devoir',
@@ -624,9 +640,13 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.0.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    visDual: 'لوحة مزدوجة (نشط / 12-TET)',
+    inpStudentPlaceholder: 'اسم الطالب (مثال: سارة)',
+    btnExportStudentReport: 'تصدير تقرير .sayrpack',
+    studentReportExportedMsg: 'تم تصدير تقرير الطالب .sayrpack.',
     teacherSheetHeading: 'وضع المعلّم (.sayrpack) ولوحات الطباعة',
     teacherSheetHint: 'أنشئ واجبات دراسية بصيغة .sayrpack ولوحات تعليمية آمنة للطباعة.',
     lblAssignmentTpl: 'قالب الواجب',
@@ -779,9 +799,13 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.0.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    visDual: 'Çift Klavye (Aktif / 12-TET)',
+    inpStudentPlaceholder: 'Öğrenci adı (örn. Elif)',
+    btnExportStudentReport: 'Öğrenci .sayrpack Raporu',
+    studentReportExportedMsg: 'Öğrenci .sayrpack raporu dışa aktarıldı.',
     teacherSheetHeading: 'Öğretmen Modu (.sayrpack) & Yazdırılabilir Tablolar',
     teacherSheetHint: 'Yazdırmaya hazır .sayrpack ödevleri ve CSP uyumlu çalışma tabloları oluşturun.',
     lblAssignmentTpl: 'Ödev Şablonu',
@@ -934,7 +958,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.0.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

@@ -395,6 +395,23 @@ try {
   assert.equal(wave10.hasPrintBtn, true, 'Botoes de exportar tarefa .sayrpack e imprimir prancha devem existir');
   console.log('  ✓ Fase 6 v1.0.0: Prancha Imprimível (' + wave10.sheetRowCount + ' graus) e Modo Professor validados');
 
+
+  // Fase 7 v1.1.0: Manual Duplo & Relatorio do Aluno (.sayrpack)
+  const wave11 = await evalJs(`(() => {
+    const selVis = document.getElementById('sel-visual-kb');
+    if (selVis) {
+      selVis.value = 'dual_manual';
+      selVis.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const dualManualKeys = document.querySelectorAll('#keyboard-stage svg[data-manual-mode="dual"] rect[data-manual]').length;
+    const hasStudentReportBtn = Boolean(document.getElementById('btn-export-student-report') && document.getElementById('inp-student-name'));
+    return { dualManualKeys, hasStudentReportBtn };
+  })()`);
+
+  assert.ok(wave11.dualManualKeys >= 24, 'Manual Duplo deve renderizar teclas nos manuais superior e inferior');
+  assert.equal(wave11.hasStudentReportBtn, true, 'Controles de Relatorio do Aluno devem existir no DOM');
+  console.log('  ✓ Fase 7 v1.1.0: Manual Duplo (' + wave11.dualManualKeys + ' teclas) e Relatório do Aluno validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));
