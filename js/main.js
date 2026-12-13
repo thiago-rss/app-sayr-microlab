@@ -1,0 +1,1641 @@
+// @ts-check
+/**
+ * main.js — Orquestrador Principal do Sayr MicroLab (Sayr Audio Labs · Fase 1 v0.1.0)
+ */
+import {
+  THEMES,
+  ARCHITECTURES,
+  applyStudioThemeToDom,
+  loadSavedThemePalette,
+  saveThemePalette,
+  normalizeShapeId
+} from './core/themes.js';
+import {
+  NOTE_NAMES_12,
+  HISTORICAL_TEMPERAMENTS,
+  getTemperamentById,
+  parseScalaScl,
+  parseScalaKbm,
+  generateEdoScl,
+  buildMidiTuningTable
+} from './theory/scalaKbm.js';
+import { midiMpeBridge } from './audio/midiMpeBridge.js';
+import { BleMidiBridge, buildMtsOctaveTuning2BytePacket } from './audio/bleMidiBridge.js';
+import { PianoSynthEngine, PIANO_TIMBRES } from './audio/pianoSynthEngine.js';
+import { renderMicrotonalKeyboard, resolveVisualKeyboardModel, updateActiveKeyboardKeys } from './ui/keyboardRenderer.js';
+import { renderPolyphonicAstrolabe, renderBeatingMatrix } from './ui/opticsView.js';
+import { VALID_LANGS, getMicroCopy } from './core/microI18n.js';
+import { encodeSessionHash, decodeSessionHash, buildCrossStudioUrls } from './core/urlState.js';
+import { buildComputerKeyboardMap } from './core/computerKeyboard.js';
+import { MicroCommandPalette } from './ui/commandPalette.js';
+import {
+  exportActiveToScl,
+  exportActiveToKbm,
+  exportActiveScaleToMidiBytes,
+  exportSayrPackJson,
+  parseSayrPackJson
+} from './theory/microExporters.js';
+import { getListenSeeLessons } from './theory/listenSeeLessons.js';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const STORAGE_LANG = 'sayr_microlab_lang_v1';
+const STORAGE_ARCH = 'sayr_arch_shape_v1';
+
+const ORIENTAL_PRESETS = Object.freeze([
+  { id: 'reset', label: 'Reset', offsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+  { id: 'rast_c', label: 'Rast (C)', offsets: [0, 0, 0, 0, -50, 0, 0, 0, 0, 0, 0, -50] },
+  { id: 'bayati_d', label: 'Bayati (D)', offsets: [0, 0, 0, 0, -50, 0, 0, 0, 0, 0, 0, 0] },
+  { id: 'saba_d', label: 'Saba (D)', offsets: [0, 0, 0, 0, -50, 0, 0, 0, 0, 0, 0, 0] },
+  { id: 'sikah_e', label: 'Sikah (E½b)', offsets: [0, 0, 0, 0, -50, 0, 0, 0, 0, 0, 0, -50] },
+  { id: 'hijaz_d', label: 'Hijaz (D)', offsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -50] }
+]);
+
+const pressedPcCodes = new Map();
+
+const state = {
+  lang: 'pt',
+  themeId: 'damascus_oud',
+  archId: 'fluid',
+  temperamentId: 'meantone_quarter',
+  entityId: 'rast',
+  rootPc: 0,
+  a4Hz: 440,
+  timbre: 'grand_piano',
+  stretchEnabled: false,
+  compareEqual12Tet: false,
+  sustain: false,
+  startMidi: 48,
+  keyCount: 12,
+  visualKeyboardModel: 'auto',
+  activeStepIndices: new Set(),
+  zenMode: false,
+  chordBuilderMode: false,
+  activeLessonId: '',
+  orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  /** @type {ReturnType<typeof parseScalaScl> | null} */
+  customScl: null,
+  /** @type {ReturnType<typeof parseScalaKbm> | null} */
+  customKbm: null,
+  scalaLabel: '',
+  mpeThruEnabled: true,
+  bleConnected: false,
+  bleName: '',
+  /** @type {Set<number>} */
+  activeMidis: new Set(),
+  pcKeyboardEnabled: true,
+  pcKeyboardMode: 'auto',
+  /** @type {ReturnType<typeof buildComputerKeyboardMap> | null} */
+  pcKeyMap: null,
+  /** @type {ReturnType<typeof buildMidiTuningTable>} */
+  tuningTable: []
+};
+
+const synth = new PianoSynthEngine();
+const bleBridge = new BleMidiBridge();
+
+function mkEl(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
+function safeRead(key, fb) {
+  try { return localStorage.getItem(key) || fb; } catch { return fb; }
+}
+
+function safeWrite(key, val) {
+  try { localStorage.setItem(key, val); } catch {}
+}
+
+function createMedallionSvg(accent) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 48 48');
+  svg.setAttribute('width', '36');
+  svg.setAttribute('height', '36');
+  svg.setAttribute('aria-hidden', 'true');
+  const outer = document.createElementNS(SVG_NS, 'polygon');
+  outer.setAttribute('points', '24,3 38.8,9.2 45,24 38.8,38.8 24,45 9.2,38.8 3,24 9.2,9.2');
+  outer.setAttribute('fill', 'none');
+  outer.setAttribute('stroke', accent || 'currentColor');
+  outer.setAttribute('stroke-width', '2.2');
+  const bars = [14, 21, 28];
+  svg.append(outer);
+  for (const x of bars) {
+    const r = document.createElementNS(SVG_NS, 'rect');
+    r.setAttribute('x', String(x));
+    r.setAttribute('y', '15');
+    r.setAttribute('width', '5');
+    r.setAttribute('height', '18');
+    r.setAttribute('rx', '1');
+    r.setAttribute('fill', accent || 'currentColor');
+    svg.append(r);
+  }
+  return svg;
+}
+
+function syncCssVars(themeObj) {
+  const root = document.documentElement;
+  const cs = getComputedStyle(root);
+  const pick = (...names) => {
+    for (const n of names) {
+      const v = cs.getPropertyValue(n).trim();
+      if (v) return v;
+    }
+    return '';
+  };
+  const isLight = themeObj?.mode === 'light' || themeObj?.isLight === true;
+  const bg = pick('--bg-app', '--bg-deep', '--bg-primary') || (isLight ? '#f4efe6' : '#12100d');
+  const surface = pick('--bg-panel', '--bg-card', '--bg-surface') || (isLight ? '#fcf9f2' : '#1b1713');
+  const surface2 = isLight ? '#efe8dc' : '#241f1a';
+  const text = pick('--text-main', '--text-primary') || (isLight ? '#1f1a14' : '#f3ebe0');
+  const muted = pick('--text-secondary', '--text-muted') || (isLight ? '#574c3e' : '#b7aa97');
+  const accent = pick('--accent-gold', '--accent-primary', '--accent') || (themeObj?.swatch?.[1] || '#d4a654');
+  const border = pick('--border-subtle', '--border-color') || (isLight ? 'rgba(31,26,20,0.16)' : 'rgba(243,235,224,0.16)');
+
+  root.style.setProperty('--micro-bg', bg);
+  root.style.setProperty('--micro-surface', surface);
+  root.style.setProperty('--micro-surface-2', surface2);
+  root.style.setProperty('--micro-text', text);
+  root.style.setProperty('--micro-muted', muted);
+  root.style.setProperty('--micro-accent', accent);
+  root.style.setProperty('--micro-accent-fg', isLight ? '#ffffff' : '#12100d');
+  root.style.setProperty('--micro-border', border);
+  root.dataset.microMode = isLight ? 'light' : 'dark';
+}
+
+function recomputeTuningTable() {
+  if (state.compareEqual12Tet) {
+    state.tuningTable = buildMidiTuningTable({
+      temperamentId: 'equal_12tet',
+      a4Hz: state.a4Hz,
+      rootPc: state.rootPc
+    });
+  } else if (state.customScl && state.customScl.ok) {
+    state.tuningTable = buildMidiTuningTable({
+      scl: state.customScl,
+      kbm: state.customKbm,
+      a4Hz: state.a4Hz,
+      rootPc: state.rootPc
+    });
+  } else {
+    state.tuningTable = buildMidiTuningTable({
+      temperamentId: state.temperamentId,
+      a4Hz: state.a4Hz,
+      rootPc: state.rootPc,
+      orientalOffsetsCents: state.orientalOffsets
+    });
+  }
+  synth.retuneActiveVoices(state.tuningTable);
+  rebuildPcKeyMap();
+}
+
+function rebuildPcKeyMap() {
+  state.pcKeyMap = buildComputerKeyboardMap({
+    mode: state.pcKeyboardMode,
+    temperamentId: state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId,
+    startMidi: state.startMidi,
+    a4Hz: state.a4Hz,
+    isCustomScala: Boolean(state.customScl && state.customScl.ok && !state.compareEqual12Tet),
+    degreeCount: state.customScl?.degreeCount || 12,
+    tuningTable: state.tuningTable
+  });
+}
+
+function updateLiveReadout(labelTxt) {
+  const readout = document.getElementById('stage-live-readout');
+  if (readout) readout.textContent = labelTxt || '—';
+}
+
+function formatSingleNoteReadout(noteName, freqHz, centsFrom12Tet, keyCodeLabel = '') {
+  const cSign = centsFrom12Tet >= 0 ? '+' : '';
+  return (keyCodeLabel ? keyCodeLabel + ' · ' : '') + noteName + ' · ' + Number(freqHz).toFixed(2) + ' Hz (' + cSign + centsFrom12Tet + 'c)';
+}
+
+function refreshOptics() {
+  const c = getMicroCopy(state.lang);
+  const activeNotes = Array.from(state.activeMidis)
+    .map((m) => state.tuningTable[m])
+    .filter((entry) => entry && entry.mapped);
+
+  const summary = document.getElementById('beating-summary');
+  if (summary) summary.textContent = activeNotes.length + ' ' + c.notesCount;
+
+  const rootEntry = state.tuningTable[60 + state.rootPc] || state.tuningTable[60];
+  const astroSlot = document.getElementById('astrolabe-slot');
+  if (astroSlot) {
+    renderPolyphonicAstrolabe(astroSlot, activeNotes, rootEntry ? rootEntry.freqHz : 261.63);
+  }
+
+  const beatSlot = document.getElementById('beating-table-slot');
+  if (beatSlot) {
+    renderBeatingMatrix(beatSlot, activeNotes, c);
+  }
+}
+
+function applyVoiceOn(midi, stepIndex, freqHz, velocity, readoutTxt) {
+  state.activeMidis.add(midi);
+  if (typeof stepIndex === 'number') state.activeStepIndices.add(stepIndex);
+  synth.noteOn(midi, freqHz, velocity);
+  if (state.mpeThruEnabled && midiMpeBridge.connected && midiMpeBridge.selectedOutputId) {
+    midiMpeBridge.sendNoteFreq(freqHz, { durationSec: 0.9, velocity, refA4Hz: state.a4Hz });
+  }
+  const stage = document.getElementById('keyboard-stage');
+  if (stage) updateActiveKeyboardKeys(stage, state.activeMidis, state.activeStepIndices);
+  updateActivePcKeyCaps();
+  refreshOptics();
+  updateLiveReadout(readoutTxt);
+}
+
+function triggerMicroPcNoteOn(item, velocity = 0.82) {
+  if (!item || !item.entry) return;
+  const { midi, entry } = item;
+  applyVoiceOn(midi, entry.degree, entry.freqHz, velocity, formatSingleNoteReadout(entry.noteName, entry.freqHz, entry.centsFrom12Tet, item.label));
+}
+
+function triggerVisualKeyDown(payload) {
+  if (!payload || !Number.isFinite(payload.freqHz) || payload.freqHz <= 16) return;
+  if (state.chordBuilderMode) {
+    const hasStep = typeof payload.stepIndex === 'number' && state.activeStepIndices.has(payload.stepIndex);
+    const hasMidi = typeof payload.stepIndex !== 'number' && state.activeMidis.has(payload.midi);
+    if (hasStep || hasMidi) {
+      if (typeof payload.stepIndex === 'number') state.activeStepIndices.delete(payload.stepIndex);
+      state.activeMidis.delete(payload.midi);
+      synth.noteOff(payload.midi);
+      const stage = document.getElementById('keyboard-stage');
+      if (stage) updateActiveKeyboardKeys(stage, state.activeMidis, state.activeStepIndices);
+      updateActivePcKeyCaps();
+      refreshOptics();
+      if (!state.activeMidis.size && !state.activeStepIndices.size) updateLiveReadout('—');
+      return;
+    }
+    synth.setSustain(true);
+  }
+  applyVoiceOn(payload.midi, payload.stepIndex, payload.freqHz, 0.82, formatSingleNoteReadout(payload.noteName || ('#' + payload.midi), payload.freqHz, payload.centsFrom12Tet ?? 0));
+}
+
+function triggerVisualKeyUp(payload) {
+  if (!payload) return;
+  if (state.chordBuilderMode) return;
+  if (typeof payload.stepIndex === 'number') state.activeStepIndices.delete(payload.stepIndex);
+  triggerNoteOff(payload.midi);
+}
+
+function triggerNoteOn(midi, velocity = 0.8, fromExternalMidi = false) {
+  if (midi < 0 || midi > 127) return;
+  const entry = state.tuningTable[midi];
+  if (!entry || !entry.mapped) return;
+  applyVoiceOn(midi, undefined, entry.freqHz, velocity, formatSingleNoteReadout(entry.noteName, entry.freqHz, entry.centsFrom12Tet, fromExternalMidi ? 'MIDI' : ''));
+}
+
+function triggerNoteOff(midi) {
+  synth.noteOff(midi);
+  if (!state.sustain) {
+    state.activeMidis.delete(midi);
+    const stage = document.getElementById('keyboard-stage');
+    if (stage) updateActiveKeyboardKeys(stage, state.activeMidis, state.activeStepIndices);
+    updateActivePcKeyCaps();
+    refreshOptics();
+    if (!state.activeMidis.size && !state.activeStepIndices.size) updateLiveReadout('—');
+  }
+}
+function handleRawMidiBytes(data) {
+  if (!data || data.length < 2) return;
+  const status = data[0] & 0xf0;
+  if (status === 0x90 && data[2] > 0) {
+    triggerNoteOn(data[1], data[2] / 127, true);
+  } else if (status === 0x80 || (status === 0x90 && data[2] === 0)) {
+    triggerNoteOff(data[1]);
+  } else if (status === 0xb0 && data[1] === 64) {
+    const down = data[2] >= 64;
+    state.sustain = down;
+    synth.setSustain(down);
+    if (!down) {
+      state.activeMidis.clear();
+      state.activeStepIndices.clear();
+      const stage = document.getElementById('keyboard-stage');
+      if (stage) updateActiveKeyboardKeys(stage, state.activeMidis, state.activeStepIndices);
+      refreshOptics();
+    }
+    const btnSus = document.getElementById('btn-sustain');
+    if (btnSus) btnSus.setAttribute('aria-pressed', String(down));
+  }
+}
+
+function getWolfPcsForActiveSystem() {
+  const wolf = new Set();
+  if (state.compareEqual12Tet || state.customScl) return wolf;
+  const temp = getTemperamentById(state.temperamentId);
+  if (temp.id === 'meantone_quarter' || temp.id === 'pythagorean') {
+    wolf.add((state.rootPc + 8) % 12);
+    wolf.add((state.rootPc + 3) % 12);
+  } else if (temp.id === 'just_5limit') {
+    wolf.add((state.rootPc + 2) % 12);
+    wolf.add((state.rootPc + 9) % 12);
+  }
+  return wolf;
+}
+
+function renderPcKeyMiniMap() {
+  const slot = document.getElementById('pckey-map-slot');
+  if (!slot) return;
+  if (!state.pcKeyboardEnabled || !state.pcKeyMap) {
+    slot.replaceChildren();
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  const mode = state.pcKeyMap.effectiveMode;
+  const limit = mode === 'piano12' ? 12 : (mode === 'tet32_micro' ? 32 : 24);
+  for (const item of state.pcKeyMap.items.slice(0, limit)) {
+    const cap = mkEl('div', 'pckey-cap');
+    cap.dataset.pckeyCode = item.code;
+    cap.dataset.pckeyMidi = String(item.midi);
+    if (typeof item.entry?.degree === 'number') {
+      cap.dataset.pckeyStep = String(item.entry.degree);
+    }
+    const sub = mode === 'edo_linear' || mode === 'tet32_micro'
+      ? '#' + item.entry.degree
+      : item.entry.noteName;
+    cap.append(mkEl('strong', '', item.label), mkEl('span', '', sub));
+    frag.append(cap);
+  }
+  slot.replaceChildren(frag);
+  updateActivePcKeyCaps();
+}
+
+function updateActivePcKeyCaps() {
+  const hasPcHeld = typeof pressedPcCodes !== 'undefined' && pressedPcCodes.size > 0;
+  const resolvedVis = resolveVisualKeyboardModel({
+    visualModel: state.visualKeyboardModel,
+    temperamentId: state.temperamentId,
+    customScl: state.customScl,
+    compareEqual12Tet: state.compareEqual12Tet
+  });
+  document.querySelectorAll('#pckey-map-slot .pckey-cap').forEach((el) => {
+    const code = el.getAttribute('data-pckey-code') || '';
+    const stepAttr = el.getAttribute('data-pckey-step');
+    const m = Number(el.getAttribute('data-pckey-midi'));
+    let isActive = false;
+    if (hasPcHeld) {
+      isActive = pressedPcCodes.has(code);
+    } else if (resolvedVis !== 'piano12' && stepAttr !== null && stepAttr !== '') {
+      isActive = state.activeStepIndices.has(Number(stepAttr));
+    } else {
+      isActive = state.activeMidis.has(m);
+    }
+    el.classList.toggle('is-active', isActive);
+  });
+}
+function renderStageKeyboard() {
+  rebuildPcKeyMap();
+  const stage = document.getElementById('keyboard-stage');
+  if (!stage) return;
+  const resolvedVis = resolveVisualKeyboardModel({
+    visualModel: state.visualKeyboardModel,
+    temperamentId: state.temperamentId,
+    customScl: state.customScl,
+    compareEqual12Tet: state.compareEqual12Tet
+  });
+  const hintsMap = new Map();
+  if (state.pcKeyboardEnabled && state.pcKeyMap) {
+    for (const item of state.pcKeyMap.items) {
+      if (typeof item.entry?.degree === 'number' && !hintsMap.has(item.entry.degree)) {
+        hintsMap.set(item.entry.degree, item.label);
+      }
+      if (typeof item.midi === 'number' && !hintsMap.has(item.midi)) {
+        hintsMap.set(item.midi, item.label);
+      }
+    }
+  }
+  renderMicrotonalKeyboard(stage, {
+    visualModel: state.visualKeyboardModel,
+    temperamentId: state.temperamentId,
+    customScl: state.customScl,
+    compareEqual12Tet: state.compareEqual12Tet,
+    startMidi: state.startMidi,
+    keyCount: state.keyCount,
+    a4Hz: state.a4Hz,
+    tuningTable: state.tuningTable,
+    rootPc: state.rootPc,
+    activeMidis: state.activeMidis,
+    activeKeys: state.activeStepIndices.size ? state.activeStepIndices : state.activeMidis,
+    wolfPcs: getWolfPcsForActiveSystem(),
+    keyHintsById: state.pcKeyboardEnabled ? hintsMap : null,
+    onNoteDown: (payload) => triggerVisualKeyDown(payload),
+    onNoteUp: (payload) => triggerVisualKeyUp(payload)
+  });
+  renderPcKeyMiniMap();
+
+  const octLbl = document.getElementById('lbl-octave-badge');
+  if (octLbl) {
+    octLbl.textContent = NOTE_NAMES_12[state.startMidi % 12] + (Math.floor(state.startMidi / 12) - 1);
+  }
+}
+function renderOrientalPanel() {
+  const c = getMicroCopy(state.lang);
+  const presetsSlot = document.getElementById('oriental-presets');
+  if (presetsSlot) {
+    const frag = document.createDocumentFragment();
+    ORIENTAL_PRESETS.forEach((p) => {
+      const btn = mkEl('button', 'micro-chip', p.id === 'reset' ? c.presetClear : p.label);
+      btn.type = 'button';
+      btn.dataset.orientalPreset = p.id;
+      btn.addEventListener('click', () => {
+        state.orientalOffsets = [...p.offsets];
+        state.customScl = null;
+        state.scalaLabel = '';
+        recomputeTuningTable();
+        renderAll();
+      });
+      frag.append(btn);
+    });
+    presetsSlot.replaceChildren(frag);
+  }
+
+  const levers = document.getElementById('oriental-levers');
+  if (levers) {
+    const frag = document.createDocumentFragment();
+    for (let pc = 0; pc < 12; pc += 1) {
+      const val = state.orientalOffsets[pc] || 0;
+      const cell = mkEl('div', 'oriental-cell' + (val !== 0 ? ' is-shifted' : ''));
+      cell.append(
+        mkEl('span', 'oriental-note', NOTE_NAMES_12[pc]),
+        mkEl('span', 'oriental-val', (val > 0 ? '+' : '') + val + 'c')
+      );
+      const btns = mkEl('div', 'oriental-btns');
+      const bDown = mkEl('button', 'oriental-step-btn', '-25');
+      bDown.type = 'button';
+      bDown.dataset.orientalDown = String(pc);
+      bDown.addEventListener('click', () => {
+        state.orientalOffsets[pc] = Math.max(-100, (state.orientalOffsets[pc] || 0) - 25);
+        state.customScl = null;
+        recomputeTuningTable();
+        renderAll();
+      });
+      const bUp = mkEl('button', 'oriental-step-btn', '+25');
+      bUp.type = 'button';
+      bUp.dataset.orientalUp = String(pc);
+      bUp.addEventListener('click', () => {
+        state.orientalOffsets[pc] = Math.min(100, (state.orientalOffsets[pc] || 0) + 25);
+        state.customScl = null;
+        recomputeTuningTable();
+        renderAll();
+      });
+      btns.append(bDown, bUp);
+      cell.append(btns);
+      frag.append(cell);
+    }
+    levers.replaceChildren(frag);
+  }
+}
+
+function renderMidiSelectors() {
+  const c = getMicroCopy(state.lang);
+  const st = midiMpeBridge.getStatus();
+  const badge = document.getElementById('midi-status-badge');
+  if (badge) {
+    const active = st.connected || state.bleConnected;
+    badge.textContent = state.bleConnected
+      ? 'BLE: ' + state.bleName
+      : (st.connected ? c.midiConnected + ' (' + st.inputs.length + ' In / ' + st.outputs.length + ' Out)' : c.midiDisconnected);
+    badge.classList.toggle('is-good', active);
+  }
+
+  const selIn = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-midi-in'));
+  if (selIn) {
+    selIn.replaceChildren();
+    if (!st.inputs.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = c.midiNoPorts;
+      selIn.append(opt);
+    } else {
+      st.inputs.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        selIn.append(opt);
+      });
+      selIn.value = st.selectedInputId;
+    }
+  }
+
+  const selOut = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-midi-out'));
+  if (selOut) {
+    selOut.replaceChildren();
+    if (!st.outputs.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = c.midiNoPorts;
+      selOut.append(opt);
+    } else {
+      st.outputs.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        selOut.append(opt);
+      });
+      selOut.value = st.selectedOutputId;
+    }
+  }
+}
+
+function applyVisuals() {
+  const applied = applyStudioThemeToDom(state.themeId, state.archId);
+  state.archId = normalizeShapeId(state.archId);
+  document.documentElement.dataset.shape = state.archId;
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  syncCssVars(applied);
+  saveThemePalette(state.themeId);
+  safeWrite(STORAGE_ARCH, state.archId);
+  safeWrite(STORAGE_LANG, state.lang);
+}
+
+function updateHubLinks() {
+  const urls = buildCrossStudioUrls(state);
+  const map = [
+    ['link-sayr-hub', urls.hub],
+    ['link-oud', urls.oud],
+    ['link-melograph', urls.melograph],
+    ['link-fretlab', urls.fretlab]
+  ];
+  for (const [id, href] of map) {
+    const a = document.getElementById(id);
+    if (a instanceof HTMLAnchorElement) a.href = href;
+  }
+}
+
+
+function triggerFileDownload(filename, data, mime) {
+  const blob = data instanceof Uint8Array ? new Blob([data], { type: mime }) : new Blob([String(data)], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function getActiveExportOpts() {
+  const activeFreqs = Array.from(state.activeMidis)
+    .map((m) => state.tuningTable[m]?.freqHz)
+    .filter((f) => Number.isFinite(f) && f > 20);
+  return {
+    label: state.scalaLabel || state.temperamentId,
+    rootPc: state.rootPc,
+    a4Hz: state.a4Hz,
+    startMidi: state.startMidi,
+    customScl: state.customScl,
+    tuningTable: state.tuningTable,
+    activeFreqs
+  };
+}
+
+function runListenSeeLesson(lesson) {
+  if (!lesson) return;
+  state.activeLessonId = lesson.id;
+  state.compareEqual12Tet = false;
+  state.temperamentId = lesson.temperamentId;
+  state.rootPc = lesson.rootPc;
+  state.orientalOffsets = [...lesson.orientalOffsets];
+  state.visualKeyboardModel = lesson.visualModel;
+
+  if (lesson.edo) {
+    const parsed = parseScalaScl(generateEdoScl(lesson.edo));
+    if (parsed.ok) {
+      state.customScl = parsed;
+      state.scalaLabel = lesson.edo + '-EDO';
+    }
+  } else {
+    state.customScl = null;
+    state.scalaLabel = '';
+  }
+
+  recomputeTuningTable();
+  state.sustain = true;
+  state.chordBuilderMode = true;
+  state.activeMidis.clear();
+  state.activeStepIndices.clear();
+  synth.panicStop();
+  synth.setSustain(true);
+
+  for (const m of lesson.demoMidis) {
+    triggerNoteOn(m, 0.78, false);
+  }
+  renderAll();
+}
+
+function renderListenSeePanel() {
+  const grid = document.getElementById('listen-see-grid');
+  const noteEl = document.getElementById('listen-see-note');
+  if (!grid) return;
+
+  const lessons = getListenSeeLessons(state.lang);
+  const frag = document.createDocumentFragment();
+  let activeLesson = null;
+
+  for (const lesson of lessons) {
+    const isAct = state.activeLessonId === lesson.id;
+    if (isAct) activeLesson = lesson;
+    const btn = mkEl('button', 'micro-lesson-card' + (isAct ? ' is-active' : ''));
+    btn.type = 'button';
+    btn.dataset.lessonId = lesson.id;
+    btn.append(
+      mkEl('span', 'micro-lesson-badge', lesson.badge),
+      mkEl('strong', 'micro-lesson-title', lesson.title)
+    );
+    btn.addEventListener('click', () => runListenSeeLesson(lesson));
+    frag.append(btn);
+  }
+  grid.replaceChildren(frag);
+
+  if (noteEl) {
+    if (activeLesson) {
+      noteEl.hidden = false;
+      noteEl.textContent = activeLesson.title + ' — ' + activeLesson.summary;
+    } else {
+      noteEl.hidden = true;
+      noteEl.textContent = '';
+    }
+  }
+}
+
+function renderAll() {
+  applyVisuals();
+  const c = getMicroCopy(state.lang);
+
+  const setText = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+
+  const medSlot = document.getElementById('micro-medallion-slot');
+  if (medSlot) {
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--micro-accent').trim();
+    medSlot.replaceChildren(createMedallionSvg(accent));
+  }
+
+  setText('lbl-kicker', c.kicker);
+  setText('lbl-title', c.title);
+  setText('btn-toggle-themes', c.themesBtn);
+  setText('lbl-arch', c.lblArch);
+  setText('lbl-themes', c.lblThemes);
+  setText('lbl-temp', c.lblTemp);
+  setText('lbl-root', c.lblRoot);
+  setText('lbl-timbre', c.lblTimbre);
+  setText('lbl-a4', c.lblA4);
+  setText('lbl-visual-kb', c.lblVisualKb);
+  setText('lbl-range', c.lblRange);
+  const selVis = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-visual-kb'));
+  if (selVis && selVis.options.length >= 6) {
+    selVis.options[0].textContent = c.visAuto;
+    selVis.options[1].textContent = c.vis12;
+    selVis.options[2].textContent = c.vis24;
+    selVis.options[3].textContent = c.vis32;
+    selVis.options[4].textContent = c.visEdo;
+    selVis.options[5].textContent = c.visIso;
+    selVis.value = state.visualKeyboardModel;
+  }
+  document.body.classList.toggle('is-zen', state.zenMode);
+  setText('btn-cmd-palette', c.cmdPaletteBtn);
+  setText('cmd-palette-title', c.cmdPaletteTitle);
+  const cmdInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-cmd-search'));
+  if (cmdInp) cmdInp.placeholder = c.cmdPalettePlaceholder;
+  setText('btn-zen-mode', state.zenMode ? c.zenBtnOn : c.zenBtnOff);
+  const btnZen = document.getElementById('btn-zen-mode');
+  if (btnZen) btnZen.setAttribute('aria-pressed', String(state.zenMode));
+  setText('btn-chord-builder', state.chordBuilderMode ? c.chordBuilderOn : c.chordBuilderOff);
+  const btnChord = document.getElementById('btn-chord-builder');
+  if (btnChord) btnChord.setAttribute('aria-pressed', String(state.chordBuilderMode));
+  const selVisListener = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-visual-kb'));
+  if (selVisListener && selVisListener.options.length >= 5) {
+    selVisListener.options[0].textContent = c.visAuto;
+    selVisListener.options[1].textContent = c.vis12;
+    selVisListener.options[2].textContent = c.vis24;
+    selVisListener.options[3].textContent = c.vis32;
+    selVisListener.options[4].textContent = c.visEdo;
+    selVisListener.value = state.visualKeyboardModel;
+  }
+  setText('btn-ab-compare', state.compareEqual12Tet ? c.abEqual : c.abActive);
+  setText('btn-sustain', c.sustainBtn);
+  setText('btn-stretch', c.stretchBtn);
+  setText('btn-play-triad', c.playTriadBtn);
+  setText('btn-panic', c.panicBtn);
+  setText('stage-hint', c.stageHint);
+  setText('oriental-heading', c.orientalHeading);
+  setText('beating-heading', c.beatingHeading);
+  setText('midi-heading', c.midiHeading);
+  setText('scala-heading', c.scalaHeading);
+  setText('btn-connect-usb-midi', c.btnUsbMidi);
+  setText('btn-connect-ble-midi', c.btnBleMidi);
+  setText('btn-midi-mpe-thru', state.mpeThruEnabled ? c.btnMpeThruOn : c.btnMpeThruOff);
+  setText('btn-send-mts', c.btnSendMts);
+  setText('lbl-midi-in', c.lblMidiIn);
+  setText('lbl-midi-out', c.lblMidiOut);
+  setText('btn-clear-scala', c.btnClearScala);
+  setText('lbl-load-scl', c.lblLoadScl);
+  setText('lbl-load-kbm', c.lblLoadKbm);
+  setText('btn-share-session', c.btnShare);
+  setText('btn-export-scl', c.btnExportScl);
+  setText('btn-export-kbm', c.btnExportKbm);
+  setText('btn-export-mid', c.btnExportMid);
+  setText('btn-export-pack', c.btnExportPack);
+  setText('lbl-load-pack', c.lblLoadPack);
+  setText('listen-see-heading', c.listenSeeHeading);
+  setText('listen-see-hint', c.listenSeeHint);
+  setText('btn-listen-see-stop', c.listenSeeStopBtn);
+  setText('lbl-footer', c.footer);
+  setText('btn-pckey-toggle', state.pcKeyboardEnabled ? c.pcKeyOn : c.pcKeyOff);
+  const btnPc = document.getElementById('btn-pckey-toggle');
+  if (btnPc) btnPc.setAttribute('aria-pressed', String(state.pcKeyboardEnabled));
+  const badgePc = document.getElementById('pckey-mode-badge');
+  if (badgePc && state.pcKeyMap) {
+    const em = state.pcKeyMap.effectiveMode;
+    badgePc.textContent = em === 'tet24_micro'
+      ? c.pcKeyBadge24
+      : em === 'tet32_micro'
+        ? c.pcKeyBadge32
+        : em === 'edo_linear'
+          ? c.pcKeyBadgeEdo
+          : c.pcKeyBadgePiano;
+  }
+  const selPcMode = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-pckey-mode'));
+  if (selPcMode && selPcMode.options.length >= 5) {
+    selPcMode.options[0].textContent = c.pcKeyModeAuto;
+    selPcMode.options[1].textContent = c.pcKeyModePiano;
+    selPcMode.options[2].textContent = c.pcKeyMode24;
+    selPcMode.options[3].textContent = c.pcKeyMode32;
+    selPcMode.options[4].textContent = c.pcKeyModeEdo;
+    selPcMode.value = state.pcKeyboardMode;
+  }
+
+  const btnAb = document.getElementById('btn-ab-compare');
+  if (btnAb) btnAb.setAttribute('aria-pressed', String(state.compareEqual12Tet));
+  const btnSus = document.getElementById('btn-sustain');
+  if (btnSus) btnSus.setAttribute('aria-pressed', String(state.sustain));
+  const btnStretch = document.getElementById('btn-stretch');
+  if (btnStretch) btnStretch.setAttribute('aria-pressed', String(state.stretchEnabled));
+  const btnThru = document.getElementById('btn-midi-mpe-thru');
+  if (btnThru) btnThru.setAttribute('aria-pressed', String(state.mpeThruEnabled));
+
+  // Sistema ativo & Quinta do Lobo
+  const temp = getTemperamentById(state.temperamentId);
+  const sysName = state.compareEqual12Tet
+    ? '12-TET (A/B)'
+    : state.customScl
+      ? state.customScl.description + (state.customKbm ? ' + .kbm' : '')
+      : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
+  setText('stage-active-system', sysName);
+
+  const wolfBadge = document.getElementById('stage-wolf-badge');
+  if (wolfBadge) {
+    if (!state.compareEqual12Tet && !state.customScl && temp.wolfInterval) {
+      wolfBadge.hidden = false;
+      wolfBadge.textContent = c.wolfLabel + ': ' + temp.wolfInterval;
+    } else {
+      wolfBadge.hidden = true;
+    }
+  }
+
+  const scalaBadge = document.getElementById('scala-active-badge');
+  if (scalaBadge) {
+    scalaBadge.textContent = state.customScl
+      ? state.customScl.degreeCount + ' deg / ' + Math.round(state.customScl.periodCents) + 'c'
+      : '12-Key';
+  }
+
+  // Idiomas
+  const langRow = document.getElementById('lang-row');
+  if (langRow) {
+    const frag = document.createDocumentFragment();
+    VALID_LANGS.forEach((lg) => {
+      const btn = mkEl('button', 'micro-chip' + (lg === state.lang ? ' is-active' : ''), lg.toUpperCase());
+      btn.type = 'button';
+      btn.dataset.lang = lg;
+      btn.setAttribute('aria-pressed', String(lg === state.lang));
+      btn.addEventListener('click', () => {
+        state.lang = lg;
+        hydrateDynamicSelects();
+        renderAll();
+      });
+      frag.append(btn);
+    });
+    langRow.replaceChildren(frag);
+  }
+
+  // Arquiteturas
+  const archRow = document.getElementById('arch-row');
+  if (archRow) {
+    const frag = document.createDocumentFragment();
+    ARCHITECTURES.forEach((a) => {
+      const btn = mkEl('button', 'micro-chip' + (a.id === state.archId ? ' is-active' : ''), state.lang === 'pt' ? a.labelPt : a.labelEn);
+      btn.type = 'button';
+      btn.dataset.arch = a.id;
+      btn.setAttribute('aria-pressed', String(a.id === state.archId));
+      btn.addEventListener('click', () => {
+        state.archId = a.id;
+        renderAll();
+      });
+      frag.append(btn);
+    });
+    archRow.replaceChildren(frag);
+  }
+
+  // 16 Temas
+  const themeGrid = document.getElementById('theme-grid');
+  if (themeGrid) {
+    const frag = document.createDocumentFragment();
+    THEMES.forEach((t) => {
+      const btn = mkEl('button', 'micro-swatch' + (t.id === state.themeId ? ' is-active' : ''));
+      btn.type = 'button';
+      btn.dataset.themeId = t.id;
+      btn.setAttribute('aria-pressed', String(t.id === state.themeId));
+      const dot = mkEl('span', 'micro-swatch-dot');
+      if (Array.isArray(t.swatch)) {
+        if (t.swatch[0]) dot.style.background = t.swatch[0];
+        if (t.swatch[1]) dot.style.borderColor = t.swatch[1];
+      }
+      btn.append(dot, mkEl('span', '', t.labelPt || t.name || t.id));
+      btn.addEventListener('click', () => {
+        state.themeId = t.id;
+        renderAll();
+      });
+      frag.append(btn);
+    });
+    themeGrid.replaceChildren(frag);
+  }
+
+  renderStageKeyboard();
+  renderOrientalPanel();
+  renderMidiSelectors();
+  renderListenSeePanel();
+  refreshOptics();
+  updateHubLinks();
+}
+
+function hydrateDynamicSelects() {
+  const c = getMicroCopy(state.lang);
+
+  const selTemp = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-temperament'));
+  if (selTemp) {
+    selTemp.replaceChildren();
+    HISTORICAL_TEMPERAMENTS.forEach((t) => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = state.lang === 'pt' ? t.namePt : t.nameEn;
+      selTemp.append(opt);
+    });
+    selTemp.value = state.temperamentId;
+  }
+
+  const selTimbre = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-timbre'));
+  if (selTimbre) {
+    const names = {
+      grand_piano: c.timbreGrand,
+      harpsichord: c.timbreHarpsi,
+      organ: c.timbreOrgan,
+      electric_tine: c.timbreElectric,
+      spectral_sine: c.timbreSine
+    };
+    selTimbre.replaceChildren();
+    PIANO_TIMBRES.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = names[id] || id;
+      selTimbre.append(opt);
+    });
+    selTimbre.value = state.timbre;
+  }
+}
+
+
+const commandPalette = new MicroCommandPalette({
+  backdropId: 'cmd-palette-backdrop',
+  inputId: 'inp-cmd-search',
+  listId: 'cmd-palette-list',
+  titleId: 'cmd-palette-title',
+  closeBtnId: 'btn-cmd-close',
+  getEmptyText: () => getMicroCopy(state.lang).cmdPaletteEmpty,
+  getItems: () => {
+    const c = getMicroCopy(state.lang);
+    const items = [];
+
+    items.push({
+      id: 'act-zen',
+      group: 'View',
+      label: state.zenMode ? c.zenBtnOn : c.zenBtnOff,
+      keywords: 'zen focus fullscreen stage',
+      hint: 'Zen',
+      run: () => { state.zenMode = !state.zenMode; renderAll(); }
+    });
+    items.push({
+      id: 'act-chord',
+      group: 'Stage',
+      label: state.chordBuilderMode ? c.chordBuilderOn : c.chordBuilderOff,
+      keywords: 'chord hold stack polyphony',
+      hint: 'Hold',
+      run: () => {
+        state.chordBuilderMode = !state.chordBuilderMode;
+        synth.setSustain(state.chordBuilderMode || state.sustain);
+        renderAll();
+      }
+    });
+    items.push({
+      id: 'act-ab',
+      group: 'Stage',
+      label: state.compareEqual12Tet ? c.abEqual : c.abActive,
+      keywords: 'compare 12-tet ab',
+      hint: 'A/B',
+      run: () => { state.compareEqual12Tet = !state.compareEqual12Tet; recomputeTuningTable(); renderAll(); }
+    });
+    items.push({
+      id: 'act-triad',
+      group: 'Stage',
+      label: c.playTriadBtn,
+      keywords: 'triad chord listen beat',
+      hint: 'C-E-G',
+      run: () => { document.getElementById('btn-play-triad')?.click(); }
+    });
+    items.push({
+      id: 'act-panic',
+      group: 'Stage',
+      label: c.panicBtn,
+      keywords: 'stop silence panic',
+      hint: 'Esc',
+      run: () => { document.getElementById('btn-panic')?.click(); }
+    });
+
+    const visModels = [
+      ['auto', c.visAuto],
+      ['piano12', c.vis12],
+      ['tet24', c.vis24],
+      ['tet32', c.vis32],
+      ['edo_keys', c.visEdo],
+      ['isomorphic', c.visIso]
+    ];
+    for (const [id, label] of visModels) {
+      items.push({
+        id: 'vis-' + id,
+        group: c.lblVisualKb,
+        label,
+        keywords: 'keyboard layout visual ' + id,
+        hint: id,
+        run: () => { state.visualKeyboardModel = id; renderAll(); }
+      });
+    }
+
+    for (const t of HISTORICAL_TEMPERAMENTS) {
+      items.push({
+        id: 'temp-' + t.id,
+        group: c.lblTemp,
+        label: state.lang === 'pt' ? t.namePt : t.nameEn,
+        keywords: t.id + ' temperament tuning',
+        hint: '12-Key',
+        run: () => {
+          state.temperamentId = t.id;
+          state.customScl = null;
+          state.compareEqual12Tet = false;
+          recomputeTuningTable();
+          renderAll();
+        }
+      });
+    }
+
+    for (const p of ORIENTAL_PRESETS) {
+      items.push({
+        id: 'orient-' + p.id,
+        group: 'Oriental / Maqam',
+        label: p.id === 'reset' ? c.presetClear : p.label,
+        keywords: 'maqam oriental quarter tone ' + p.id,
+        hint: 'Maqam',
+        run: () => {
+          state.orientalOffsets = [...p.offsets];
+          state.customScl = null;
+          state.scalaLabel = '';
+          recomputeTuningTable();
+          renderAll();
+        }
+      });
+    }
+
+    for (const edo of [17, 19, 22, 24, 31, 53]) {
+      items.push({
+        id: 'edo-' + edo,
+        group: 'EDO / Scala',
+        label: edo + '-EDO',
+        keywords: 'edo scala microtonal ' + edo,
+        hint: edo + ' steps',
+        run: () => {
+          const parsed = parseScalaScl(generateEdoScl(edo));
+          if (parsed.ok) {
+            state.customScl = parsed;
+            state.scalaLabel = edo + '-EDO';
+            state.compareEqual12Tet = false;
+            recomputeTuningTable();
+            renderAll();
+          }
+        }
+      });
+    }
+
+    for (const th of THEMES) {
+      items.push({
+        id: 'theme-' + th.id,
+        group: c.themesBtn,
+        label: th.name || th.id,
+        keywords: 'theme palette color ' + th.id,
+        hint: th.mode || '',
+        run: () => { state.themeId = th.id; saveThemePalette(th.id); renderAll(); }
+      });
+    }
+
+    for (const lang of VALID_LANGS) {
+      items.push({
+        id: 'lang-' + lang,
+        group: 'Language',
+        label: lang.toUpperCase(),
+        keywords: 'language idioma ' + lang,
+        hint: lang === 'ar' ? 'RTL' : 'LTR',
+        run: () => {
+          state.lang = lang;
+          safeWrite(STORAGE_LANG, lang);
+          hydrateDynamicSelects();
+          renderAll();
+        }
+      });
+    }
+
+    items.push({
+      id: 'exp-scl',
+      group: 'Export',
+      label: c.btnExportScl,
+      keywords: 'export scala scl file',
+      hint: '.scl',
+      run: () => { document.getElementById('btn-export-scl')?.click(); }
+    });
+    items.push({
+      id: 'exp-kbm',
+      group: 'Export',
+      label: c.btnExportKbm,
+      keywords: 'export scala kbm mapping',
+      hint: '.kbm',
+      run: () => { document.getElementById('btn-export-kbm')?.click(); }
+    });
+    items.push({
+      id: 'exp-mid',
+      group: 'Export',
+      label: c.btnExportMid,
+      keywords: 'export midi microtonal smf',
+      hint: '.mid',
+      run: () => { document.getElementById('btn-export-mid')?.click(); }
+    });
+    items.push({
+      id: 'exp-pack',
+      group: 'Export',
+      label: c.btnExportPack,
+      keywords: 'export sayrpack session backup',
+      hint: '.sayrpack',
+      run: () => { document.getElementById('btn-export-pack')?.click(); }
+    });
+
+    for (const lesson of getListenSeeLessons(state.lang)) {
+      items.push({
+        id: 'lesson-' + lesson.id,
+        group: c.listenSeeHeading,
+        label: lesson.title,
+        keywords: 'lesson guide listen see ' + lesson.id + ' ' + lesson.badge,
+        hint: lesson.badge,
+        run: () => runListenSeeLesson(lesson)
+      });
+    }
+
+    return items;
+  }
+});
+
+function bindEvents() {
+  commandPalette.bind();
+  const selRoot = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-root'));
+  if (selRoot) {
+    NOTE_NAMES_12.forEach((n, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = n;
+      selRoot.append(opt);
+    });
+    selRoot.value = String(state.rootPc);
+    selRoot.addEventListener('change', () => {
+      state.rootPc = Number(selRoot.value) || 0;
+      recomputeTuningTable();
+      renderAll();
+    });
+  }
+
+  const selA4 = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-a4'));
+  if (selA4) {
+    [415, 430, 432, 440, 442].forEach((hz) => {
+      const opt = document.createElement('option');
+      opt.value = String(hz);
+      opt.textContent = hz + ' Hz';
+      selA4.append(opt);
+    });
+    selA4.value = String(state.a4Hz);
+    selA4.addEventListener('change', () => {
+      state.a4Hz = Number(selA4.value) || 440;
+      midiMpeBridge.setConfig({ refA4Hz: state.a4Hz });
+      recomputeTuningTable();
+      renderAll();
+    });
+  }
+
+  const selTemp = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-temperament'));
+  selTemp?.addEventListener('change', () => {
+    state.temperamentId = selTemp.value;
+    state.customScl = null;
+    state.compareEqual12Tet = false;
+    recomputeTuningTable();
+    renderAll();
+  });
+
+  const selTimbre = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-timbre'));
+  selTimbre?.addEventListener('change', () => {
+    state.timbre = selTimbre.value;
+    synth.setTimbre(state.timbre);
+  });
+
+  const selVisInput = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-visual-kb'));
+  selVisInput?.addEventListener('change', () => {
+    state.visualKeyboardModel = selVisInput.value || 'auto';
+    renderStageKeyboard();
+  });
+
+  const selVisListener = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-visual-kb'));
+  selVisListener?.addEventListener('change', () => {
+    state.visualKeyboardModel = selVisListener.value || 'auto';
+    renderStageKeyboard();
+  });
+
+  const selRange = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-key-range'));
+  selRange?.addEventListener('change', () => {
+    state.keyCount = Number(selRange.value) || 37;
+    renderStageKeyboard();
+  });
+
+  const btnThemes = document.getElementById('btn-toggle-themes');
+  const drawer = document.getElementById('theme-drawer');
+  btnThemes?.addEventListener('click', () => {
+    if (!drawer) return;
+    drawer.hidden = !drawer.hidden;
+    btnThemes.setAttribute('aria-expanded', String(!drawer.hidden));
+  });
+
+  document.getElementById('btn-ab-compare')?.addEventListener('click', () => {
+    state.compareEqual12Tet = !state.compareEqual12Tet;
+    recomputeTuningTable();
+    renderAll();
+  });
+
+  document.getElementById('btn-sustain')?.addEventListener('click', () => {
+    state.sustain = !state.sustain;
+    synth.setSustain(state.sustain);
+    if (!state.sustain) state.activeMidis.clear();
+    renderAll();
+  });
+
+  document.getElementById('btn-stretch')?.addEventListener('click', () => {
+    state.stretchEnabled = !state.stretchEnabled;
+    synth.setStretchEnabled(state.stretchEnabled);
+    synth.retuneActiveVoices(state.tuningTable);
+    renderAll();
+  });
+
+  document.getElementById('btn-octave-down')?.addEventListener('click', () => {
+    state.startMidi = Math.max(24, state.startMidi - 12);
+    renderStageKeyboard();
+  });
+
+  document.getElementById('btn-octave-up')?.addEventListener('click', () => {
+    state.startMidi = Math.min(72, state.startMidi + 12);
+    renderStageKeyboard();
+  });
+
+  document.getElementById('btn-play-triad')?.addEventListener('click', () => {
+    const base = 60 + state.rootPc;
+    const triad = [base, base + 4, base + 7];
+    state.sustain = true;
+    synth.setSustain(true);
+    state.activeMidis.clear();
+    synth.panicStop();
+    synth.setSustain(true);
+    triad.forEach((m) => triggerNoteOn(m, 0.78, false));
+    renderAll();
+  });
+
+  document.getElementById('btn-cmd-palette')?.addEventListener('click', () => {
+    commandPalette.toggle();
+  });
+
+  document.getElementById('btn-zen-mode')?.addEventListener('click', () => {
+    state.zenMode = !state.zenMode;
+    renderAll();
+  });
+
+  document.getElementById('btn-chord-builder')?.addEventListener('click', () => {
+    state.chordBuilderMode = !state.chordBuilderMode;
+    synth.setSustain(state.chordBuilderMode || state.sustain);
+    if (!state.chordBuilderMode && !state.sustain) {
+      state.activeMidis.clear();
+      state.activeStepIndices.clear();
+      synth.panicStop();
+      updateLiveReadout('—');
+    }
+    renderAll();
+  });
+
+  document.getElementById('btn-panic')?.addEventListener('click', () => {
+    state.sustain = false;
+    state.chordBuilderMode = false;
+    state.activeMidis.clear();
+    state.activeStepIndices.clear();
+    updateLiveReadout('—');
+    synth.panicStop();
+    renderAll();
+  });
+
+  // Botões EDO rápidos
+  document.querySelectorAll('[data-edo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const n = Number(btn.getAttribute('data-edo')) || 19;
+      const parsed = parseScalaScl(generateEdoScl(n));
+      if (parsed.ok) {
+        state.customScl = parsed;
+        state.compareEqual12Tet = false;
+        recomputeTuningTable();
+        const noteEl = document.getElementById('scala-status-note');
+        if (noteEl) noteEl.textContent = parsed.description + ' (' + parsed.degreeCount + ' steps)';
+        renderAll();
+      }
+    });
+  });
+
+  document.getElementById('btn-clear-scala')?.addEventListener('click', () => {
+    state.customScl = null;
+    state.customKbm = null;
+    recomputeTuningTable();
+    const noteEl = document.getElementById('scala-status-note');
+    if (noteEl) noteEl.textContent = '';
+    renderAll();
+  });
+
+  const inpScl = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-scl-file'));
+  inpScl?.addEventListener('change', async () => {
+    const file = inpScl.files?.[0];
+    inpScl.value = '';
+    if (!file) return;
+    const parsed = parseScalaScl(await file.text());
+    const noteEl = document.getElementById('scala-status-note');
+    if (!parsed.ok) {
+      if (noteEl) noteEl.textContent = 'Scala .scl error: ' + parsed.error;
+      return;
+    }
+    state.customScl = parsed;
+    state.compareEqual12Tet = false;
+    recomputeTuningTable();
+    if (noteEl) noteEl.textContent = 'Loaded .scl: ' + parsed.description;
+    renderAll();
+  });
+
+  const inpKbm = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-kbm-file'));
+  inpKbm?.addEventListener('change', async () => {
+    const file = inpKbm.files?.[0];
+    inpKbm.value = '';
+    if (!file) return;
+    const parsed = parseScalaKbm(await file.text());
+    const noteEl = document.getElementById('scala-status-note');
+    if (!parsed.ok) {
+      if (noteEl) noteEl.textContent = 'Scala .kbm error: ' + parsed.error;
+      return;
+    }
+    state.customKbm = parsed;
+    recomputeTuningTable();
+    if (noteEl) noteEl.textContent = 'Loaded .kbm (mapSize=' + parsed.mapSize + ', ref=' + parsed.refFreqHz + 'Hz)';
+    renderAll();
+  });
+
+  // USB MIDI (Web MIDI API)
+  document.getElementById('btn-connect-usb-midi')?.addEventListener('click', async () => {
+    await midiMpeBridge.connect();
+    attachRawUsbInputListener();
+    renderMidiSelectors();
+  });
+
+  document.getElementById('sel-midi-in')?.addEventListener('change', (ev) => {
+    const target = /** @type {HTMLSelectElement} */ (ev.target);
+    midiMpeBridge.setInputPort(target.value);
+    attachRawUsbInputListener();
+  });
+
+  document.getElementById('sel-midi-out')?.addEventListener('change', (ev) => {
+    const target = /** @type {HTMLSelectElement} */ (ev.target);
+    midiMpeBridge.setOutputPort(target.value);
+  });
+
+  document.getElementById('btn-midi-mpe-thru')?.addEventListener('click', () => {
+    state.mpeThruEnabled = !state.mpeThruEnabled;
+    renderAll();
+  });
+
+  document.getElementById('btn-send-mts')?.addEventListener('click', () => {
+    const evEl = document.getElementById('midi-last-event');
+    const offsets12 = [];
+    for (let pc = 0; pc < 12; pc += 1) {
+      offsets12.push(state.tuningTable[60 + pc]?.centsFrom12Tet || 0);
+    }
+    const pkt = buildMtsOctaveTuning2BytePacket(offsets12);
+    const out = midiMpeBridge.access?.outputs?.get(midiMpeBridge.selectedOutputId);
+    if (out) {
+      try {
+        out.send(pkt);
+        if (evEl) evEl.textContent = 'MTS Octave Tuning SysEx sent (' + pkt.length + ' bytes).';
+      } catch {
+        if (evEl) evEl.textContent = 'MTS SysEx requires SysEx permission on browser MIDI output.';
+      }
+    } else if (evEl) {
+      evEl.textContent = 'MTS Octave packet ready (' + pkt.length + ' bytes) — connect a MIDI Output port.';
+    }
+  });
+
+  // BLE MIDI (Web Bluetooth)
+  bleBridge.onMidiMessage = (bytes) => handleRawMidiBytes(bytes);
+  bleBridge.onStateChange = (connected, name) => {
+    state.bleConnected = connected;
+    state.bleName = name;
+    renderMidiSelectors();
+  };
+
+  document.getElementById('btn-connect-ble-midi')?.addEventListener('click', async () => {
+    const evEl = document.getElementById('midi-last-event');
+    try {
+      await bleBridge.connect();
+    } catch (err) {
+      if (evEl) evEl.textContent = 'BLE MIDI: ' + (err instanceof Error ? err.message : 'unavailable');
+    }
+  });
+
+  // Copiar Link #s=...
+  document.getElementById('btn-export-scl')?.addEventListener('click', () => {
+    const res = exportActiveToScl(getActiveExportOpts());
+    triggerFileDownload(res.filename, res.content, res.mime);
+    const note = document.getElementById('scala-status-note');
+    if (note) note.textContent = res.filename;
+  });
+
+  document.getElementById('btn-export-kbm')?.addEventListener('click', () => {
+    const res = exportActiveToKbm(getActiveExportOpts());
+    triggerFileDownload(res.filename, res.content, res.mime);
+    const note = document.getElementById('scala-status-note');
+    if (note) note.textContent = res.filename;
+  });
+
+  document.getElementById('btn-export-mid')?.addEventListener('click', () => {
+    const res = exportActiveScaleToMidiBytes(getActiveExportOpts());
+    triggerFileDownload(res.filename, res.bytes, res.mime);
+    const note = document.getElementById('scala-status-note');
+    if (note) note.textContent = res.filename + ' (' + res.bytes.length + ' B)';
+  });
+
+  document.getElementById('btn-export-pack')?.addEventListener('click', () => {
+    const res = exportSayrPackJson(state);
+    triggerFileDownload(res.filename, res.content, res.mime);
+    const note = document.getElementById('scala-status-note');
+    if (note) note.textContent = res.filename;
+  });
+
+  const inpPack = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-pack-file'));
+  inpPack?.addEventListener('change', async () => {
+    const f = inpPack.files?.[0];
+    if (!f) return;
+    const c = getMicroCopy(state.lang);
+    const note = document.getElementById('scala-status-note');
+    const txt = await f.text();
+    const parsed = parseSayrPackJson(txt);
+    if (!parsed.ok || !parsed.session) {
+      if (note) note.textContent = c.packErrorMsg;
+      inpPack.value = '';
+      return;
+    }
+    const s = parsed.session;
+    if (VALID_LANGS.includes(s.lang)) { state.lang = s.lang; safeWrite(STORAGE_LANG, s.lang); }
+    if (THEMES.some((t) => t.id === s.themeId)) { state.themeId = s.themeId; saveThemePalette(s.themeId); }
+    if (s.archId) { state.archId = normalizeShapeId(s.archId); safeWrite(STORAGE_ARCH, state.archId); }
+    if (HISTORICAL_TEMPERAMENTS.some((t) => t.id === s.temperamentId)) state.temperamentId = s.temperamentId;
+    state.rootPc = s.rootPc;
+    state.a4Hz = s.a4Hz;
+    if (PIANO_TIMBRES.some((t) => t.id === s.timbre)) { state.timbre = s.timbre; synth.setTimbre(s.timbre); }
+    state.stretchEnabled = s.stretchEnabled;
+    synth.setStretchEnabled(s.stretchEnabled);
+    state.visualKeyboardModel = s.visualKeyboardModel;
+    state.keyCount = s.keyCount;
+    state.orientalOffsets = [...s.orientalOffsets];
+    if (s.hasCustomScl && s.sclText) {
+      const scl = parseScalaScl(s.sclText);
+      state.customScl = scl.ok ? scl : null;
+      state.scalaLabel = scl.ok ? (s.scalaLabel || 'Scala') : '';
+    } else {
+      state.customScl = null;
+      state.scalaLabel = '';
+    }
+    state.compareEqual12Tet = false;
+    recomputeTuningTable();
+    hydrateDynamicSelects();
+    renderAll();
+    if (note) note.textContent = c.packLoadedMsg;
+    inpPack.value = '';
+  });
+
+  document.getElementById('btn-listen-see-stop')?.addEventListener('click', () => {
+    state.activeLessonId = '';
+    state.sustain = false;
+    state.chordBuilderMode = false;
+    state.activeMidis.clear();
+    state.activeStepIndices.clear();
+    synth.panicStop();
+    updateLiveReadout('—');
+    renderAll();
+  });
+
+  const btnShare = document.getElementById('btn-share-session');
+  btnShare?.addEventListener('click', async () => {
+    const url = window.location.origin + window.location.pathname + encodeSessionHash(state);
+    try { await navigator.clipboard.writeText(url); } catch {}
+    btnShare.textContent = getMicroCopy(state.lang).btnCopied;
+    setTimeout(() => { btnShare.textContent = getMicroCopy(state.lang).btnShare; }, 2000);
+  });
+
+  // Controles do Modo Teclado do Computador
+  document.getElementById('btn-pckey-toggle')?.addEventListener('click', () => {
+    state.pcKeyboardEnabled = !state.pcKeyboardEnabled;
+    if (!state.pcKeyboardEnabled) {
+      pressedPcCodes.forEach((m) => triggerNoteOff(m));
+      pressedPcCodes.clear();
+    }
+    renderAll();
+  });
+
+  document.getElementById('sel-pckey-mode')?.addEventListener('change', (ev) => {
+    const target = /** @type {HTMLSelectElement} */ (ev.target);
+    state.pcKeyboardMode = target.value || 'auto';
+    rebuildPcKeyMap();
+    renderAll();
+  });
+
+  // Teclado do Computador Adaptativo (event.code + Space Sustain + [ / ] Oct + \ A/B + Esc Panic)
+  window.addEventListener('keydown', (ev) => {
+    if ((ev.metaKey || ev.ctrlKey) && ev.code === 'KeyK') {
+      ev.preventDefault();
+      commandPalette.toggle();
+      return;
+    }
+    if (commandPalette.isOpen) return;
+    if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLTextAreaElement) return;
+
+    if (ev.code === 'Escape') {
+      state.sustain = false;
+      state.activeMidis.clear();
+      pressedPcCodes.clear();
+      synth.panicStop();
+      renderAll();
+      return;
+    }
+    if (!state.pcKeyboardEnabled) return;
+
+    if (ev.code === 'Space') {
+      ev.preventDefault();
+      state.sustain = true;
+      synth.setSustain(true);
+      const btnSus = document.getElementById('btn-sustain');
+      if (btnSus) btnSus.setAttribute('aria-pressed', 'true');
+      return;
+    }
+    if (ev.code === 'BracketLeft') {
+      state.startMidi = Math.max(24, state.startMidi - 12);
+      renderStageKeyboard();
+      return;
+    }
+    if (ev.code === 'BracketRight') {
+      state.startMidi = Math.min(72, state.startMidi + 12);
+      renderStageKeyboard();
+      return;
+    }
+    if (ev.code === 'Backslash') {
+      state.compareEqual12Tet = !state.compareEqual12Tet;
+      recomputeTuningTable();
+      renderAll();
+      return;
+    }
+
+    const mapped = state.pcKeyMap?.byCode.get(ev.code);
+    if (mapped) {
+      ev.preventDefault();
+      pressedPcCodes.set(ev.code, { midi: mapped.midi, stepIndex: typeof mapped.entry?.degree === 'number' ? mapped.entry.degree : undefined });
+      const mode = state.pcKeyMap?.effectiveMode;
+      if (mode === 'tet24_micro' || mode === 'tet32_micro') {
+        triggerMicroPcNoteOn(mapped, 0.82);
+      } else if (mapped.entry) {
+        triggerVisualKeyDown({
+          midi: mapped.midi,
+          stepIndex: typeof mapped.entry.degree === 'number' ? mapped.entry.degree : undefined,
+          freqHz: mapped.entry.freqHz,
+          centsFrom12Tet: mapped.entry.centsFrom12Tet,
+          degree: mapped.entry.degree,
+          noteName: mapped.entry.noteName
+        });
+      } else {
+        triggerNoteOn(mapped.midi, 0.82, false);
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (ev) => {
+    if (ev.code === 'Space' && state.pcKeyboardEnabled) {
+      state.sustain = false;
+      synth.setSustain(false);
+      state.activeMidis.clear();
+      state.activeStepIndices.clear();
+      const stage = document.getElementById('keyboard-stage');
+      if (stage) updateActiveKeyboardKeys(stage, state.activeMidis, state.activeStepIndices);
+      updateActivePcKeyCaps();
+      refreshOptics();
+      const btnSus = document.getElementById('btn-sustain');
+      if (btnSus) btnSus.setAttribute('aria-pressed', 'false');
+      return;
+    }
+    const held = pressedPcCodes.get(ev.code);
+    if (held !== undefined) {
+      pressedPcCodes.delete(ev.code);
+      if (typeof held === 'object' && held !== null) {
+        if (typeof held.stepIndex === 'number') state.activeStepIndices.delete(held.stepIndex);
+        triggerNoteOff(held.midi);
+      } else {
+        triggerNoteOff(held);
+      }
+    }
+  });
+
+  window.addEventListener('pagehide', () => synth.panicStop());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) synth.panicStop();
+  });
+}
+
+function attachRawUsbInputListener() {
+  if (!midiMpeBridge.access || !midiMpeBridge.selectedInputId) return;
+  const port = midiMpeBridge.access.inputs.get(midiMpeBridge.selectedInputId);
+  if (port) {
+    port.onmidimessage = (ev) => handleRawMidiBytes(ev.data);
+  }
+}
+
+function initMicroLab() {
+  state.themeId = loadSavedThemePalette('dark') || 'damascus_oud';
+  const savedLang = safeRead(STORAGE_LANG, 'pt');
+  state.lang = VALID_LANGS.includes(savedLang) ? savedLang : 'pt';
+  state.archId = normalizeShapeId(safeRead(STORAGE_ARCH, 'fluid'));
+
+  // Restaura sessão via #s=... vindo do Portal ou de outro estúdio
+  if (window.location.hash && window.location.hash.startsWith('#s=')) {
+    const decoded = decodeSessionHash(window.location.hash);
+    if (decoded) {
+      if (decoded.lang) state.lang = decoded.lang;
+      if (decoded.themeId) state.themeId = decoded.themeId;
+      if (decoded.archId) state.archId = normalizeShapeId(decoded.archId);
+      if (decoded.temperamentId && HISTORICAL_TEMPERAMENTS.some((t) => t.id === decoded.temperamentId)) {
+        state.temperamentId = decoded.temperamentId;
+      }
+      state.rootPc = decoded.rootPc;
+      state.a4Hz = decoded.a4Hz;
+      state.entityId = decoded.entityId;
+    }
+    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+  }
+
+  
+
+  midiMpeBridge.subscribe(() => renderMidiSelectors());
+  recomputeTuningTable();
+  hydrateDynamicSelects();
+  bindEvents();
+  renderAll();
+
+  if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+}
+
+if (typeof document !== 'undefined') {
+  initMicroLab();
+}

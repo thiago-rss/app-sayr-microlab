@@ -1,0 +1,45 @@
+const CACHE_NAME = 'sayr-microlab-v0.2.0';
+
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './assets/icon.svg',
+  './styles/micro.css',
+  './js/main.js',
+  './js/core/themes.js',
+  './js/core/microI18n.js',
+  './js/core/urlState.js',
+  './js/core/computerKeyboard.js',
+  './js/security/securityGuard.js',
+  './js/theory/scalaKbm.js',
+  './js/theory/microExporters.js',
+  './js/theory/listenSeeLessons.js',
+  './js/audio/audioSignalChain.js',
+  './js/audio/instrumentAudioRegistry.js',
+  './js/audio/midiMpeBridge.js',
+  './js/audio/bleMidiBridge.js',
+  './js/audio/workletPitchBridge.js',
+  './js/audio/worklets/yinPitchWorklet.js',
+  './js/audio/pianoSynthEngine.js',
+  './js/ui/keyboardRenderer.js',
+  './js/ui/opticsView.js',
+  './js/ui/commandPalette.js'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+});

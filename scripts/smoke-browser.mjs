@@ -1,0 +1,263 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import os from 'node:os';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml'
+};
+
+function findChrome() {
+  for (const p of [
+    process.env.CHROME_PATH,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium'
+  ].filter(Boolean)) {
+    if (fs.existsSync(p)) return p;
+  }
+  throw new Error('Chrome/Chromium não encontrado');
+}
+
+function startServer() {
+  return new Promise((resolve) => {
+    const server = http.createServer((req, res) => {
+      const cleanUrl = (req.url || '/').split('?')[0];
+      const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+      const full = path.resolve(ROOT, rel);
+      if (!full.startsWith(ROOT) || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream' });
+      fs.createReadStream(full).pipe(res);
+    });
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address();
+      resolve({ server, port: typeof addr === 'object' && addr ? addr.port : 0 });
+    });
+  });
+}
+
+async function waitForDebugger(port) {
+  for (let i = 0; i < 60; i += 1) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/json/list`);
+      const list = await r.json();
+      const page = list.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+      if (page) return page.webSocketDebuggerUrl;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  throw new Error('Timeout esperando Chrome DevTools');
+}
+
+function connectCdp(wsUrl) {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(wsUrl);
+    let seq = 0;
+    const pending = new Map();
+    const errors = [];
+    ws.addEventListener('open', () => {
+      const send = (method, params = {}) =>
+        new Promise((res, rej) => {
+          const id = ++seq;
+          pending.set(id, { res, rej });
+          ws.send(JSON.stringify({ id, method, params }));
+        });
+      resolve({ ws, send, errors });
+    });
+    ws.addEventListener('message', (ev) => {
+      const msg = JSON.parse(String(ev.data));
+      if (msg.id && pending.has(msg.id)) {
+        const { res, rej } = pending.get(msg.id);
+        pending.delete(msg.id);
+        if (msg.error) rej(new Error(msg.error.message));
+        else res(msg.result);
+      } else if (msg.method === 'Runtime.exceptionThrown') {
+        errors.push(msg.params?.exceptionDetails?.text || 'Runtime exception');
+      }
+    });
+    ws.addEventListener('error', reject);
+  });
+}
+
+const { server, port } = await startServer();
+const dbgPort = 9422 + Math.floor(Math.random() * 400);
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sayr-microlab-e2e-'));
+const chrome = spawn(findChrome(), [
+  '--headless=new',
+  '--no-sandbox',
+  '--disable-gpu',
+  `--remote-debugging-port=${dbgPort}`,
+  `--user-data-dir=${userDataDir}`,
+  'about:blank'
+], { stdio: 'ignore' });
+
+try {
+  const wsUrl = await waitForDebugger(dbgPort);
+  const { ws, send, errors } = await connectCdp(wsUrl);
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 840, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: `http://127.0.0.1:${port}/` });
+  await new Promise((r) => setTimeout(r, 900));
+
+  const evalJs = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.text);
+    return r.result.value;
+  };
+
+  const snap = await evalJs(`(() => {
+    const keys = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const levers = document.querySelectorAll('#oriental-levers .oriental-cell').length;
+    const langs = document.querySelectorAll('#lang-row .micro-chip').length;
+    const wolfVisible = !document.getElementById('stage-wolf-badge')?.hidden;
+    document.getElementById('btn-play-triad')?.click();
+    const beatRows = document.querySelectorAll('#beating-table-slot tbody tr').length;
+    const astroPolys = document.querySelectorAll('#astrolabe-slot polygon').length;
+    return { keys, levers, langs, wolfVisible, beatRows, astroPolys };
+  })()`);
+
+  assert.equal(snap.keys, 12, 'Deve renderizar 12 teclas (1 oitava) na abertura do modelo 12-TET');
+  assert.equal(snap.levers, 12, 'Deve renderizar 12 alavancas Oriental Tuner');
+  assert.equal(snap.langs, 6, 'Deve renderizar 6 idiomas');
+  assert.equal(snap.wolfVisible, true, 'Meantone deve destacar Quinta do Lobo');
+  assert.equal(snap.beatRows, 3, 'Tríade deve gerar 3 pares na matriz de batimentos');
+  assert.equal(snap.astroPolys, 1, 'Astrolábio deve desenhar polígono do acorde');
+  console.log('  ✓ Desktop 1366×840: 12 teclas SVG (1 oitava), Quinta do Lobo, Matriz de Batimentos (3 pares) e Astrolábio 360°');
+
+  // Testar A/B, Oriental Preset Rast, 19-EDO e Árabe RTL + 16 temas
+  const flow = await evalJs(`(() => {
+    document.getElementById('btn-ab-compare')?.click();
+    const abText = document.getElementById('stage-active-system')?.textContent || '';
+    document.querySelector('[data-edo="19"]')?.click();
+    const edoBadge = document.getElementById('scala-active-badge')?.textContent || '';
+    const pcModeIn19Edo = document.getElementById('pckey-mode-badge')?.textContent || '';
+    const pcHintsCount = document.querySelectorAll('#keyboard-stage .key-pc-hint').length;
+    document.querySelector('[data-oriental-preset="rast_c"]')?.click();
+    const shifted = document.querySelectorAll('#oriental-levers .oriental-cell.is-shifted').length;
+    document.getElementById('btn-toggle-themes')?.click();
+    const themeCount = document.querySelectorAll('#theme-grid .micro-swatch').length;
+    document.querySelector('[data-lang="ar"]')?.click();
+    document.querySelector('[data-arch="faceted"]')?.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyZ', bubbles: true }));
+    const zActive = document.querySelector('#keyboard-stage rect[data-midi="48"]')?.classList.contains('is-active')
+      || document.querySelector('#pckey-map-slot .pckey-cap.is-active') !== null;
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyZ', bubbles: true }));
+    return {
+      abText,
+      edoBadge,
+      pcModeIn19Edo,
+      pcHintsCount,
+      zActive,
+      shifted,
+      themeCount,
+      dir: document.documentElement.dir,
+      kbDir: document.getElementById('keyboard-stage')?.getAttribute('dir'),
+      shape: document.documentElement.dataset.shape
+    };
+  })()`);
+
+  assert.ok(flow.abText.includes('12-TET'), 'Botão A/B deve alternar para 12-TET');
+  assert.ok(flow.edoBadge.includes('19 deg'), 'Botão 19-EDO deve ativar escala Scala 19 graus');
+  assert.ok(flow.pcModeIn19Edo.includes('EDO'), 'Teclado PC em modo Auto deve alternar para Contínuo EDO ao ativar 19-EDO');
+  assert.ok(flow.pcHintsCount >= 12, 'Teclas SVG devem exibir legendas de atalho do teclado PC');
+  assert.equal(flow.zActive, true, 'Pressionar KeyZ deve acionar a nota 48 no teclado SVG');
+  assert.equal(flow.shifted, 2, 'Preset Rast (C) deve deslocar E e B (-50c)');
+  assert.equal(flow.themeCount, 16, 'Deve renderizar 16 temas WCAG');
+  assert.equal(flow.dir, 'rtl', 'Árabe deve ativar dir=rtl');
+  assert.equal(flow.kbDir, 'ltr', 'Palco do teclado deve manter blindagem LTR');
+  assert.equal(flow.shape, 'faceted', 'Arquitetura Faceted aplicada');
+  console.log('  ✓ A/B, 19-EDO Scala, Oriental Rast (-50c E/B), 16 Temas × 4 Arquiteturas e Árabe RTL (palco LTR)');
+
+
+  // Fase 2 Onda 2A: Paleta Cmd+K, Modo Zen, Construtor de Acordes e Grade Isomórfica
+  const wave2 = await evalJs(`(() => {
+    document.getElementById('btn-cmd-palette')?.click();
+    const paletteOpen = !document.getElementById('cmd-palette-backdrop')?.hidden;
+    const paletteItems = document.querySelectorAll('#cmd-palette-list .cmd-item').length;
+    document.getElementById('btn-cmd-close')?.click();
+    const paletteClosed = Boolean(document.getElementById('cmd-palette-backdrop')?.hidden);
+
+    document.getElementById('btn-zen-mode')?.click();
+    const zenOn = document.body.classList.contains('is-zen');
+    document.getElementById('btn-zen-mode')?.click();
+
+    const selVis = document.getElementById('sel-visual-kb');
+    if (selVis) {
+      selVis.value = 'isomorphic';
+      selVis.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const isoPads = document.querySelectorAll('#keyboard-stage rect[data-iso-step]').length;
+
+    document.getElementById('btn-chord-builder')?.click();
+    const chordOn = document.getElementById('btn-chord-builder')?.getAttribute('aria-pressed') === 'true';
+    document.getElementById('btn-panic')?.click();
+
+    return { paletteOpen, paletteItems, paletteClosed, zenOn, isoPads, chordOn };
+  })()`);
+
+  assert.equal(wave2.paletteOpen, true, 'Paleta Cmd+K deve abrir');
+  assert.ok(wave2.paletteItems >= 20, 'Paleta Cmd+K deve listar temperamentos, maqams, EDOs, temas e ações');
+  assert.equal(wave2.paletteClosed, true, 'Paleta Cmd+K deve fechar');
+  assert.equal(wave2.zenOn, true, 'Modo Zen deve aplicar classe body.is-zen');
+  assert.equal(wave2.isoPads, 32, 'Grade Isomórfica deve renderizar 32 pads SVG (4x8)');
+  assert.equal(wave2.chordOn, true, 'Construtor de Acordes deve ativar aria-pressed=true');
+  console.log('  ✓ Fase 2A: Paleta Cmd+K (' + wave2.paletteItems + ' itens), Modo Zen, Construtor de Acordes e Grade Isomórfica (32 pads)');
+
+
+  // Fase 2 Onda 2B: Guia Ouvir & Ver + controles de exportacao .scl/.kbm/.mid/.sayrpack
+  const wave2b = await evalJs(`(() => {
+    const lessonCards = document.querySelectorAll('#listen-see-grid .micro-lesson-card').length;
+    const hasExportBtns = Boolean(
+      document.getElementById('btn-export-scl') &&
+      document.getElementById('btn-export-kbm') &&
+      document.getElementById('btn-export-mid') &&
+      document.getElementById('btn-export-pack') &&
+      document.getElementById('inp-pack-file')
+    );
+    document.querySelector('[data-lesson-id="just_triad"]')?.click();
+    const noteVisible = !document.getElementById('listen-see-note')?.hidden;
+    const lessonBeatRows = document.querySelectorAll('#beating-table-slot tbody tr').length;
+    document.getElementById('btn-listen-see-stop')?.click();
+    const noteHiddenAfterStop = Boolean(document.getElementById('listen-see-note')?.hidden);
+    return { lessonCards, hasExportBtns, noteVisible, lessonBeatRows, noteHiddenAfterStop };
+  })()`);
+
+  assert.equal(wave2b.lessonCards, 6, 'Guia Ouvir & Ver deve renderizar 6 cartoes');
+  assert.equal(wave2b.hasExportBtns, true, 'Controles .scl/.kbm/.mid/.sayrpack devem existir no DOM');
+  assert.equal(wave2b.noteVisible, true, 'Clicar em uma licao deve exibir a explicacao acustica');
+  assert.equal(wave2b.lessonBeatRows, 3, 'Licao Just Triad deve gerar 3 pares na Matriz de Batimentos');
+  assert.equal(wave2b.noteHiddenAfterStop, true, 'Encerrar Exemplo deve ocultar a nota e limpar vozes');
+  console.log('  ✓ Fase 2B: Guia Ouvir & Ver (6 lições interativas) e controles .scl/.kbm/.mid/.sayrpack validados');
+
+  // Mobile 390×844 sem overflow horizontal
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await new Promise((r) => setTimeout(r, 300));
+  const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
+  assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
+  assert.equal(errors.length, 0, 'Exceções de runtime: ' + errors.join('; '));
+  console.log('  ✓ Mobile 390×844 sem overflow horizontal e 0 exceções de runtime');
+
+  ws.close();
+  console.log('\n✅ Smoke E2E do Sayr MicroLab aprovado 100%!');
+} finally {
+  chrome.kill('SIGKILL');
+  server.close();
+  fs.rmSync(userDataDir, { recursive: true, force: true });
+}

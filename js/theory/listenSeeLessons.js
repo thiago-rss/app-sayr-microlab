@@ -1,0 +1,232 @@
+// @ts-check
+/**
+ * listenSeeLessons.js — Guia Interativo "Ouvir & Ver" do Sayr MicroLab (6 idiomas)
+ */
+
+export const LISTEN_SEE_LESSONS = Object.freeze([
+  {
+    id: 'meantone_third',
+    temperamentId: 'meantone_quarter',
+    rootPc: 0,
+    edo: null,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'piano12',
+    demoMidis: [60, 64, 67],
+    badge: '5/4 Pure',
+    copy: {
+      pt: {
+        title: 'Meantone vs. 12-TET (Terça Pura)',
+        summary: 'Toca C–E–G em Meantone 1/4-Coma: a terça maior cai para 386.3c (5/4 pura) e o batimento cai quase a 0 Hz. Use o botão A/B para comparar com o 12-TET.'
+      },
+      en: {
+        title: 'Meantone vs. 12-TET (Pure Third)',
+        summary: 'Plays C–E–G in 1/4-Comma Meantone: the major third narrows to 386.3c (pure 5/4) with near-zero beating. Toggle A/B to hear 12-TET roughness.'
+      },
+      es: {
+        title: 'Meantone vs. 12-TET (Tercera Pura)',
+        summary: 'Toca C–E–G en Meantone 1/4-Coma: la tercera mayor baja a 386.3c (5/4 pura) con batimento casi nulo. Alterna A/B para comparar con 12-TET.'
+      },
+      fr: {
+        title: 'Mésotonique vs. 12-TET (Tierce Pure)',
+        summary: 'Joue C–E–G en mésotonique 1/4-comma : la tierce majeure vaut 386.3c (5/4 pure), sans battement. Basculez A/B pour comparer au 12-TET.'
+      },
+      ar: {
+        title: 'الميزوتون مقابل 12-TET (الثالثة النقية)',
+        summary: 'يعزف C–E–G بضبط ميزوتون ربع كوما: تصبح الثالثة الكبرى 386.3 سنت (5/4 نقية) بلا نبض تقريبا. جرّب زر A/B للمقارنة مع 12-TET.'
+      },
+      tr: {
+        title: 'Meantone vs. 12-TET (Saf Üçlü)',
+        summary: '1/4-Koma Meantone ile C–E–G çalar: büyük üçlü 386.3c (saf 5/4) olur ve vuru neredeyse sıfırlanır. 12-TET ile karşılaştırmak için A/B kullanın.'
+      }
+    }
+  },
+  {
+    id: 'wolf_fifth',
+    temperamentId: 'meantone_quarter',
+    rootPc: 0,
+    edo: null,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'piano12',
+    demoMidis: [56, 63],
+    badge: 'Wolf 737.6c',
+    copy: {
+      pt: {
+        title: 'A Quinta do Lobo (G#–Eb)',
+        summary: 'O preço das terças puras no Meantone: a quinta G#–Eb acumula o excesso de 35.7c e uiva rapidamente na Matriz de Batimentos.'
+      },
+      en: {
+        title: 'The Wolf Fifth (G#–Eb)',
+        summary: 'The price of pure thirds in Meantone: the G#–Eb fifth absorbs +35.7c of excess and howls rapidly in the Beating Matrix.'
+      },
+      es: {
+        title: 'La Quinta del Lobo (G#–Eb)',
+        summary: 'El precio de las terceras puras en Meantone: la quinta G#–Eb acumula +35.7c y aúlla rápidamente en la Matriz de Batimentos.'
+      },
+      fr: {
+        title: 'La Quinte du Loup (G#–Eb)',
+        summary: 'Le prix des tierces pures en mésotonique : la quinte G#–Eb accumule +35.7c et hurle dans la Matrice de Battements.'
+      },
+      ar: {
+        title: 'خامسة الذئب (G#–Eb)',
+        summary: 'ثمن الثالثات النقية في الميزوتون: تتجمع زيادة 35.7 سنت في خامسة G#–Eb فتنتج نبضا سريعا واضحا في مصفوفة النبضات.'
+      },
+      tr: {
+        title: 'Kurt Beşlisi (G#–Eb)',
+        summary: 'Meantone saf üçlülerinin bedeli: G#–Eb beşlisi +35.7c fazlalık toplar ve Vuru Matrisinde belirgin hızlı vuru üretir.'
+      }
+    }
+  },
+  {
+    id: 'just_triad',
+    temperamentId: 'just_5limit',
+    rootPc: 0,
+    edo: null,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'piano12',
+    demoMidis: [60, 64, 67],
+    badge: '4:5:6',
+    copy: {
+      pt: {
+        title: 'Entonação Justa 5-Limit (4:5:6)',
+        summary: 'Tríade maior com razões inteiras exatas (1/1, 5/4 e 3/2). Observe os 3 pares zerando os batimentos simultaneamente no Astrolábio e na tabela.'
+      },
+      en: {
+        title: '5-Limit Just Intonation (4:5:6)',
+        summary: 'Major triad locked to exact integer ratios (1/1, 5/4, 3/2). Watch all three pairs drop to 0.00 Hz beating in the table and Astrolabe.'
+      },
+      es: {
+        title: 'Entonación Justa 5-Limit (4:5:6)',
+        summary: 'Tríada mayor con razones enteras exactas (1/1, 5/4 y 3/2). Observa los tres pares caer a 0.00 Hz de batimento en la tabla.'
+      },
+      fr: {
+        title: 'Intonation Juste 5-Limit (4:5:6)',
+        summary: 'Accord majeur sur rapports entiers exacts (1/1, 5/4, 3/2). Les trois paires tombent à 0.00 Hz de battement dans le tableau.'
+      },
+      ar: {
+        title: 'الضبط الطبيعي الخماسي (4:5:6)',
+        summary: 'ثلاثي كبير بنسب عددية صحيحة تماما (1/1 و5/4 و3/2). راقب انخفاض النبضات إلى 0.00 هرتز في الجدول والإسطرلاب.'
+      },
+      tr: {
+        title: '5-Limit Doğal Entonasyon (4:5:6)',
+        summary: 'Tam sayı oranlarına kilitli majör akor (1/1, 5/4, 3/2). Üç çiftin de 0.00 Hz vuruya indiğini tabloda izleyin.'
+      }
+    }
+  },
+  {
+    id: 'maqam_rast',
+    temperamentId: 'arabic_24tet',
+    rootPc: 0,
+    edo: null,
+    orientalOffsets: [0, 0, 0, 0, -50, 0, 0, 0, 0, 0, 0, -50],
+    visualModel: 'tet24',
+    demoMidis: [60, 64, 67],
+    badge: '24-TET Rast',
+    copy: {
+      pt: {
+        title: 'Maqam Rast (Terça Neutra -50c)',
+        summary: 'Ativa o palco de 24 teclas por oitava e o Oriental Tuner em Rast (E½b e B½b em -50c). Compare a terça neutra de 350c com a maior e a menor.'
+      },
+      en: {
+        title: 'Maqam Rast (Neutral Third -50c)',
+        summary: 'Switches to the 24-key octave stage with Oriental Tuner in Rast (E half-flat and B half-flat at -50c) to hear the 350c neutral third.'
+      },
+      es: {
+        title: 'Maqam Rast (Tercera Neutra -50c)',
+        summary: 'Activa el teclado de 24 teclas por octava y el afinador oriental en Rast (E½b y B½b a -50c) para escuchar la tercera neutra de 350c.'
+      },
+      fr: {
+        title: 'Maqam Rast (Tierce Neutre -50c)',
+        summary: 'Active le clavier 24 touches par octave et l accordeur oriental en Rast (E demi-bémol et B demi-bémol à -50c).'
+      },
+      ar: {
+        title: 'مقام الراست (الثالثة الوسطى -50c)',
+        summary: 'يفعّل لوحة 24 مفتاحا للأوكتاف مع ضبط الراست (مي نصف بيمول وسي نصف بيمول عند -50 سنت) لسماع الثالثة الوسطى 350 سنت.'
+      },
+      tr: {
+        title: 'Rast Makamı (Nötr Üçlü -50c)',
+        summary: 'Oktav başına 24 tuşlu klavyeyi ve Rast (-50c E ve B) ayarını açarak 350c nötr üçlüyü doğrudan dinletir.'
+      }
+    }
+  },
+  {
+    id: 'edo_19',
+    temperamentId: 'equal_12tet',
+    rootPc: 0,
+    edo: 19,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'edo_keys',
+    demoMidis: [60, 66, 71],
+    badge: '19-EDO',
+    copy: {
+      pt: {
+        title: '19-EDO (Meantone 1/3-Coma Fechado)',
+        summary: 'Divide a oitava em 19 passos de 63.16c, oferecendo terças menores quase puras (315.8c) e enarmonia distinta entre D# e Eb.'
+      },
+      en: {
+        title: '19-EDO (Closed 1/3-Comma Meantone)',
+        summary: 'Divides the octave into 19 equal 63.16c steps, delivering near-pure minor thirds (315.8c) and distinct D# vs. Eb.'
+      },
+      es: {
+        title: '19-EDO (Meantone 1/3-Coma Cerrado)',
+        summary: 'Divide la octava en 19 pasos de 63.16c con terceras menores casi puras (315.8c) y separación real entre D# y Eb.'
+      },
+      fr: {
+        title: '19-EDO (Mésotonique 1/3-Comma Fermé)',
+        summary: 'Divise l octave en 19 pas de 63.16c avec des tierces mineures quasi pures (315.8c) et une distinction nette D# / Eb.'
+      },
+      ar: {
+        title: 'نظام 19-EDO (ميزوتون مغلق)',
+        summary: 'يقسم الأوكتاف إلى 19 خطوة متساوية (63.16 سنت)، مما يمنح ثالثات صغرى نقية جدا وتمييزا دقيقا بين الدرجات.'
+      },
+      tr: {
+        title: '19-EDO (Kapalı 1/3-Koma Meantone)',
+        summary: 'Oktavı 63.16c boyutunda 19 eşit adıma böler; neredeyse saf küçük üçlüler (315.8c) ve ayrı D# / Eb sunar.'
+      }
+    }
+  },
+  {
+    id: 'edo_31',
+    temperamentId: 'equal_12tet',
+    rootPc: 0,
+    edo: 31,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'isomorphic',
+    demoMidis: [60, 64, 67],
+    badge: '31-EDO + Iso',
+    copy: {
+      pt: {
+        title: '31-EDO na Grade Isomórfica (Huygens)',
+        summary: 'Aproxima o Meantone 1/4-Coma e a 7ª harmônica (7/4) sem nenhuma Quinta do Lobo, exibido na Grade Isomórfica Wicki-Hayden.'
+      },
+      en: {
+        title: '31-EDO on Isomorphic Grid (Huygens)',
+        summary: 'Approximates 1/4-Comma Meantone and the harmonic seventh (7/4) with zero Wolf Fifth, mapped onto the Wicki-Hayden Isomorphic Grid.'
+      },
+      es: {
+        title: '31-EDO en Cuadrícula Isomórfica (Huygens)',
+        summary: 'Aproxima Meantone 1/4-Coma y la séptima armónica (7/4) sin Quinta del Lobo, mapeado en la cuadrícula isomórfica Wicki-Hayden.'
+      },
+      fr: {
+        title: '31-EDO sur Grille Isomorphe (Huygens)',
+        summary: 'Approche le mésotonique 1/4-comma et la septième harmonique (7/4) sans quinte du loup sur la grille isomorphe Wicki-Hayden.'
+      },
+      ar: {
+        title: 'نظام 31-EDO على الشبكة المتماثلة',
+        summary: 'يقارب الميزوتون والسابعة التوافقية (7/4) دون خامسة ذئب، معروضا على شبكة ويكي-هايدن المتماثلة.'
+      },
+      tr: {
+        title: 'İzomorfik Izgarada 31-EDO (Huygens)',
+        summary: 'Kurt beşlisi olmadan 1/4-Koma Meantone ve armonik yediliyi (7/4) Wicki-Hayden izomorfik ızgarasında sunar.'
+      }
+    }
+  }
+]);
+
+export function getListenSeeLessons(lang) {
+  const l = ['pt', 'en', 'es', 'fr', 'ar', 'tr'].includes(lang) ? lang : 'en';
+  return LISTEN_SEE_LESSONS.map((item) => ({
+    ...item,
+    title: item.copy[l].title,
+    summary: item.copy[l].summary
+  }));
+}

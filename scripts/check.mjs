@@ -1,0 +1,139 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+const jsFiles = [
+  'js/main.js',
+  'js/core/themes.js',
+  'js/core/microI18n.js',
+  'js/core/urlState.js',
+  'js/core/computerKeyboard.js',
+  'js/security/securityGuard.js',
+  'js/theory/scalaKbm.js',
+  'js/audio/audioSignalChain.js',
+  'js/audio/instrumentAudioRegistry.js',
+  'js/audio/midiMpeBridge.js',
+  'js/audio/bleMidiBridge.js',
+  'js/audio/workletPitchBridge.js',
+  'js/audio/worklets/yinPitchWorklet.js',
+  'js/audio/pianoSynthEngine.js',
+  'js/ui/keyboardRenderer.js',
+  'js/ui/opticsView.js',
+  'sw.js'
+];
+
+console.log('=== Sayr MicroLab v0.2.0 — Integrity Check ===');
+for (const rel of jsFiles) {
+  const full = path.join(ROOT, rel);
+  assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
+  execFileSync(process.execPath, ['--check', full], { stdio: 'inherit' });
+}
+console.log('  ✓ Sintaxe ESM válida em ' + jsFiles.length + ' módulos');
+
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+assert.ok(html.includes("script-src 'self'") && html.includes("object-src 'none'"), 'CSP estrita ausente');
+console.log('  ✓ CSP estrita verificada em index.html');
+
+const emojiRe = /\p{Extended_Pictographic}/u;
+for (const rel of jsFiles) {
+  const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  assert.ok(!/\b(innerHTML|outerHTML)\s*=/.test(src), 'Sink XSS detectado em ' + rel);
+  assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(src), 'eval/Function detectado em ' + rel);
+  assert.ok(!emojiRe.test(src), 'Emoji detectado em ' + rel);
+}
+console.log('  ✓ Zero innerHTML/eval e Zero Emojis na suíte');
+
+const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+for (const rel of ['index.html', 'manifest.json', 'assets/icon.svg', 'styles/micro.css', ...jsFiles.filter((f) => f !== 'sw.js')]) {
+  assert.ok(swSrc.includes('./' + rel), 'Asset ausente do sw.js: ' + rel);
+  assert.ok(fs.existsSync(path.join(ROOT, rel)), 'Asset listado no sw.js não existe: ' + rel);
+}
+console.log('  ✓ Cobertura PWA 100% offline verificada no sw.js');
+
+// Paridade 6 idiomas
+const i18n = await import('file://' + path.join(ROOT, 'js/core/microI18n.js'));
+const ptKeys = Object.keys(i18n.MICRO_I18N.pt).sort();
+for (const lg of ['en', 'es', 'fr', 'ar', 'tr']) {
+  assert.deepEqual(Object.keys(i18n.MICRO_I18N[lg]).sort(), ptKeys, 'Chaves divergentes em ' + lg);
+}
+console.log('  ✓ Paridade 100% nos 6 idiomas (PT/EN/ES/FR/AR/TR)');
+
+// Temperamentos, .scl/.kbm, Batimentos e Railsback
+const scala = await import('file://' + path.join(ROOT, 'js/theory/scalaKbm.js'));
+const meantone = scala.buildMidiTuningTable({ temperamentId: 'meantone_quarter', a4Hz: 440, rootPc: 0 });
+assert.ok(Math.abs(1200 * Math.log2(meantone[64].freqHz / meantone[60].freqHz) - 386.31) < 0.08);
+const beatMeantone = scala.analyzeChordBeating([meantone[60].freqHz, meantone[64].freqHz, meantone[67].freqHz]);
+const eq = scala.buildMidiTuningTable({ temperamentId: 'equal_12tet', a4Hz: 440, rootPc: 0 });
+const beatEq = scala.analyzeChordBeating([eq[60].freqHz, eq[64].freqHz, eq[67].freqHz]);
+assert.ok(beatMeantone.pairs[0].beatHz < beatEq.pairs[0].beatHz, '3ª maior Meantone deve bater menos que 12-TET');
+
+const synthMod = await import('file://' + path.join(ROOT, 'js/audio/pianoSynthEngine.js'));
+assert.equal(synthMod.PIANO_TIMBRES.length, 5);
+assert.ok(Math.abs(synthMod.computeRailsbackCents(69)) < 0.05);
+assert.ok(synthMod.computeRailsbackCents(108) > 10 && synthMod.computeRailsbackCents(21) < -10);
+
+// URL #s=... round-trip + hash hostil
+const urlMod = await import('file://' + path.join(ROOT, 'js/core/urlState.js'));
+const hash = urlMod.encodeSessionHash({ entityId: 'bayati', rootPc: 2, temperamentId: 'werckmeister_iii', a4Hz: 432, lang: 'ar', themeId: 'fez_ivory', archId: 'editorial' });
+const dec = urlMod.decodeSessionHash(hash);
+assert.ok(dec && dec.temperamentId === 'werckmeister_iii' && dec.a4Hz === 432 && dec.lang === 'ar' && dec.rootPc === 2);
+assert.equal(urlMod.decodeSessionHash('#s=<script>alert(1)</script>'), null);
+console.log('  ✓ Motor microtonal (Meantone < 12-TET em batimentos Hz, Railsback, #s=... e anti-XSS) validado');
+
+// Teclado do computador adaptativo (Piano 12-Key vs Contínuo EDO)
+const pcKb = await import('file://' + path.join(ROOT, 'js/core/computerKeyboard.js'));
+const map12 = pcKb.buildComputerKeyboardMap({ mode: 'auto', startMidi: 48, isCustomScala: false, degreeCount: 12, tuningTable: meantone });
+assert.equal(map12.effectiveMode, 'piano12');
+assert.equal(map12.byCode.get('KeyZ')?.midi, 48);
+assert.equal(map12.byCode.get('KeyQ')?.midi, 60);
+const scl19 = scala.parseScalaScl(scala.generateEdoScl(19));
+const t19 = scala.buildMidiTuningTable({ scl: scl19, a4Hz: 440 });
+const map19 = pcKb.buildComputerKeyboardMap({ mode: 'auto', startMidi: 48, isCustomScala: true, degreeCount: 19, tuningTable: t19 });
+assert.equal(map19.effectiveMode, 'edo_linear');
+assert.ok(map19.items.length >= 30, 'Modo EDO contínuo deve mapear >= 30 teclas');
+const map24 = pcKb.buildComputerKeyboardMap({ mode: 'tet24_micro', startMidi: 60, a4Hz: 440, isCustomScala: false, tuningTable: meantone });
+assert.equal(map24.effectiveMode, 'tet24_micro');
+assert.equal(map24.byCode.get('KeyS')?.entry.degree, 1);
+assert.ok(Math.abs(1200 * Math.log2(map24.byCode.get('KeyS').entry.freqHz / map24.byCode.get('KeyZ').entry.freqHz) - 50) < 0.01);
+const map32 = pcKb.buildComputerKeyboardMap({ mode: 'tet32_micro', startMidi: 60, a4Hz: 440, isCustomScala: false, tuningTable: meantone });
+assert.equal(map32.effectiveMode, 'tet32_micro');
+assert.equal(map32.items.length, 32);
+assert.ok(Math.abs(1200 * Math.log2(map32.byCode.get('KeyS').entry.freqHz / map32.byCode.get('KeyZ').entry.freqHz) - 1200 / 32) < 0.01);
+console.log('  ✓ Teclado do Computador adaptativo (Piano 12-Key + Contínuo 19-EDO em 4 fileiras) validado');
+
+
+// 8. Exportadores (.scl, .kbm, .mid, .sayrpack) e Guia Ouvir & Ver (Onda 2B)
+const expMod = await import(new URL('../js/theory/microExporters.js', import.meta.url).href);
+const lsMod = await import(new URL('../js/theory/listenSeeLessons.js', import.meta.url).href);
+const scalaCheckMod = await import(new URL('../js/theory/scalaKbm.js', import.meta.url).href);
+const demoTable = scalaCheckMod.buildMidiTuningTable({ temperamentId: 'meantone_quarter', rootPc: 0, a4Hz: 440 });
+const sclOut = expMod.exportActiveToScl({ label: 'meantone_quarter', rootPc: 0, a4Hz: 440, tuningTable: demoTable });
+assert.ok(sclOut.filename.endsWith('.scl') && sclOut.content.includes('1200.0000'), 'Exportacao .scl deve gerar escala valida');
+const reparsedScl = scalaCheckMod.parseScalaScl(sclOut.content);
+assert.equal(reparsedScl.ok, true, 'Arquivo .scl exportado deve ser re-parseavel');
+const kbmOut = expMod.exportActiveToKbm({ label: 'meantone_quarter', rootPc: 0, a4Hz: 440, tuningTable: demoTable });
+assert.ok(kbmOut.filename.endsWith('.kbm') && kbmOut.content.includes('440.0000'), 'Exportacao .kbm deve gerar mapeamento valido');
+const midOut = expMod.exportActiveScaleToMidiBytes({ label: 'meantone_quarter', a4Hz: 440, activeFreqs: [261.63, 327.03, 391.99] });
+assert.equal(String.fromCharCode(...midOut.bytes.slice(0, 4)), 'MThd', 'Arquivo .mid deve iniciar com cabecalho MThd');
+const packOut = expMod.exportSayrPackJson({
+  lang: 'pt', themeId: 'damascus_oud', archId: 'fluid', temperamentId: 'meantone_quarter',
+  rootPc: 0, a4Hz: 440, timbre: 'grand_piano', stretchEnabled: false, visualKeyboardModel: 'piano12',
+  keyCount: 12, orientalOffsets: [0,0,0,0,-50,0,0,0,0,0,0,-50], scalaLabel: '', customScl: null, tuningTable: demoTable
+});
+const packIn = expMod.parseSayrPackJson(packOut.content);
+assert.equal(packIn.ok, true, 'Pacote .sayrpack exportado deve passar no parser sanitizado');
+assert.equal(packIn.session.orientalOffsets[4], -50, 'Offsets orientais devem sobreviver ao round-trip .sayrpack');
+const poisonIn = expMod.parseSayrPackJson('{"schema":"sayrpack/v1","session":{"__proto__":{"polluted":true},"rootPc":2}}');
+assert.equal(poisonIn.ok, true);
+assert.equal(({}).polluted, undefined, 'Parser .sayrpack deve bloquear prototype pollution');
+assert.equal(lsMod.getListenSeeLessons('pt').length, 6, 'Guia Ouvir & Ver deve possuir 6 experiencias');
+assert.equal(lsMod.getListenSeeLessons('ar').length, 6, 'Guia Ouvir & Ver deve suportar arabe');
+console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia Ouvir & Ver (6 lições × 6 idiomas) validados');
+
+console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

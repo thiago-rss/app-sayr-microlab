@@ -1,0 +1,13 @@
+{
+  "name": "app-sayr-microlab",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Sayr MicroLab — Microtonal Piano, Historical Temperaments, Scala .scl/.kbm & USB/BLE MIDI Studio (Sayr Audio Labs)",
+  "scripts": {
+    "test:integrity": "node scripts/check.mjs",
+    "test:smoke": "node scripts/smoke-browser.mjs",
+    "test:all": "node scripts/check.mjs && node scripts/smoke-browser.mjs",
+    "serve": "python3 -m http.server 8084"
+  }
+}

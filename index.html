@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt" dir="ltr" data-shape="fluid">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#12100d" />
+  <title>Sayr MicroLab — Sayr Audio Labs</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles/micro.css" />
+</head>
+<body>
+  <div class="micro-shell">
+    <header class="micro-topbar">
+      <div class="micro-brand">
+        <div id="micro-medallion-slot" class="micro-medallion-slot"></div>
+        <div class="micro-brand-text">
+          <span id="lbl-kicker" class="micro-kicker">SAYR AUDIO LABS · PIANO &amp; TEMPERAMENTOS</span>
+          <h1 id="lbl-title" class="micro-title">Sayr MicroLab</h1>
+        </div>
+      </div>
+
+      <div class="micro-topbar-actions">
+        <div id="lang-row" class="micro-chip-row" role="group" aria-label="Language"></div>
+        <button type="button" id="btn-cmd-palette" class="micro-btn" title="Ctrl+K / Cmd+K">Comandos (K)</button>
+        <button type="button" id="btn-zen-mode" class="micro-btn" aria-pressed="false">Modo Zen</button>
+        <button type="button" id="btn-toggle-themes" class="micro-btn" aria-expanded="false">Temas (16)</button>
+        <a id="link-sayr-hub" class="micro-btn" href="https://thiago-rss.github.io/sayr-audio-labs/" target="_blank" rel="noopener noreferrer">Sayr Hub</a>
+      </div>
+    </header>
+
+    <section id="theme-drawer" class="micro-panel micro-drawer" hidden aria-label="Themes and Visual Architecture">
+      <div class="micro-drawer-row">
+        <span id="lbl-arch" class="micro-label">Arquitetura Visual</span>
+        <div id="arch-row" class="micro-chip-row" role="group"></div>
+      </div>
+      <div class="micro-drawer-row">
+        <span id="lbl-themes" class="micro-label">Tema (16 paletas WCAG)</span>
+        <div id="theme-grid" class="micro-theme-grid" role="group"></div>
+      </div>
+    </section>
+
+    <section class="micro-panel micro-control-bar" aria-label="Tuning and Sound Controls">
+      <div class="micro-controls-grid" dir="ltr">
+        <label class="micro-field">
+          <span id="lbl-temp" class="micro-label">Temperamento / Sistema</span>
+          <select id="sel-temperament" class="micro-select"></select>
+        </label>
+        <label class="micro-field">
+          <span id="lbl-root" class="micro-label">Tônica (Base)</span>
+          <select id="sel-root" class="micro-select"></select>
+        </label>
+        <label class="micro-field">
+          <span id="lbl-timbre" class="micro-label">Timbre Polifônico</span>
+          <select id="sel-timbre" class="micro-select"></select>
+        </label>
+        <label class="micro-field">
+          <span id="lbl-a4" class="micro-label">Referência A4</span>
+          <select id="sel-a4" class="micro-select"></select>
+        </label>
+        <label class="micro-field">
+          <span id="lbl-visual-kb" class="micro-label">Modelo Visual de Teclado</span>
+          <select id="sel-visual-kb" class="micro-select">
+            <option value="auto" selected>Auto (Por Escala / TET)</option>
+            <option value="piano12">12-TET (Clássico 12/Oit)</option>
+            <option value="tet24">24-TET (24 Teclas/Oitava)</option>
+            <option value="tet32">32-TET (32 Teclas/Oitava)</option>
+            <option value="edo_keys">EDO / Scala (Graus)</option>
+            <option value="isomorphic">Isomórfico (Grade Wicki-Hayden)</option>
+          </select>
+        </label>
+        <label class="micro-field">
+          <span id="lbl-range" class="micro-label">Teclas no Palco</span>
+          <select id="sel-key-range" class="micro-select">
+            <option value="12" selected>1 Oitava</option>
+            <option value="24">2 Oitavas</option>
+            <option value="36">3 Oitavas</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="micro-action-strip" dir="ltr">
+        <button type="button" id="btn-ab-compare" class="micro-btn is-accent" aria-pressed="false">A/B: Temperamento Ativo</button>
+        <button type="button" id="btn-sustain" class="micro-btn" aria-pressed="false">Sustain (Hold)</button>
+        <button type="button" id="btn-chord-builder" class="micro-btn" aria-pressed="false">Construtor de Acordes</button>
+        <button type="button" id="btn-stretch" class="micro-btn" aria-pressed="false">Curva Railsback</button>
+        <button type="button" id="btn-octave-down" class="micro-btn">Oct -</button>
+        <span id="lbl-octave-badge" class="micro-badge">C3</span>
+        <button type="button" id="btn-octave-up" class="micro-btn">Oct +</button>
+        <button type="button" id="btn-play-triad" class="micro-btn">Ouvir Tríade</button>
+        <button type="button" id="btn-panic" class="micro-btn is-danger">Panic Stop</button>
+      </div>
+    </section>
+
+    <section class="micro-panel micro-stage-panel" aria-label="Interactive Microtonal Keyboard Stage">
+      <div class="micro-stage-head">
+        <div class="micro-stage-meta">
+          <strong id="stage-active-system">Meantone 1/4-Coma</strong>
+          <span id="stage-wolf-badge" class="micro-badge is-warn" hidden></span>
+        </div>
+        <span id="stage-hint" class="micro-muted">Toque nas teclas, use o teclado QWERTY (Z..M / Q..P) ou conecte um controlador USB/BLE MIDI.</span>
+      </div>
+      <div id="stage-live-readout" class="micro-stage-readout" dir="ltr">—</div>
+      <div id="keyboard-stage" class="micro-keyboard-stage" dir="ltr"></div>
+      <div class="micro-pckey-strip">
+        <div class="micro-action-strip" dir="ltr">
+          <button type="button" id="btn-pckey-toggle" class="micro-btn" aria-pressed="true">Teclado PC: ON</button>
+          <select id="sel-pckey-mode" class="micro-select" aria-label="Computer Keyboard Layout">
+            <option value="auto" selected>Auto (Adaptativo)</option>
+            <option value="piano12">Piano 12-Key (Z..M / Q..I)</option>
+            <option value="tet24_micro">24-TET Micro (Quartos de Tom)</option>
+            <option value="tet32_micro">32-TET Micro (32 Passos/Oitava)</option>
+            <option value="edo_linear">Contínuo EDO / Scala (4 Fileiras)</option>
+          </select>
+          <span id="pckey-mode-badge" class="micro-badge" dir="ltr">Piano 12-Key</span>
+        </div>
+        <span id="pckey-shortcuts-hint" class="micro-muted" dir="ltr">Space: Sustain · [ / ]: Oct · \: A/B · Esc: Panic</span>
+      </div>
+      <div id="pckey-map-slot" class="micro-pckey-map" dir="ltr"></div>
+    </section>
+
+    <div class="micro-workspace-grid">
+      <section class="micro-panel" aria-labelledby="oriental-heading">
+        <div class="micro-section-head">
+          <h2 id="oriental-heading">Oriental Scale Tuner (Maqam ao Vivo)</h2>
+          <div id="oriental-presets" class="micro-chip-row" dir="ltr"></div>
+        </div>
+        <div id="oriental-levers" class="micro-oriental-grid" dir="ltr"></div>
+      </section>
+
+      <section class="micro-panel" aria-labelledby="beating-heading">
+        <div class="micro-section-head">
+          <h2 id="beating-heading">Batimentos Acústicos (Hz) &amp; Astrolábio 360°</h2>
+          <span id="beating-summary" class="micro-badge" dir="ltr">0 notas</span>
+        </div>
+        <div class="micro-optics-grid" dir="ltr">
+          <div id="astrolabe-slot" class="micro-astrolabe-slot"></div>
+          <div id="beating-table-slot" class="micro-beating-slot"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="micro-workspace-grid">
+      <section class="micro-panel" aria-labelledby="midi-heading">
+        <div class="micro-section-head">
+          <h2 id="midi-heading">Conectividade Física (USB MIDI, BLE MIDI &amp; MPE/MTS)</h2>
+          <span id="midi-status-badge" class="micro-badge">Desconectado</span>
+        </div>
+        <div class="micro-action-strip" dir="ltr">
+          <button type="button" id="btn-connect-usb-midi" class="micro-btn is-primary">Conectar USB-MIDI</button>
+          <button type="button" id="btn-connect-ble-midi" class="micro-btn">Conectar BLE MIDI</button>
+          <button type="button" id="btn-midi-mpe-thru" class="micro-btn" aria-pressed="true">Saída MPE Thru: ON</button>
+          <button type="button" id="btn-send-mts" class="micro-btn">Enviar MTS SysEx</button>
+        </div>
+        <div class="micro-controls-grid" dir="ltr">
+          <label class="micro-field">
+            <span id="lbl-midi-in" class="micro-label">Entrada MIDI (Teclado 12-Key)</span>
+            <select id="sel-midi-in" class="micro-select"></select>
+          </label>
+          <label class="micro-field">
+            <span id="lbl-midi-out" class="micro-label">Saída MIDI (DAW / Sintetizador MPE)</span>
+            <select id="sel-midi-out" class="micro-select"></select>
+          </label>
+        </div>
+        <p id="midi-last-event" class="micro-muted" dir="ltr"></p>
+      </section>
+
+      <section class="micro-panel" aria-labelledby="scala-heading">
+        <div class="micro-section-head">
+          <h2 id="scala-heading">Scala (.scl + .kbm) &amp; Lab EDO</h2>
+          <span id="scala-active-badge" class="micro-badge" dir="ltr">12-Key</span>
+        </div>
+        <div class="micro-action-strip" dir="ltr">
+          <button type="button" class="micro-btn" data-edo="17">17-EDO</button>
+          <button type="button" class="micro-btn" data-edo="19">19-EDO</button>
+          <button type="button" class="micro-btn" data-edo="22">22-EDO</button>
+          <button type="button" class="micro-btn" data-edo="24">24-EDO</button>
+          <button type="button" class="micro-btn" data-edo="31">31-EDO</button>
+          <button type="button" class="micro-btn" data-edo="53">53-EDO</button>
+          <button type="button" id="btn-clear-scala" class="micro-btn">Voltar p/ Temperamentos</button>
+        </div>
+        <div class="micro-action-strip" dir="ltr">
+          <label class="micro-btn">
+            <span id="lbl-load-scl">Importar .scl</span>
+            <input type="file" id="inp-scl-file" accept=".scl,.txt" hidden />
+          </label>
+          <label class="micro-btn">
+            <span id="lbl-load-kbm">Importar .kbm</span>
+            <input type="file" id="inp-kbm-file" accept=".kbm,.txt" hidden />
+          </label>
+          <button type="button" id="btn-share-session" class="micro-btn">Copiar Link #s=...</button>
+        </div>
+        <div class="micro-action-strip" dir="ltr">
+          <button type="button" id="btn-export-scl" class="micro-btn">Exportar .scl</button>
+          <button type="button" id="btn-export-kbm" class="micro-btn">Exportar .kbm</button>
+          <button type="button" id="btn-export-mid" class="micro-btn">Exportar .mid</button>
+          <button type="button" id="btn-export-pack" class="micro-btn is-accent">Exportar .sayrpack</button>
+          <label class="micro-btn">
+            <span id="lbl-load-pack">Importar .sayrpack</span>
+            <input type="file" id="inp-pack-file" accept=".sayrpack,.json" hidden />
+          </label>
+        </div>
+        <p id="scala-status-note" class="micro-muted"></p>
+      </section>
+    </div>
+
+    <section class="micro-panel" aria-labelledby="listen-see-heading">
+      <div class="micro-section-head">
+        <div>
+          <h2 id="listen-see-heading">Guia Interativo — Ouvir &amp; Ver</h2>
+          <p id="listen-see-hint" class="micro-muted">Clique em uma experiência para configurar o estúdio, ouvir e analisar no Astrolábio 360°.</p>
+        </div>
+        <button type="button" id="btn-listen-see-stop" class="micro-btn">Encerrar Exemplo</button>
+      </div>
+      <div id="listen-see-grid" class="micro-lessons-grid"></div>
+      <div id="listen-see-note" class="micro-lesson-note" hidden></div>
+    </section>
+
+    <footer class="micro-footer">
+      <span id="lbl-footer">Sayr MicroLab v0.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <div class="micro-hub-links">
+        <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
+        <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>
+        <a id="link-fretlab" href="https://thiago-rss.github.io/app-sayr-fretlab/" target="_blank" rel="noopener noreferrer">Sayr FretLab</a>
+      </div>
+    </footer>
+  </div>
+
+  <div id="cmd-palette-backdrop" class="cmd-backdrop" hidden>
+    <div class="cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
+      <div class="cmd-head">
+        <strong id="cmd-palette-title">Paleta de Comandos</strong>
+        <button type="button" id="btn-cmd-close" class="micro-btn" aria-label="Close">Esc</button>
+      </div>
+      <input type="search" id="inp-cmd-search" class="cmd-input" autocomplete="off" spellcheck="false" placeholder="Buscar temperamento, maqam, EDO, tema, idioma ou ação..." />
+      <div id="cmd-palette-list" class="cmd-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
