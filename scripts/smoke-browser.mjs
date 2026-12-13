@@ -520,6 +520,45 @@ try {
   assert.equal(wave16.hasCsvBtn, true, 'Botao de exportar comparacao CSV deve existir');
   console.log('  ✓ Fase 12 v1.6.0: Comparador A vs. B (12 graus, Komas 53-TET, CSV) e Modo Daltonismo/Formas validados');
 
+
+  // Fase 13 v1.7.0: Setlist de Palco (PageDown) + Manual 8 Cap. + Atalhos (?) + Onboarding
+  const wave17 = await evalJs(`(() => {
+    const inp = document.getElementById('inp-setlist-name');
+    if (inp) inp.value = 'Smoke Snapshot 432Hz';
+    document.getElementById('btn-setlist-capture')?.click();
+    const setlistRows = document.querySelectorAll('#stage-setlist-slot .setlist-item').length;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'PageDown', bubbles: true }));
+    const hudText = document.getElementById('zen-stage-hud')?.textContent || '';
+
+    document.getElementById('btn-studio-guide')?.click();
+    const modalOpen = document.getElementById('help-modal-backdrop')?.hidden === false;
+    const chapterCount = document.querySelectorAll('#help-modal-body .help-chapter-card').length;
+    document.querySelector('[data-help-tab="shortcuts"]')?.click();
+    const shortcutCount = document.querySelectorAll('#help-modal-body .help-kbd').length;
+    document.querySelector('[data-help-tab="onboarding"]')?.click();
+    document.getElementById('btn-tour-next')?.click();
+    const tourTxt = document.getElementById('help-modal-body')?.textContent || '';
+    document.getElementById('btn-help-close')?.click();
+    const modalClosed = document.getElementById('help-modal-backdrop')?.hidden === true;
+    return {
+      setlistRows,
+      hudReady: hudText.includes('Hz'),
+      modalOpen,
+      chapterCount,
+      shortcutCount,
+      tourAdvanced: tourTxt.includes('2/4'),
+      modalClosed
+    };
+  })()`);
+
+  assert.equal(wave17.setlistRows >= 4, true, 'Setlist de Palco deve incluir o novo snapshot capturado');
+  assert.equal(wave17.hudReady, true, 'HUD do Modo Zen deve refletir o snapshot ativo e A4');
+  assert.equal(wave17.modalOpen && wave17.modalClosed, true, 'Modal de Guia do Estudio deve abrir e fechar');
+  assert.equal(wave17.chapterCount, 8, 'Manual deve renderizar 8 capitulos');
+  assert.equal(wave17.shortcutCount >= 7, true, 'Aba de Atalhos deve listar teclas de atalho');
+  assert.equal(wave17.tourAdvanced, true, 'Tutorial Guiado deve avancar para o passo 2/4');
+  console.log('  ✓ Fase 13 v1.7.0: Setlist de Palco (' + wave17.setlistRows + ' snapshots + PageDown + HUD Zen), Manual (8 cap.), Atalhos e Onboarding validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

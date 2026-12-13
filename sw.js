@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-microlab-v1.6.0';
+const CACHE_NAME = 'sayr-microlab-v1.7.0';
 
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './js/core/computerKeyboard.js',
   './js/core/sayrSyncBridge.js',
   './js/core/sisterStudioLinks.js',
+  './js/core/microManualContent.js',
   './js/security/securityGuard.js',
   './js/theory/scalaKbm.js',
   './js/theory/microExporters.js',
@@ -26,6 +27,7 @@ const CORE_ASSETS = [
   './js/theory/edoAndRatiosGenerator.js',
   './js/theory/sessionPracticeLog.js',
   './js/theory/systemComparator.js',
+  './js/theory/stageSetlist.js',
   './js/audio/audioSignalChain.js',
   './js/audio/instrumentAudioRegistry.js',
   './js/audio/midiMpeBridge.js',
@@ -41,7 +43,9 @@ const CORE_ASSETS = [
   './js/ui/acousticsLabView.js',
   './js/ui/printableSheetView.js',
   './js/ui/studioDiagnosticsView.js',
-  './js/ui/systemComparatorView.js'
+  './js/ui/systemComparatorView.js',
+  './js/ui/stageSetlistView.js',
+  './js/ui/studioHelpModalView.js'
 ];
 
 self.addEventListener('install', (event) => {

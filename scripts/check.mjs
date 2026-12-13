@@ -16,6 +16,7 @@ const jsFiles = [
   'js/core/computerKeyboard.js',
   'js/core/sayrSyncBridge.js',
   'js/core/sisterStudioLinks.js',
+  'js/core/microManualContent.js',
   'js/security/securityGuard.js',
   'js/theory/scalaKbm.js',
   'js/theory/microExporters.js',
@@ -29,6 +30,7 @@ const jsFiles = [
   'js/theory/edoAndRatiosGenerator.js',
   'js/theory/sessionPracticeLog.js',
   'js/theory/systemComparator.js',
+  'js/theory/stageSetlist.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -45,10 +47,12 @@ const jsFiles = [
   'js/ui/printableSheetView.js',
   'js/ui/studioDiagnosticsView.js',
   'js/ui/systemComparatorView.js',
+  'js/ui/stageSetlistView.js',
+  'js/ui/studioHelpModalView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.6.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.7.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -442,6 +446,32 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.ok(csv.startsWith('Degree,Note,SystemA_Cents,SystemB_Cents,Delta_Cents,Delta_Komas_53TET,Status'));
   assert.equal(csv.trim().split('\n').length, 13);
   console.log('  ✓ Fase 12 v1.6.0 (Comparador A vs. B com Komas 53-TET e CSV) validada');
+}
+
+
+// 21. Fase 13 v1.7.0: Setlist de Palco + Manual 8 Capitulos + Atalhos + Onboarding (6 idiomas)
+{
+  const slMod = await import(new URL('../js/theory/stageSetlist.js', import.meta.url).href);
+  const manMod = await import(new URL('../js/core/microManualContent.js', import.meta.url).href);
+
+  const store = new slMod.StageSetlistStore();
+  assert.equal(store.items.length, 3);
+  store.addSnapshot({ title: 'Recital Rast', temperamentId: 'werckmeister_iii', rootPc: 2, a4Hz: 432, timbre: 'organ' });
+  assert.equal(store.items.length, 4);
+  const nextSnap = store.step(1);
+  assert.ok(nextSnap && nextSnap.title.length > 0);
+  const json = store.exportJson();
+  const reimp = store.importJson(json);
+  assert.equal(reimp.ok, true);
+  assert.equal(reimp.count, 4);
+
+  for (const lang of ['pt', 'en', 'es', 'fr', 'ar', 'tr']) {
+    const doc = manMod.getMicroManualContent(lang);
+    assert.equal(doc.chapters.length, 8, 'Manual deve ter 8 capitulos em ' + lang);
+    assert.ok(doc.shortcuts.length >= 7, 'Atalhos devem listar comandos em ' + lang);
+    assert.equal(doc.tour.length, 4, 'Onboarding deve ter 4 passos em ' + lang);
+  }
+  console.log('  ✓ Fase 13 v1.7.0 (Setlist de Palco + Manual 8 Cap. + Atalhos + Onboarding nos 6 idiomas) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

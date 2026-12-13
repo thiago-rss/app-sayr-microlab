@@ -27,10 +27,13 @@
         <button type="button" id="btn-cmd-palette" class="micro-btn" title="Ctrl+K / Cmd+K">Comandos (K)</button>
         <button type="button" id="btn-zen-mode" class="micro-btn" aria-pressed="false">Modo Zen</button>
         <button type="button" id="btn-colorblind-mode" class="micro-btn" aria-pressed="false">Daltonismo / Formas</button>
+        <button type="button" id="btn-studio-guide" class="micro-btn" title="Manual, Atalhos (?) e Tutorial">Manual (?)</button>
         <button type="button" id="btn-toggle-themes" class="micro-btn" aria-expanded="false">Temas (16)</button>
         <a id="link-sayr-hub" class="micro-btn" href="https://thiago-rss.github.io/sayr-audio-labs/" target="_blank" rel="noopener noreferrer">Sayr Hub</a>
       </div>
     </header>
+
+    <div id="zen-stage-hud" class="zen-stage-hud" dir="ltr" aria-label="Stage Setlist HUD"></div>
 
     <section id="theme-drawer" class="micro-panel micro-drawer" hidden aria-label="Themes and Visual Architecture">
       <div class="micro-drawer-row">
@@ -445,8 +448,29 @@
       <div id="listen-see-note" class="micro-lesson-note" hidden></div>
     </section>
 
+    <section class="micro-panel" aria-labelledby="setlist-heading">
+      <div class="micro-section-head">
+        <div>
+          <h2 id="setlist-heading">Setlist de Palco (Snapshots · PageDown / PageUp)</h2>
+          <p id="setlist-hint" class="micro-muted">Salve o estado atual para aula ou recital e navegue sem mãos via pedal Bluetooth (PageDown / PageUp / Alt+Setas).</p>
+        </div>
+        <div class="micro-action-strip" dir="ltr">
+          <button type="button" id="btn-setlist-prev" class="micro-btn">Anterior</button>
+          <button type="button" id="btn-setlist-next" class="micro-btn">Próximo</button>
+          <button type="button" id="btn-setlist-export" class="micro-btn">Exportar Setlist (.json)</button>
+          <button type="button" id="btn-setlist-import" class="micro-btn">Importar Setlist</button>
+          <input type="file" id="inp-setlist-import" accept=".json,application/json" hidden />
+        </div>
+      </div>
+      <div class="micro-action-strip" dir="ltr">
+        <input type="text" id="inp-setlist-name" class="micro-select" placeholder="Nome do snapshot (ex.: Maqam Rast A440)..." />
+        <button type="button" id="btn-setlist-capture" class="micro-btn is-primary">Salvar Snapshot</button>
+      </div>
+      <div id="stage-setlist-slot" class="setlist-list" dir="ltr"></div>
+    </section>
+
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>
@@ -463,6 +487,17 @@
       </div>
       <input type="search" id="inp-cmd-search" class="cmd-input" autocomplete="off" spellcheck="false" placeholder="Buscar temperamento, maqam, EDO, tema, idioma ou ação..." />
       <div id="cmd-palette-list" class="cmd-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <div id="help-modal-backdrop" class="cmd-backdrop" hidden>
+    <div class="cmd-dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+      <div class="cmd-head">
+        <strong id="help-modal-title">Guia do Estúdio — Sayr MicroLab</strong>
+        <button type="button" id="btn-help-close" class="micro-btn" aria-label="Close">Esc</button>
+      </div>
+      <div id="help-modal-tabs" class="help-tabs" role="tablist"></div>
+      <div id="help-modal-body" class="help-body"></div>
     </div>
   </div>
 

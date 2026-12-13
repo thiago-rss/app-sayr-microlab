@@ -7,6 +7,19 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    btnStudioGuide: 'Manual (?)',
+    setlistHeading: 'Setlist de Palco (Snapshots · PageDown / PageUp)',
+    setlistHint: 'Salve o estado atual para aula ou recital e navegue sem mãos via pedal Bluetooth (PageDown / PageUp / Alt+Setas).',
+    setlistNamePlaceholder: 'Nome do snapshot (ex.: Maqam Rast A440)...',
+    btnSetlistCapture: 'Salvar Snapshot',
+    setlistPrev: 'Anterior',
+    setlistNext: 'Próximo',
+    btnSetlistExport: 'Exportar Setlist (.json)',
+    btnSetlistImport: 'Importar Setlist',
+    setlistA4Alert: 'Próx. A4',
+    cmdOpenManual: 'Abrir Manual de Instruções (8 Cap.)',
+    cmdOpenShortcuts: 'Abrir Atalhos de Teclado (?)',
+    cmdOpenTour: 'Iniciar Tutorial Guiado (Onboarding)',
     compHeading: 'Comparador Microtonal A vs. B (Delta c & Komas 53-TET)',
     lblCompareRef: 'Referência B',
     btnExportCompareCsv: 'Exportar Tabela (.csv)',
@@ -206,9 +219,22 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    btnStudioGuide: 'Guide (?)',
+    setlistHeading: 'Stage Setlist (Snapshots · PageDown / PageUp)',
+    setlistHint: 'Capture the current studio setup for class or recital and step hands-free with Bluetooth pedals (PageDown / PageUp / Alt+Arrows).',
+    setlistNamePlaceholder: 'Snapshot title (e.g. Meantone C440)...',
+    btnSetlistCapture: 'Save Snapshot',
+    setlistPrev: 'Prev',
+    setlistNext: 'Next',
+    btnSetlistExport: 'Export Setlist (.json)',
+    btnSetlistImport: 'Import Setlist',
+    setlistA4Alert: 'Next A4',
+    cmdOpenManual: 'Open Instruction Manual (8 Ch.)',
+    cmdOpenShortcuts: 'Open Keyboard Shortcuts (?)',
+    cmdOpenTour: 'Start Guided Tour (Onboarding)',
     compHeading: 'Microtonal System Comparator A vs. B (Delta c & 53-TET Commas)',
     lblCompareRef: 'Reference B',
     btnExportCompareCsv: 'Export Table (.csv)',
@@ -408,9 +434,22 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    btnStudioGuide: 'Manual (?)',
+    setlistHeading: 'Setlist de Escenario (Snapshots · PageDown / PageUp)',
+    setlistHint: 'Guarda la configuración actual para clase o concierto y navega sin manos con pedal Bluetooth (PageDown / PageUp / Alt+Flechas).',
+    setlistNamePlaceholder: 'Nombre del snapshot (ej.: Meantone C440)...',
+    btnSetlistCapture: 'Guardar Snapshot',
+    setlistPrev: 'Anterior',
+    setlistNext: 'Siguiente',
+    btnSetlistExport: 'Exportar Setlist (.json)',
+    btnSetlistImport: 'Importar Setlist',
+    setlistA4Alert: 'Sig. A4',
+    cmdOpenManual: 'Abrir Manual de Instrucciones (8 Cap.)',
+    cmdOpenShortcuts: 'Abrir Atajos de Teclado (?)',
+    cmdOpenTour: 'Iniciar Tour Guiado (Onboarding)',
     compHeading: 'Comparador Microtonal A vs. B (Delta c y Komas 53-TET)',
     lblCompareRef: 'Referencia B',
     btnExportCompareCsv: 'Exportar Tabla (.csv)',
@@ -610,9 +649,22 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    btnStudioGuide: 'Manuel (?)',
+    setlistHeading: 'Setlist de Scène (Snapshots · PageDown / PageUp)',
+    setlistHint: 'Capturez la configuration active pour un cours ou un concert et naviguez à la pédale Bluetooth (PageDown / PageUp / Alt+Flèches).',
+    setlistNamePlaceholder: 'Nom du snapshot (ex. Mésotonique C440)...',
+    btnSetlistCapture: 'Sauver Snapshot',
+    setlistPrev: 'Précédent',
+    setlistNext: 'Suivant',
+    btnSetlistExport: 'Exporter Setlist (.json)',
+    btnSetlistImport: 'Importer Setlist',
+    setlistA4Alert: 'Suiv. A4',
+    cmdOpenManual: 'Ouvrir le Manuel (8 Ch.)',
+    cmdOpenShortcuts: 'Ouvrir les Raccourcis (?)',
+    cmdOpenTour: 'Lancer la Visite Guidée',
     compHeading: 'Comparateur Microtonal A vs. B (Delta c & Komas 53-TET)',
     lblCompareRef: 'Référence B',
     btnExportCompareCsv: 'Exporter Tableau (.csv)',
@@ -812,9 +864,22 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    btnStudioGuide: 'الدليل (?)',
+    setlistHeading: 'قائمة المسرح (لقطات · PageDown / PageUp)',
+    setlistHint: 'احفظ الإعداد الحالي للدرس أو الحفل وتنقل عبر دواسة بلوتوث (PageDown / PageUp / Alt+الأسهم).',
+    setlistNamePlaceholder: 'اسم اللقطة (مثال: رست A440)...',
+    btnSetlistCapture: 'حفظ لقطة',
+    setlistPrev: 'السابق',
+    setlistNext: 'التالي',
+    btnSetlistExport: 'تصدير القائمة (.json)',
+    btnSetlistImport: 'استيراد القائمة',
+    setlistA4Alert: 'التالي A4',
+    cmdOpenManual: 'فتح دليل الاستخدام (8 فصول)',
+    cmdOpenShortcuts: 'فتح اختصارات لوحة المفاتيح (?)',
+    cmdOpenTour: 'بدء الجولة الإرشادية',
     compHeading: 'مقارن الأنظمة الميكروتونية A مقابل B (سنت وكوما 53-TET)',
     lblCompareRef: 'المرجع B',
     btnExportCompareCsv: 'تصدير الجدول (.csv)',
@@ -1014,9 +1079,22 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    btnStudioGuide: 'Kılavuz (?)',
+    setlistHeading: 'Sahne Setlisti (Anlık Görüntüler · PageDown / PageUp)',
+    setlistHint: 'Aktif kurulumu ders veya konser için kaydedin ve Bluetooth pedal (PageDown / PageUp / Alt+Oklar) ile gezinin.',
+    setlistNamePlaceholder: 'Anlık görüntü adı (örn. Meantone C440)...',
+    btnSetlistCapture: 'Anlık Görüntü Kaydet',
+    setlistPrev: 'Önceki',
+    setlistNext: 'Sonraki',
+    btnSetlistExport: 'Setlist Dışa Aktar (.json)',
+    btnSetlistImport: 'Setlist İçe Aktar',
+    setlistA4Alert: 'Sonraki A4',
+    cmdOpenManual: 'Kullanım Kılavuzunu Aç (8 Böl.)',
+    cmdOpenShortcuts: 'Klavye Kısayollarını Aç (?)',
+    cmdOpenTour: 'Rehberli Turu Başlat',
     compHeading: 'Mikrotonal Sistem Karşılaştırıcı A vs. B (Sent & 53-TET Koma)',
     lblCompareRef: 'Referans B',
     btnExportCompareCsv: 'Tabloyu Dışa Aktar (.csv)',
@@ -1216,7 +1294,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

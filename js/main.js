@@ -85,6 +85,9 @@ import { RATIO_PRESETS, buildCustomEdoSclText, buildRatiosSclText } from './theo
 import { SessionPracticeLog } from './theory/sessionPracticeLog.js';
 import { listCompareReferenceSystems, compareTuningSystems, exportComparisonCsv } from './theory/systemComparator.js';
 import { renderSystemComparatorView } from './ui/systemComparatorView.js';
+import { StageSetlistStore } from './theory/stageSetlist.js';
+import { renderStageSetlistView } from './ui/stageSetlistView.js';
+import { StudioHelpModalController } from './ui/studioHelpModalView.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { loadSavedSignalChainState, saveSignalChainState } from './audio/audioSignalChain.js';
@@ -181,10 +184,13 @@ const state = {
 const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
 const micCapturer = new MicTuningCapturer();
+const stageSetlist = new StageSetlistStore();
+/** @type {StudioHelpModalController | null} */
+let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.6.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v1.7.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -1165,7 +1171,7 @@ function renderParityAndDiagnostics() {
         ? state.customScl.description
         : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
     renderStudioDiagnosticsView(diagSlot, {
-      moduleCount: 37,
+      moduleCount: 41,
       masterPresetId: state.masterFxPresetId,
       micProfileId: state.micProfileId,
       systemLabel: sysLabel,
@@ -1207,6 +1213,68 @@ function getActiveSystemLabelA() {
   if (state.compareEqual12Tet) return '12-TET (A/B)';
   if (state.customScl) return state.customScl.description || state.scalaLabel || 'Custom .scl';
   return state.lang === 'pt' ? temp.namePt : temp.nameEn;
+}
+
+
+function applyStageSnapshot(snap) {
+  if (!snap) return;
+  state.customScl = null;
+  state.customKbm = null;
+  state.compareEqual12Tet = false;
+  state.temperamentId = snap.temperamentId || 'meantone_quarter';
+  state.rootPc = ((Math.trunc(Number(snap.rootPc) || 0) % 12) + 12) % 12;
+  state.a4Hz = Math.max(380, Math.min(480, Number(snap.a4Hz) || 440));
+  state.timbre = snap.timbre || 'grand_piano';
+  state.visualKeyboardModel = snap.visualKeyboardModel || 'auto';
+  state.compareRefId = snap.compareRefId || 'equal_12tet';
+  state.masterFxPresetId = synth.setMasterPreset(snap.masterFxPresetId || 'STUDIO_BALANCED');
+  synth.setTimbre(state.timbre);
+  recomputeTuningTable();
+  sessionLog.record('Setlist', snap.title);
+  renderAll();
+}
+
+function renderStageSetlistPanel() {
+  const c = getMicroCopy(state.lang);
+  const setTxt = (id, txt) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = txt;
+  };
+  setTxt('setlist-heading', c.setlistHeading);
+  setTxt('setlist-hint', c.setlistHint);
+  setTxt('btn-setlist-capture', c.btnSetlistCapture);
+  setTxt('btn-setlist-prev', c.setlistPrev);
+  setTxt('btn-setlist-next', c.setlistNext);
+  setTxt('btn-setlist-export', c.btnSetlistExport);
+  setTxt('btn-setlist-import', c.btnSetlistImport);
+  const nameInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-setlist-name'));
+  if (nameInp) nameInp.placeholder = c.setlistNamePlaceholder;
+
+  const listSlot = document.getElementById('stage-setlist-slot');
+  if (!listSlot) return;
+  renderStageSetlistView(
+    listSlot,
+    document.getElementById('zen-stage-hud'),
+    { items: stageSetlist.items, activeIndex: stageSetlist.activeIndex, currentA4Hz: state.a4Hz },
+    c,
+    {
+      onSelect: (idx) => {
+        const snap = stageSetlist.select(idx);
+        applyStageSnapshot(snap);
+      },
+      onMove: (idx, delta) => {
+        if (stageSetlist.move(idx, delta)) renderStageSetlistPanel();
+      },
+      onRemove: (idx) => {
+        if (stageSetlist.remove(idx)) renderStageSetlistPanel();
+      },
+      onStep: (delta) => {
+        const snap = stageSetlist.step(delta);
+        applyStageSnapshot(snap);
+      }
+    }
+  );
+  if (helpModal && helpModal.isOpen) helpModal.render();
 }
 
 function renderSystemComparatorPanel() {
@@ -1280,6 +1348,7 @@ function renderAcousticsLab() {
           state.fifthsOffsets = getCirclePresetOffsets(pid);
           renderAcousticsLab();
   renderSystemComparatorPanel();
+  renderStageSetlistPanel();
         },
         onAdjustFifth: (idx, delta) => {
           state.fifthsPresetId = 'custom';
@@ -1317,6 +1386,7 @@ function renderAll() {
   setText('lbl-kicker', c.kicker);
   setText('lbl-title', c.title);
   setText('btn-toggle-themes', c.themesBtn);
+  setText('btn-studio-guide', c.btnStudioGuide);
   const btnCb = document.getElementById('btn-colorblind-mode');
   if (btnCb) {
     btnCb.textContent = state.colorblindMode ? c.btnColorblindOn : c.btnColorblindOff;
@@ -1628,6 +1698,30 @@ const commandPalette = new MicroCommandPalette({
     const c = getMicroCopy(state.lang);
     const items = [];
 
+    items.push({
+      id: 'act-help-manual',
+      group: 'Help',
+      label: c.cmdOpenManual,
+      keywords: 'manual guide help docs documentation',
+      hint: 'Manual',
+      run: () => { helpModal?.open('manual'); }
+    });
+    items.push({
+      id: 'act-help-shortcuts',
+      group: 'Help',
+      label: c.cmdOpenShortcuts,
+      keywords: 'shortcuts hotkeys keyboard pedal pagedown',
+      hint: '?',
+      run: () => { helpModal?.open('shortcuts'); }
+    });
+    items.push({
+      id: 'act-help-tour',
+      group: 'Help',
+      label: c.cmdOpenTour,
+      keywords: 'tour onboarding tutorial walkthrough',
+      hint: 'Tour',
+      run: () => { helpModal?.open('onboarding'); }
+    });
     items.push({
       id: 'act-colorblind',
       group: 'View',
@@ -2306,6 +2400,66 @@ function bindEvents() {
     state.colorblindMode = localStorage.getItem('sayr_microlab_colorblind_v1') === '1';
   } catch {}
 
+  helpModal = new StudioHelpModalController({
+    backdropEl: document.getElementById('help-modal-backdrop'),
+    titleEl: document.getElementById('help-modal-title'),
+    tabsEl: document.getElementById('help-modal-tabs'),
+    bodyEl: document.getElementById('help-modal-body'),
+    closeBtnEl: document.getElementById('btn-help-close'),
+    getLang: () => state.lang
+  });
+
+  document.getElementById('btn-studio-guide')?.addEventListener('click', () => {
+    helpModal?.open('manual');
+  });
+
+  document.getElementById('btn-setlist-capture')?.addEventListener('click', () => {
+    const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-setlist-name'));
+    const rawTitle = inp?.value?.trim() || (getActiveSystemLabelA() + ' · A4=' + state.a4Hz + 'Hz');
+    stageSetlist.addSnapshot({
+      title: rawTitle,
+      temperamentId: state.temperamentId,
+      rootPc: state.rootPc,
+      a4Hz: state.a4Hz,
+      timbre: state.timbre,
+      visualKeyboardModel: state.visualKeyboardModel,
+      masterFxPresetId: state.masterFxPresetId,
+      compareRefId: state.compareRefId
+    });
+    if (inp) inp.value = '';
+    sessionLog.record('SetlistAdd', rawTitle);
+    renderStageSetlistPanel();
+    renderSessionPracticeLog();
+  });
+
+  document.getElementById('btn-setlist-prev')?.addEventListener('click', () => {
+    applyStageSnapshot(stageSetlist.step(-1));
+  });
+
+  document.getElementById('btn-setlist-next')?.addEventListener('click', () => {
+    applyStageSnapshot(stageSetlist.step(1));
+  });
+
+  document.getElementById('btn-setlist-export')?.addEventListener('click', () => {
+    triggerFileDownload('microlab-stage-setlist.json', stageSetlist.exportJson(), 'application/json');
+  });
+
+  document.getElementById('btn-setlist-import')?.addEventListener('click', () => {
+    document.getElementById('inp-setlist-import')?.click();
+  });
+
+  document.getElementById('inp-setlist-import')?.addEventListener('change', async (ev) => {
+    const inp = /** @type {HTMLInputElement} */ (ev.target);
+    const file = inp.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const res = stageSetlist.importJson(text);
+    if (res.ok) {
+      applyStageSnapshot(stageSetlist.getActive());
+    }
+    inp.value = '';
+  });
+
   document.getElementById('btn-colorblind-mode')?.addEventListener('click', () => {
     state.colorblindMode = !state.colorblindMode;
     try { localStorage.setItem('sayr_microlab_colorblind_v1', state.colorblindMode ? '1' : '0'); } catch {}
@@ -2689,8 +2843,32 @@ function bindEvents() {
       return;
     }
     if (commandPalette.isOpen) return;
+    const inField = ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLTextAreaElement;
+    if (ev.code === 'Escape' && helpModal?.isOpen) {
+      ev.preventDefault();
+      helpModal.close();
+      return;
+    }
+    if (!inField && !ev.repeat && !ev.metaKey && !ev.ctrlKey) {
+      if (ev.key === '?' && !ev.altKey) {
+        ev.preventDefault();
+        helpModal?.open('shortcuts');
+        return;
+      }
+      if (ev.code === 'PageDown' || (ev.altKey && ev.code === 'ArrowRight')) {
+        ev.preventDefault();
+        applyStageSnapshot(stageSetlist.step(1));
+        return;
+      }
+      if (ev.code === 'PageUp' || (ev.altKey && ev.code === 'ArrowLeft')) {
+        ev.preventDefault();
+        applyStageSnapshot(stageSetlist.step(-1));
+        return;
+      }
+    }
+    if (helpModal?.isOpen) return;
     if (ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
-    if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLTextAreaElement) return;
+    if (inField) return;
 
     if (ev.code === 'Escape') {
       state.sustain = false;

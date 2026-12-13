@@ -1423,3 +1423,137 @@ body.is-zen section[aria-labelledby="ear-trainer-heading"] {
     transparent 8px
   );
 }
+
+/* Fase 13 v1.7.0 — Setlist de Palco, HUD Zen & Modal de Manual / Atalhos / Onboarding */
+.setlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setlist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: calc(var(--micro-radius) - 4px);
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface-2);
+}
+
+.setlist-item.is-active {
+  border-color: var(--micro-accent);
+  box-shadow: inset 3px 0 0 var(--micro-accent);
+}
+
+.setlist-load-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.setlist-title {
+  font-size: 13px;
+}
+
+.setlist-meta {
+  font-size: 11px;
+}
+
+.setlist-row-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.zen-stage-hud {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border-radius: var(--micro-radius);
+  border: 1px solid var(--micro-accent);
+  background: var(--micro-surface);
+}
+
+body.is-zen .zen-stage-hud {
+  display: flex;
+}
+
+.zen-hud-label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.help-dialog {
+  max-width: 680px;
+  width: min(94vw, 680px);
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.help-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.help-body {
+  overflow-y: auto;
+  padding-right: 4px;
+  max-height: 60vh;
+}
+
+.help-chapters-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.help-chapter-card,
+.help-tour-box {
+  padding: 10px 12px;
+  border-radius: calc(var(--micro-radius) - 4px);
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-chapter-title {
+  margin: 0;
+  font-size: 13px;
+}
+
+.help-chapter-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.92;
+}
+
+.help-kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
