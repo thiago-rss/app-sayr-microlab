@@ -7,6 +7,17 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    compHeading: 'Comparador Microtonal A vs. B (Delta c & Komas 53-TET)',
+    lblCompareRef: 'Referência B',
+    btnExportCompareCsv: 'Exportar Tabela (.csv)',
+    compMaxLbl: 'Máx',
+    compAvgLbl: 'Média',
+    compSharedLbl: 'Comuns',
+    compColNote: 'Nota',
+    compColDiff: 'Desvio',
+    btnColorblindOff: 'Daltonismo / Formas',
+    btnColorblindOn: 'Daltonismo: ATIVO',
+    cmdCompare53: 'Comparar A vs. B com 53-TET Otomano',
     lblMicProfile: 'Perfil Acústico',
     lblMicPreset: 'Entrada / Condicionador',
     btnMicCalibrate: 'Auto-Calibrar Ruído',
@@ -195,9 +206,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    compHeading: 'Microtonal System Comparator A vs. B (Delta c & 53-TET Commas)',
+    lblCompareRef: 'Reference B',
+    btnExportCompareCsv: 'Export Table (.csv)',
+    compMaxLbl: 'Max',
+    compAvgLbl: 'Avg',
+    compSharedLbl: 'Shared',
+    compColNote: 'Note',
+    compColDiff: 'Deviation',
+    btnColorblindOff: 'Colorblind / Shapes',
+    btnColorblindOn: 'Colorblind: ON',
+    cmdCompare53: 'Compare A vs. B with 53-TET Ottoman',
     lblMicProfile: 'Acoustic Profile',
     lblMicPreset: 'Input / Conditioner',
     btnMicCalibrate: 'Auto-Calibrate Noise',
@@ -386,9 +408,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    compHeading: 'Comparador Microtonal A vs. B (Delta c y Komas 53-TET)',
+    lblCompareRef: 'Referencia B',
+    btnExportCompareCsv: 'Exportar Tabla (.csv)',
+    compMaxLbl: 'Máx',
+    compAvgLbl: 'Media',
+    compSharedLbl: 'Comunes',
+    compColNote: 'Nota',
+    compColDiff: 'Desvío',
+    btnColorblindOff: 'Daltonismo / Formas',
+    btnColorblindOn: 'Daltonismo: ACTIVO',
+    cmdCompare53: 'Comparar A vs. B con 53-TET Otomano',
     lblMicProfile: 'Perfil Acústico',
     lblMicPreset: 'Entrada / Acondicionador',
     btnMicCalibrate: 'Auto-Calibrar Ruido',
@@ -577,9 +610,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    compHeading: 'Comparateur Microtonal A vs. B (Delta c & Komas 53-TET)',
+    lblCompareRef: 'Référence B',
+    btnExportCompareCsv: 'Exporter Tableau (.csv)',
+    compMaxLbl: 'Max',
+    compAvgLbl: 'Moy',
+    compSharedLbl: 'Communs',
+    compColNote: 'Note',
+    compColDiff: 'Écart',
+    btnColorblindOff: 'Daltonisme / Formes',
+    btnColorblindOn: 'Daltonisme : ACTIF',
+    cmdCompare53: 'Comparer A vs. B avec 53-TET Ottoman',
     lblMicProfile: 'Profil Acoustique',
     lblMicPreset: 'Entrée / Conditionneur',
     btnMicCalibrate: 'Auto-Calibrer le Bruit',
@@ -768,9 +812,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    compHeading: 'مقارن الأنظمة الميكروتونية A مقابل B (سنت وكوما 53-TET)',
+    lblCompareRef: 'المرجع B',
+    btnExportCompareCsv: 'تصدير الجدول (.csv)',
+    compMaxLbl: 'أقصى',
+    compAvgLbl: 'متوسط',
+    compSharedLbl: 'مشترك',
+    compColNote: 'نغمة',
+    compColDiff: 'انحراف',
+    btnColorblindOff: 'عمى الألوان / الأشكال',
+    btnColorblindOn: 'عمى الألوان: نشط',
+    cmdCompare53: 'مقارنة A مقابل B مع 53-TET العثماني',
     lblMicProfile: 'الملف الصوتي للآلة',
     lblMicPreset: 'المدخل / المعالج الصوتي',
     btnMicCalibrate: 'معايرة الضوضاء تلقائياً',
@@ -959,9 +1014,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    compHeading: 'Mikrotonal Sistem Karşılaştırıcı A vs. B (Sent & 53-TET Koma)',
+    lblCompareRef: 'Referans B',
+    btnExportCompareCsv: 'Tabloyu Dışa Aktar (.csv)',
+    compMaxLbl: 'Maks',
+    compAvgLbl: 'Ort',
+    compSharedLbl: 'Ortak',
+    compColNote: 'Nota',
+    compColDiff: 'Sapma',
+    btnColorblindOff: 'Renk Körlüğü / Şekiller',
+    btnColorblindOn: 'Renk Körlüğü: AÇIK',
+    cmdCompare53: 'A vs. B 53-TET Osmanlı ile Karşılaştır',
     lblMicProfile: 'Akustik Profil',
     lblMicPreset: 'Giriş / Sinyal Koşullayıcı',
     btnMicCalibrate: 'Gürültü Otomatik Kalibrasyon',
@@ -1150,7 +1216,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

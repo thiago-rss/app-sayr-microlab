@@ -83,6 +83,8 @@ import { renderPrintableSheetView } from './ui/printableSheetView.js';
 import { buildStudentSessionReport } from './theory/studentSessionReport.js';
 import { RATIO_PRESETS, buildCustomEdoSclText, buildRatiosSclText } from './theory/edoAndRatiosGenerator.js';
 import { SessionPracticeLog } from './theory/sessionPracticeLog.js';
+import { listCompareReferenceSystems, compareTuningSystems, exportComparisonCsv } from './theory/systemComparator.js';
+import { renderSystemComparatorView } from './ui/systemComparatorView.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { loadSavedSignalChainState, saveSignalChainState } from './audio/audioSignalChain.js';
@@ -137,6 +139,8 @@ const state = {
   micPresetId: 'AUTO',
   micGate: 0.008,
   masterFxPresetId: 'STUDIO_BALANCED',
+  compareRefId: 'equal_12tet',
+  colorblindMode: false,
   progId: 'baroque_cadence',
   progBpm: 72,
   progPlaying: false,
@@ -180,7 +184,7 @@ const micCapturer = new MicTuningCapturer();
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.5.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v1.6.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -679,6 +683,7 @@ function applyVisuals() {
   const applied = applyStudioThemeToDom(state.themeId, state.archId);
   state.archId = normalizeShapeId(state.archId);
   document.documentElement.dataset.shape = state.archId;
+  document.documentElement.dataset.colorblind = state.colorblindMode ? '1' : '0';
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   syncCssVars(applied);
@@ -1160,7 +1165,7 @@ function renderParityAndDiagnostics() {
         ? state.customScl.description
         : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
     renderStudioDiagnosticsView(diagSlot, {
-      moduleCount: 35,
+      moduleCount: 37,
       masterPresetId: state.masterFxPresetId,
       micProfileId: state.micProfileId,
       systemLabel: sysLabel,
@@ -1196,6 +1201,51 @@ function renderTeacherAndSheetSection() {
   renderPrintableSheetView(slot, model, c);
 }
 
+
+function getActiveSystemLabelA() {
+  const temp = getTemperamentById(state.temperamentId);
+  if (state.compareEqual12Tet) return '12-TET (A/B)';
+  if (state.customScl) return state.customScl.description || state.scalaLabel || 'Custom .scl';
+  return state.lang === 'pt' ? temp.namePt : temp.nameEn;
+}
+
+function renderSystemComparatorPanel() {
+  const c = getMicroCopy(state.lang);
+  const headEl = document.getElementById('comp-heading');
+  if (headEl) headEl.textContent = c.compHeading;
+  const lblRef = document.getElementById('lbl-compare-ref');
+  if (lblRef) lblRef.textContent = c.lblCompareRef;
+  const btnCsv = document.getElementById('btn-export-compare-csv');
+  if (btnCsv) btnCsv.textContent = c.btnExportCompareCsv;
+
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-compare-ref'));
+  if (sel) {
+    const systems = listCompareReferenceSystems(state.lang);
+    const frag = document.createDocumentFragment();
+    for (const s of systems) {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = s.label;
+      if (s.id === state.compareRefId) opt.selected = true;
+      frag.append(opt);
+    }
+    sel.replaceChildren(frag);
+    sel.value = state.compareRefId;
+  }
+
+  const slot = document.getElementById('system-comparator-slot');
+  if (!slot) return;
+  const comp = compareTuningSystems({
+    labelA: getActiveSystemLabelA(),
+    tableA: state.tuningTable,
+    refSystemId: state.compareRefId,
+    rootPc: state.rootPc,
+    a4Hz: state.a4Hz,
+    lang: state.lang
+  });
+  renderSystemComparatorView(slot, comp, c);
+}
+
 function renderAcousticsLab() {
   const c = getMicroCopy(state.lang);
   const dissSlot = document.getElementById('dissonance-curve-slot');
@@ -1229,6 +1279,7 @@ function renderAcousticsLab() {
           state.fifthsPresetId = pid;
           state.fifthsOffsets = getCirclePresetOffsets(pid);
           renderAcousticsLab();
+  renderSystemComparatorPanel();
         },
         onAdjustFifth: (idx, delta) => {
           state.fifthsPresetId = 'custom';
@@ -1266,6 +1317,11 @@ function renderAll() {
   setText('lbl-kicker', c.kicker);
   setText('lbl-title', c.title);
   setText('btn-toggle-themes', c.themesBtn);
+  const btnCb = document.getElementById('btn-colorblind-mode');
+  if (btnCb) {
+    btnCb.textContent = state.colorblindMode ? c.btnColorblindOn : c.btnColorblindOff;
+    btnCb.setAttribute('aria-pressed', String(state.colorblindMode));
+  }
   setText('lbl-arch', c.lblArch);
   setText('lbl-themes', c.lblThemes);
   setText('lbl-temp', c.lblTemp);
@@ -1572,6 +1628,39 @@ const commandPalette = new MicroCommandPalette({
     const c = getMicroCopy(state.lang);
     const items = [];
 
+    items.push({
+      id: 'act-colorblind',
+      group: 'View',
+      label: state.colorblindMode ? c.btnColorblindOn : c.btnColorblindOff,
+      keywords: 'colorblind daltonismo accessibility shapes contrast',
+      hint: 'A11y',
+      run: () => {
+        state.colorblindMode = !state.colorblindMode;
+        try { localStorage.setItem('sayr_microlab_colorblind_v1', state.colorblindMode ? '1' : '0'); } catch {}
+        sessionLog.record('A11y', state.colorblindMode ? 'colorblind-on' : 'colorblind-off');
+        renderAll();
+      }
+    });
+    items.push({
+      id: 'act-compare-53',
+      group: 'Acoustics',
+      label: c.cmdCompare53,
+      keywords: 'compare 53-tet koma ottoman delta cents',
+      hint: '53-TET',
+      run: () => {
+        state.compareRefId = 'edo_53_ottoman';
+        sessionLog.record('Compare', 'edo_53_ottoman');
+        renderAll();
+      }
+    });
+    items.push({
+      id: 'act-rearm-audio',
+      group: 'Audio',
+      label: c.btnRearmAudio,
+      keywords: 'rearm panic stop reset audio sound',
+      hint: 'Audio',
+      run: () => { document.getElementById('btn-rearm-audio')?.click(); }
+    });
     items.push({
       id: 'act-zen',
       group: 'View',
@@ -2211,6 +2300,38 @@ function bindEvents() {
     const note = document.getElementById('mic-status-note');
     if (note) note.textContent = c.audioRearmedMsg;
     renderAll();
+  });
+
+  try {
+    state.colorblindMode = localStorage.getItem('sayr_microlab_colorblind_v1') === '1';
+  } catch {}
+
+  document.getElementById('btn-colorblind-mode')?.addEventListener('click', () => {
+    state.colorblindMode = !state.colorblindMode;
+    try { localStorage.setItem('sayr_microlab_colorblind_v1', state.colorblindMode ? '1' : '0'); } catch {}
+    sessionLog.record('A11y', state.colorblindMode ? 'colorblind-on' : 'colorblind-off');
+    renderAll();
+  });
+
+  document.getElementById('sel-compare-ref')?.addEventListener('change', (ev) => {
+    state.compareRefId = /** @type {HTMLSelectElement} */ (ev.target).value || 'equal_12tet';
+    sessionLog.record('Compare', state.compareRefId);
+    renderSystemComparatorPanel();
+    renderSessionPracticeLog();
+  });
+
+  document.getElementById('btn-export-compare-csv')?.addEventListener('click', () => {
+    const comp = compareTuningSystems({
+      labelA: getActiveSystemLabelA(),
+      tableA: state.tuningTable,
+      refSystemId: state.compareRefId,
+      rootPc: state.rootPc,
+      a4Hz: state.a4Hz,
+      lang: state.lang
+    });
+    triggerFileDownload('microlab-compare-' + state.compareRefId + '.csv', exportComparisonCsv(comp), 'text/csv');
+    sessionLog.record('ExportCSV', state.compareRefId);
+    renderSessionPracticeLog();
   });
 
   document.getElementById('btn-export-session-log')?.addEventListener('click', () => {

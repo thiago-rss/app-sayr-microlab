@@ -491,6 +491,35 @@ try {
   assert.equal(wave15.calPrompted, true, 'Auto-Calibrar Ruido deve exibir feedback de status');
   console.log('  ✓ Fase 11 v1.5.0: Rack Master FX (WARM_WOOD), 11 Perfis Acústicos, Auto-Calibração e Reativar Áudio validados');
 
+
+  // Fase 12 v1.6.0: Comparador A vs. B (Komas 53-TET) + Modo Formas & Daltonismo
+  const wave16 = await evalJs(`(() => {
+    const sel = document.getElementById('sel-compare-ref');
+    if (sel) { sel.value = 'edo_53_ottoman'; sel.dispatchEvent(new Event('change')); }
+    const rows = document.querySelectorAll('#system-comparator-slot tbody tr').length;
+    const slotTxt = document.getElementById('system-comparator-slot')?.textContent || '';
+    const cbBtn = document.getElementById('btn-colorblind-mode');
+    cbBtn?.click();
+    const cbAttrOn = document.documentElement.dataset.colorblind === '1';
+    const cbPressed = cbBtn?.getAttribute('aria-pressed') === 'true';
+    cbBtn?.click();
+    const cbAttrOff = document.documentElement.dataset.colorblind === '0';
+    return {
+      rows,
+      hasKomas: slotTxt.includes(' H'),
+      cbAttrOn,
+      cbPressed,
+      cbAttrOff,
+      hasCsvBtn: Boolean(document.getElementById('btn-export-compare-csv'))
+    };
+  })()`);
+
+  assert.equal(wave16.rows, 12, 'Comparador A vs. B deve renderizar 12 graus');
+  assert.equal(wave16.hasKomas, true, 'Comparador deve exibir desvios em komas Holdrianos (H)');
+  assert.equal(wave16.cbAttrOn && wave16.cbPressed && wave16.cbAttrOff, true, 'Modo Daltonismo/Formas deve alternar data-colorblind e aria-pressed');
+  assert.equal(wave16.hasCsvBtn, true, 'Botao de exportar comparacao CSV deve existir');
+  console.log('  ✓ Fase 12 v1.6.0: Comparador A vs. B (12 graus, Komas 53-TET, CSV) e Modo Daltonismo/Formas validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

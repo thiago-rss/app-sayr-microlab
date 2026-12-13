@@ -28,6 +28,7 @@ const jsFiles = [
   'js/theory/studentSessionReport.js',
   'js/theory/edoAndRatiosGenerator.js',
   'js/theory/sessionPracticeLog.js',
+  'js/theory/systemComparator.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -43,10 +44,11 @@ const jsFiles = [
   'js/ui/acousticsLabView.js',
   'js/ui/printableSheetView.js',
   'js/ui/studioDiagnosticsView.js',
+  'js/ui/systemComparatorView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.5.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.6.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -414,6 +416,32 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   const nf = scMod.analyzeNoiseFloorSamples([0.002, 0.003, 0.0025, 0.004]);
   assert.ok(nf.suggestedGate >= 0.003);
   console.log('  ✓ Fase 11 v1.5.0 (Rack Master FX, 11 Perfis Acústicos e Auto-Calibração) validada');
+}
+
+
+// 20. Fase 12 v1.6.0: Comparador A vs. B (Delta Cents & Komas 53-TET) + Exportacao CSV
+{
+  const scalaMod = await import(new URL('../js/theory/scalaKbm.js', import.meta.url).href);
+  const compMod = await import(new URL('../js/theory/systemComparator.js', import.meta.url).href);
+
+  const tblMeantone = scalaMod.buildMidiTuningTable({ temperamentId: 'meantone_quarter', rootPc: 0, a4Hz: 440 });
+  const cmp53 = compMod.compareTuningSystems({
+    labelA: 'Meantone 1/4',
+    tableA: tblMeantone,
+    refSystemId: 'edo_53_ottoman',
+    rootPc: 0,
+    a4Hz: 440,
+    lang: 'pt'
+  });
+  assert.equal(cmp53.rows.length, 12);
+  assert.equal(cmp53.rows[0].deltaCents, 0);
+  assert.ok(cmp53.maxAbsDeltaCents > 5);
+  assert.ok(Math.abs(compMod.centsToHoldrianKomas(22.6415) - 1) < 0.02);
+
+  const csv = compMod.exportComparisonCsv(cmp53);
+  assert.ok(csv.startsWith('Degree,Note,SystemA_Cents,SystemB_Cents,Delta_Cents,Delta_Komas_53TET,Status'));
+  assert.equal(csv.trim().split('\n').length, 13);
+  console.log('  ✓ Fase 12 v1.6.0 (Comparador A vs. B com Komas 53-TET e CSV) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

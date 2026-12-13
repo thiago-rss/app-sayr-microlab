@@ -1,9 +1,10 @@
-# Sayr MicroLab (v1.5.0)
+# Sayr MicroLab (v1.6.0)
 
-**Microtonal Piano, Historical Temperaments, Plomp–Levelt Acoustics Lab, Editable Circle of Fifths, Microphone-to-Scala Capture (AudioWorklet + 11 Acoustic Profiles + Auto Noise Calibration), Master FX Rack, A/B Progression Loop Player, Microtonal Ear Trainer, Live BroadcastChannel Sync, Teacher & Student .sayrpack Workflow, N-EDO/Ratios .scl Generator, Session Practice Log, Sister Studio #s=... Bridges, Modal Drone, Diagnostics, Printable Sheets & USB/BLE MIDI Studio** — parte da suíte **Sayr Audio Labs**.
+**Microtonal Piano, Historical Temperaments, System Comparator A vs. B (Cents & 53-TET Holdrian Commas), Plomp–Levelt Acoustics Lab, Editable Circle of Fifths, Microphone-to-Scala Capture (AudioWorklet + 11 Acoustic Profiles + Auto Noise Calibration), Master FX Rack, A/B Progression Loop Player, Microtonal Ear Trainer, Live BroadcastChannel Sync, Teacher & Student .sayrpack Workflow, N-EDO/Ratios .scl Generator, Session Practice Log, Sister Studio #s=... Bridges, Modal Drone, Diagnostics, Printable Sheets & USB/BLE MIDI Studio** — parte da suíte **Sayr Audio Labs**.
 
 ## Principais Recursos
 
+- **Comparador Microtonal A vs. B & Acessibilidade (v1.6.0):** comparação grau a grau do sistema ativo contra temperamentos históricos, **53-TET Otomano (komas Holdrianos `H`)**, *Just 5-Limit* e *24-TET Neutro* com barras visuais, exportação em `.csv`, modo **Formas & Daltonismo** (`data-colorblind`) e comandos diretos na Paleta `⌘K`.
 - **Motor Universal de Áudio & Calibração (v1.5.0):** Rack Master FX real (`STUDIO_BALANCED`, `WARM_WOOD`, `STAGE_CLARITY`, `DRY_MONITOR`) via `sayr-core/audioSignalChain.js`, 11 perfis acústicos (`instrumentAudioRegistry.js`), condicionadores de captura (Mic/Piezo/DI), **Auto-Calibração de Ruído** e botão **Reativar Áudio / Panic Stop**.
 - **Pontes para Estúdios Irmãos & Exportação do Caderno (v1.4.0):** links diretos com estado codificado em `#s=...` para *Oud Visualizer*, *Sayr Melograph* e *Sayr FretLab*, além de download em `.json` do caderno da sessão.
 - **Caderno de Sessão & Presets de Razões (v1.3.0):** registro de eventos da sessão com limpeza rápida e presets de razões justas (*Just 5-Limit*, *Harmonic 1..8*, *Pythagorean*) para geração imediata de `.scl`.
@@ -19,10 +20,10 @@
 # Servir localmente em http://localhost:8084
 npm run serve
 
-# Testes de integridade (35 módulos ESM, CSP, i18n e motores)
+# Testes de integridade (37 módulos ESM, CSP, i18n e motores)
 npm run test:integrity
 
-# Smoke test E2E em navegador headless (Desktop + Mobile + RTL + Fases 2 a 11)
+# Smoke test E2E em navegador headless (Desktop + Mobile + RTL + Fases 2 a 12)
 npm run test:smoke
 
 # Suíte completa

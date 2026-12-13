@@ -1314,3 +1314,112 @@ body.is-zen section[aria-labelledby="ear-trainer-heading"] {
 .diag-val {
   font-size: 12px;
 }
+
+/* Fase 12 v1.6.0 — Comparador A vs. B (Komas 53-TET) & Modo Formas/Daltonismo */
+.comp-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.comp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.comp-table th,
+.comp-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--micro-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.comp-table th {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.comp-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.comp-delta.is-high {
+  color: var(--micro-accent);
+  font-weight: 600;
+}
+
+.comp-delta.is-low {
+  color: var(--micro-text);
+  font-weight: 600;
+}
+
+.comp-bar-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 110px;
+}
+
+.comp-shape-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--micro-border);
+}
+
+.comp-bar-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--micro-surface-2);
+  overflow: hidden;
+  border: 1px solid var(--micro-border);
+}
+
+.comp-bar-fill {
+  height: 100%;
+  background: var(--micro-accent);
+}
+
+.comp-bar-fill.is-same {
+  opacity: 0.45;
+}
+
+.comp-bar-fill.is-low {
+  opacity: 0.72;
+}
+
+:root[data-colorblind="1"] .micro-btn.is-primary,
+:root[data-colorblind="1"] .micro-btn[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
+:root[data-colorblind="1"] .comp-shape-tag.is-high {
+  border-style: double;
+  border-width: 2px;
+}
+
+:root[data-colorblind="1"] .comp-shape-tag.is-low {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+:root[data-colorblind="1"] .comp-bar-fill.is-low {
+  background-image: repeating-linear-gradient(
+    45deg,
+    var(--micro-accent),
+    var(--micro-accent) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}

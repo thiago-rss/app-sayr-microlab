@@ -26,6 +26,7 @@
         <div id="lang-row" class="micro-chip-row" role="group" aria-label="Language"></div>
         <button type="button" id="btn-cmd-palette" class="micro-btn" title="Ctrl+K / Cmd+K">Comandos (K)</button>
         <button type="button" id="btn-zen-mode" class="micro-btn" aria-pressed="false">Modo Zen</button>
+        <button type="button" id="btn-colorblind-mode" class="micro-btn" aria-pressed="false">Daltonismo / Formas</button>
         <button type="button" id="btn-toggle-themes" class="micro-btn" aria-expanded="false">Temas (16)</button>
         <a id="link-sayr-hub" class="micro-btn" href="https://thiago-rss.github.io/sayr-audio-labs/" target="_blank" rel="noopener noreferrer">Sayr Hub</a>
       </div>
@@ -261,6 +262,19 @@
       </div>
       <div class="micro-mic-box" dir="ltr">
         <div class="diss-meta-row">
+          <strong id="comp-heading">Comparador Microtonal A vs. B (Delta c &amp; Komas 53-TET)</strong>
+          <div class="micro-action-strip">
+            <label class="micro-inline-field">
+              <span id="lbl-compare-ref">Referência B</span>
+              <select id="sel-compare-ref" class="micro-select"></select>
+            </label>
+            <button type="button" id="btn-export-compare-csv" class="fifths-mini-btn">Exportar Tabela (.csv)</button>
+          </div>
+        </div>
+        <div id="system-comparator-slot"></div>
+      </div>
+      <div class="micro-mic-box" dir="ltr">
+        <div class="diss-meta-row">
           <strong id="mic-capture-heading">Captura de Afinação pelo Microfone (YIN -&gt; .scl)</strong>
           <span id="mic-engine-badge" class="micro-badge">idle</span>
         </div>
@@ -432,7 +446,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v1.6.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>
