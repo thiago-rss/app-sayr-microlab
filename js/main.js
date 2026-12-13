@@ -203,7 +203,7 @@ let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.10.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v1.10.1 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
