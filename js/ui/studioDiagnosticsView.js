@@ -15,9 +15,9 @@ export function renderStudioDiagnosticsView(slot, info, copy) {
   const wrap = mkEl('div', 'diag-grid');
   const items = [
     [copy.diagModulesLbl, String(info.moduleCount) + ' ESM'],
-    [copy.diagAudioLbl, (info.workletCapable ? 'AudioWorklet' : 'WebAudio') + ' · A4=' + info.a4Hz + 'Hz'],
+    [copy.diagAudioLbl, (info.workletCapable ? 'AudioWorklet' : 'WebAudio') + ' · FX ' + (info.masterPresetId || 'STUDIO_BALANCED') + ' · A4=' + info.a4Hz + 'Hz'],
     [copy.diagSyncLbl, info.broadcastCapable ? 'BroadcastChannel Ready' : 'Local Only'],
-    [copy.diagStorageLbl, String(info.savedBanksCount) + ' banks · ' + String(info.earTotal) + ' drills']
+    [copy.diagStorageLbl, String(info.savedBanksCount) + ' banks · ' + (info.micProfileId || 'piano') + ' · ' + String(info.earTotal) + ' drills']
   ];
 
   for (const [k, v] of items) {

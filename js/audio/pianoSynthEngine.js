@@ -3,7 +3,7 @@
  * pianoSynthEngine.js — Motor Polifônico Web Audio do Sayr MicroLab (5 Timbres + Sustain + Railsback + Retune Ao Vivo)
  * Conecta-se ao createMasterOutputRack do sayr-core/audioSignalChain.js.
  */
-import { createMasterOutputRack } from './audioSignalChain.js';
+import { createMasterOutputRack, MASTER_FX_PRESETS } from './audioSignalChain.js';
 
 export const PIANO_TIMBRES = Object.freeze([
   'grand_piano',
@@ -33,6 +33,7 @@ export class PianoSynthEngine {
     /** @type {ReturnType<typeof createMasterOutputRack> | null} */
     this.rack = null;
     this.timbre = 'grand_piano';
+    this.masterPresetId = 'STUDIO_BALANCED';
     this.stretchEnabled = false;
     this.sustainPedal = false;
     /** @type {Map<number, { midi: number, baseFreqHz: number, oscs: OscillatorNode[], ratios: number[], gain: GainNode, sustained: boolean }>} */
@@ -47,19 +48,15 @@ export class PianoSynthEngine {
       if (!Ctx) return null;
       this.ctx = new Ctx();
       try {
-        const rack = createMasterOutputRack(this.ctx, this.ctx.destination);
-        const inputNode = rack?.input || rack?.inputNode || rack?.masterIn || null;
-        const outputNode = rack?.output || rack?.outputNode || null;
+        const presetCfg = MASTER_FX_PRESETS[this.masterPresetId] || MASTER_FX_PRESETS.STUDIO_BALANCED;
+        const rack = createMasterOutputRack(this.ctx, presetCfg);
+        const inputNode = rack?.input || null;
+        const outputNode = rack?.output || null;
         if (outputNode && outputNode !== this.ctx.destination) {
           try { outputNode.connect(this.ctx.destination); } catch {}
         }
         if (inputNode) {
           this.rack = { input: inputNode, raw: rack };
-          if (typeof rack.applyConfig === 'function') {
-            rack.applyConfig({ roomMix: 0.22, masterGain: 0.85, eqLowDb: 0.5, eqMidDb: 0.0, eqHighDb: 0.5 });
-          } else if (typeof rack.update === 'function') {
-            rack.update({ roomMix: 0.22, masterGain: 0.85, eqLowDb: 0.5, eqMidDb: 0.0, eqHighDb: 0.5 });
-          }
         } else {
           this.rack = { input: this.ctx.destination, raw: null };
         }
@@ -75,6 +72,28 @@ export class PianoSynthEngine {
 
   setTimbre(id) {
     if (PIANO_TIMBRES.includes(id)) this.timbre = id;
+  }
+
+  setMasterPreset(presetId) {
+    const key = String(presetId || 'STUDIO_BALANCED').toUpperCase();
+    this.masterPresetId = Object.prototype.hasOwnProperty.call(MASTER_FX_PRESETS, key) ? key : 'STUDIO_BALANCED';
+    if (this.rack?.raw && typeof this.rack.raw.applyPreset === 'function') {
+      try { this.rack.raw.applyPreset(this.masterPresetId); } catch {}
+    }
+    return this.masterPresetId;
+  }
+
+  getMasterPreset() {
+    return this.masterPresetId;
+  }
+
+  async rearmAudio() {
+    this.panicStop();
+    const ctx = this.ensureContext();
+    if (ctx && ctx.state === 'suspended') {
+      try { await ctx.resume(); } catch {}
+    }
+    return Boolean(ctx && ctx.state === 'running');
   }
 
   setStretchEnabled(enabled) {

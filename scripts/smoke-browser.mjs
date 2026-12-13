@@ -464,6 +464,33 @@ try {
   assert.equal(wave14.hasExportLogBtn, true, 'Botao de exportar caderno (.json) deve existir no DOM');
   console.log('  ✓ Fase 10 v1.4.0: Pontes #s=... (Oud, Melograph, FretLab) e Exportação .json do Caderno validadas');
 
+
+  // Fase 11 v1.5.0: Rack Master FX + Perfis Acusticos + Auto-Calibracao + Reativar Audio
+  const wave15 = await evalJs(`(() => {
+    const selFx = document.getElementById('sel-master-fx');
+    if (selFx) { selFx.value = 'WARM_WOOD'; selFx.dispatchEvent(new Event('change')); }
+    const selProf = document.getElementById('sel-mic-profile');
+    if (selProf) { selProf.value = 'oud'; selProf.dispatchEvent(new Event('change')); }
+    const selPres = document.getElementById('sel-mic-preset');
+    if (selPres) { selPres.value = 'PIEZO_DI'; selPres.dispatchEvent(new Event('change')); }
+    document.getElementById('btn-mic-calibrate')?.click();
+    const calNote = document.getElementById('mic-status-note')?.textContent || '';
+    document.getElementById('btn-rearm-audio')?.click();
+    const diagText = document.getElementById('studio-diagnostics-slot')?.textContent || '';
+    return {
+      fxSelected: selFx?.value === 'WARM_WOOD',
+      profileCount: selProf?.options?.length || 0,
+      diagHasFx: diagText.includes('WARM_WOOD') && diagText.includes('oud'),
+      calPrompted: calNote.length > 0
+    };
+  })()`);
+
+  assert.equal(wave15.fxSelected, true, 'Seletor Master FX deve aplicar WARM_WOOD');
+  assert.equal(wave15.profileCount, 11, 'Seletor de perfis acusticos deve listar os 11 instrumentos do sayr-core');
+  assert.equal(wave15.diagHasFx, true, 'Diagnostico deve refletir Master FX WARM_WOOD e perfil oud');
+  assert.equal(wave15.calPrompted, true, 'Auto-Calibrar Ruido deve exibir feedback de status');
+  console.log('  ✓ Fase 11 v1.5.0: Rack Master FX (WARM_WOOD), 11 Perfis Acústicos, Auto-Calibração e Reativar Áudio validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

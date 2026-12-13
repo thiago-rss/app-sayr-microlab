@@ -265,7 +265,37 @@
           <span id="mic-engine-badge" class="micro-badge">idle</span>
         </div>
         <div class="micro-action-strip">
+          <label class="micro-inline-field">
+            <span id="lbl-mic-profile">Perfil Acústico</span>
+            <select id="sel-mic-profile" class="micro-select">
+              <option value="piano">Piano</option>
+              <option value="oud">Oud</option>
+              <option value="guitar">Guitar</option>
+              <option value="bass">Bass</option>
+              <option value="cello">Cello</option>
+              <option value="violin_kamancheh">Violin / Kamancheh</option>
+              <option value="ney">Ney</option>
+              <option value="qanun">Qanun</option>
+              <option value="baglama">Baglama</option>
+              <option value="voice_low">Voice Low</option>
+              <option value="voice_high">Voice High</option>
+            </select>
+          </label>
+          <label class="micro-inline-field">
+            <span id="lbl-mic-preset">Entrada / Condicionador</span>
+            <select id="sel-mic-preset" class="micro-select">
+              <option value="AUTO">Auto (Profile)</option>
+              <option value="ACOUSTIC_MIC">Acoustic Mic</option>
+              <option value="PIEZO_DI">Piezo / DI</option>
+              <option value="ELECTRIC_DI">Electric DI</option>
+              <option value="VOCAL_AIR">Vocal Air</option>
+              <option value="FLAT">Flat</option>
+            </select>
+          </label>
+        </div>
+        <div class="micro-action-strip">
           <button type="button" id="btn-mic-toggle" class="micro-btn is-primary" aria-pressed="false">Ligar Microfone</button>
+          <button type="button" id="btn-mic-calibrate" class="micro-btn">Auto-Calibrar Ruído</button>
           <button type="button" id="btn-mic-set-ref" class="micro-btn">Definir Tônica (Ref)</button>
           <button type="button" id="btn-mic-capture-note" class="micro-btn is-accent">Capturar Grau</button>
           <button type="button" id="btn-mic-apply-scl" class="micro-btn">Gerar &amp; Aplicar .scl</button>
@@ -336,7 +366,21 @@
         <div id="session-log-slot" class="micro-chip-row"></div>
       </div>
       <div class="micro-mic-box" dir="ltr">
-        <strong id="diag-heading">Diagnóstico do Estúdio</strong>
+        <div class="diss-meta-row">
+          <strong id="diag-heading">Diagnóstico do Estúdio</strong>
+          <div class="micro-action-strip">
+            <label class="micro-inline-field">
+              <span id="lbl-master-fx">Rack Master FX</span>
+              <select id="sel-master-fx" class="micro-select">
+                <option value="STUDIO_BALANCED">Studio Balanced</option>
+                <option value="WARM_WOOD">Warm Wood</option>
+                <option value="STAGE_CLARITY">Stage Clarity</option>
+                <option value="DRY_MONITOR">Dry Monitor</option>
+              </select>
+            </label>
+            <button type="button" id="btn-rearm-audio" class="fifths-mini-btn">Reativar Áudio / Panic</button>
+          </div>
+        </div>
         <div id="studio-diagnostics-slot"></div>
       </div>
       <div class="micro-mic-box" dir="ltr">
@@ -388,7 +432,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>

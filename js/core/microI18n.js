@@ -7,6 +7,15 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    lblMicProfile: 'Perfil Acústico',
+    lblMicPreset: 'Entrada / Condicionador',
+    btnMicCalibrate: 'Auto-Calibrar Ruído',
+    micCalibratingMsg: 'Calibrando piso de ruído ambiente...',
+    micCalibratedMsg: 'Gate calibrado automaticamente',
+    micCalibrateNeedActive: 'Ligue o microfone antes de calibrar o ruído.',
+    lblMasterFx: 'Rack Master FX',
+    btnRearmAudio: 'Reativar Áudio / Panic',
+    audioRearmedMsg: 'Áudio reativado e vozes limpas.',
     sisterHubHeading: 'Pontes para Estúdios Irmãos (#s=...)',
     btnOpenOudBridge: 'Abrir Oud Visualizer',
     btnOpenMeloBridge: 'Abrir Sayr Melograph',
@@ -186,9 +195,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    lblMicProfile: 'Acoustic Profile',
+    lblMicPreset: 'Input / Conditioner',
+    btnMicCalibrate: 'Auto-Calibrate Noise',
+    micCalibratingMsg: 'Calibrating room noise floor...',
+    micCalibratedMsg: 'Noise gate auto-calibrated',
+    micCalibrateNeedActive: 'Enable microphone before calibrating noise floor.',
+    lblMasterFx: 'Master FX Rack',
+    btnRearmAudio: 'Rearm Audio / Panic',
+    audioRearmedMsg: 'Audio rearmed and voices cleared.',
     sisterHubHeading: 'Sister Studio Bridges (#s=...)',
     btnOpenOudBridge: 'Open Oud Visualizer',
     btnOpenMeloBridge: 'Open Sayr Melograph',
@@ -368,9 +386,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    lblMicProfile: 'Perfil Acústico',
+    lblMicPreset: 'Entrada / Acondicionador',
+    btnMicCalibrate: 'Auto-Calibrar Ruido',
+    micCalibratingMsg: 'Calibrando piso de ruido ambiente...',
+    micCalibratedMsg: 'Compuerta de ruido calibrada',
+    micCalibrateNeedActive: 'Active el micrófono antes de calibrar el ruido.',
+    lblMasterFx: 'Rack Master FX',
+    btnRearmAudio: 'Reactivar Audio / Panic',
+    audioRearmedMsg: 'Audio reactivado y voces limpias.',
     sisterHubHeading: 'Puentes a Estudios Hermanos (#s=...)',
     btnOpenOudBridge: 'Abrir Oud Visualizer',
     btnOpenMeloBridge: 'Abrir Sayr Melograph',
@@ -550,9 +577,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    lblMicProfile: 'Profil Acoustique',
+    lblMicPreset: 'Entrée / Conditionneur',
+    btnMicCalibrate: 'Auto-Calibrer le Bruit',
+    micCalibratingMsg: 'Calibration du bruit ambiant...',
+    micCalibratedMsg: 'Seuil de bruit calibré',
+    micCalibrateNeedActive: 'Activez le micro avant de calibrer le bruit.',
+    lblMasterFx: 'Rack Master FX',
+    btnRearmAudio: 'Réarmer Audio / Panic',
+    audioRearmedMsg: 'Audio réarmé et voix coupées.',
     sisterHubHeading: 'Ponts vers Studios Sœurs (#s=...)',
     btnOpenOudBridge: 'Ouvrir Oud Visualizer',
     btnOpenMeloBridge: 'Ouvrir Sayr Melograph',
@@ -732,9 +768,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    lblMicProfile: 'الملف الصوتي للآلة',
+    lblMicPreset: 'المدخل / المعالج الصوتي',
+    btnMicCalibrate: 'معايرة الضوضاء تلقائياً',
+    micCalibratingMsg: 'جارٍ معايرة مستوى الضوضاء المحيطة...',
+    micCalibratedMsg: 'تمت معايرة بوابة الضوضاء تلقائياً',
+    micCalibrateNeedActive: 'فعّل الميكروفون قبل معايرة الضوضاء.',
+    lblMasterFx: 'معالج الماستر FX',
+    btnRearmAudio: 'إعادة تنشيط الصوت / إيقاف فوري',
+    audioRearmedMsg: 'تمت إعادة تنشيط الصوت وتنظيف الأصوات.',
     sisterHubHeading: 'جسور الاستوديوهات الشقيقة (#s=...)',
     btnOpenOudBridge: 'فتح Oud Visualizer',
     btnOpenMeloBridge: 'فتح Sayr Melograph',
@@ -914,9 +959,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    lblMicProfile: 'Akustik Profil',
+    lblMicPreset: 'Giriş / Sinyal Koşullayıcı',
+    btnMicCalibrate: 'Gürültü Otomatik Kalibrasyon',
+    micCalibratingMsg: 'Ortam gürültü tabanı kalibre ediliyor...',
+    micCalibratedMsg: 'Gürültü eşiği otomatik kalibre edildi',
+    micCalibrateNeedActive: 'Kalibrasyondan önce mikrofonu açın.',
+    lblMasterFx: 'Master FX Rafı',
+    btnRearmAudio: 'Sesi Yeniden Başlat / Panic',
+    audioRearmedMsg: 'Ses yeniden etkinleştirildi ve sesler temizlendi.',
     sisterHubHeading: 'Kardeş Stüdyo Köprüleri (#s=...)',
     btnOpenOudBridge: 'Oud Visualizer Aç',
     btnOpenMeloBridge: 'Sayr Melograph Aç',
@@ -1096,7 +1150,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.5.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

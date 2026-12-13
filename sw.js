@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-microlab-v1.4.0';
+const CACHE_NAME = 'sayr-microlab-v1.5.0';
 
 const CORE_ASSETS = [
   './',

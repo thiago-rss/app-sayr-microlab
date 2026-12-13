@@ -46,7 +46,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.4.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.5.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -387,6 +387,33 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   });
   assert.ok(url.startsWith('https://thiago-rss.github.io/app-sayr-melograph/#s='));
   console.log('  ✓ Fase 10 v1.4.0 (Pontes #s=... para estúdios irmãos) validada');
+}
+
+
+// 19. Fase 11 v1.5.0: Master FX Rack + Perfis Acusticos Universais + Auto-Calibracao
+{
+  const synthMod = await import(new URL('../js/audio/pianoSynthEngine.js', import.meta.url).href);
+  const micMod = await import(new URL('../js/audio/micTuningCapture.js', import.meta.url).href);
+  const regMod = await import(new URL('../js/audio/instrumentAudioRegistry.js', import.meta.url).href);
+  const scMod = await import(new URL('../js/audio/audioSignalChain.js', import.meta.url).href);
+
+  const eng = new synthMod.PianoSynthEngine();
+  assert.equal(eng.setMasterPreset('WARM_WOOD'), 'WARM_WOOD');
+  assert.equal(eng.getMasterPreset(), 'WARM_WOOD');
+  assert.equal(eng.setMasterPreset('INVALID_PRESET'), 'STUDIO_BALANCED');
+
+  const cap = new micMod.MicTuningCapturer();
+  const tel = cap.getCaptureTelemetry();
+  assert.equal(tel.profileId, 'piano');
+  assert.equal(tel.capturePresetId, 'AUTO');
+
+  const oudCfg = regMod.resolveInstrumentCaptureSettings('oud', 48000);
+  assert.equal(oudCfg.profileId, 'oud');
+  assert.ok(oudCfg.minHz >= 40 && oudCfg.maxHz <= 1200);
+
+  const nf = scMod.analyzeNoiseFloorSamples([0.002, 0.003, 0.0025, 0.004]);
+  assert.ok(nf.suggestedGate >= 0.003);
+  console.log('  ✓ Fase 11 v1.5.0 (Rack Master FX, 11 Perfis Acústicos e Auto-Calibração) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

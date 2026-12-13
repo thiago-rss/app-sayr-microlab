@@ -4,7 +4,8 @@
  * Reutiliza workletPitchBridge.js e audioSignalChain.js do sayr-core (Sayr MicroLab v0.3.0).
  */
 import { attachLowLatencyWorklet } from './workletPitchBridge.js';
-import { createCaptureConditioner, CAPTURE_PRESETS } from './audioSignalChain.js';
+import { createCaptureConditioner, CAPTURE_PRESETS, runLiveNoiseFloorCalibration } from './audioSignalChain.js';
+import { resolveInstrumentCaptureSettings } from './instrumentAudioRegistry.js';
 import { NOTE_NAMES_12 } from '../theory/scalaKbm.js';
 
 function clamp(v, min, max) {
@@ -222,6 +223,56 @@ export class MicTuningCapturer {
     this.recentHz = [];
     this.lastStableHz = 0;
     this.lastRms = 0;
+    /** @type {AudioNode | null} */
+    this.analysisSource = null;
+    this.profileId = 'piano';
+    this.capturePresetId = 'AUTO';
+    this.minHz = 55;
+    this.maxHz = 1800;
+    this.rmsGate = 0.008;
+  }
+
+  getCaptureTelemetry() {
+    return {
+      engine: this.engine,
+      profileId: this.profileId,
+      capturePresetId: this.capturePresetId,
+      minHz: this.minHz,
+      maxHz: this.maxHz,
+      rmsGate: Number(this.rmsGate.toFixed(4))
+    };
+  }
+
+  /**
+   * Executa auto-calibracao de piso de ruido sobre a cadeia ativa de captura.
+   */
+  async calibrateNoiseFloor() {
+    if (!this.active || !this.ctx || !this.analysisSource) {
+      return { ok: false, error: 'Microphone inactive', suggestedGate: this.rmsGate };
+    }
+    let tapAnalyser = this.analyser;
+    let ownsTap = false;
+    if (!tapAnalyser) {
+      tapAnalyser = this.ctx.createAnalyser();
+      tapAnalyser.fftSize = 2048;
+      this.analysisSource.connect(tapAnalyser);
+      ownsTap = true;
+    }
+    try {
+      const result = await runLiveNoiseFloorCalibration(tapAnalyser, { durationMs: 900, sampleIntervalMs: 45 });
+      const gate = clamp(Number(result?.suggestedGate) || this.rmsGate, 0.003, 0.12);
+      this.rmsGate = gate;
+      return {
+        ok: true,
+        suggestedGate: Number(gate.toFixed(4)),
+        noiseFloorRms: Number((result?.noiseFloorRms || 0).toFixed(5))
+      };
+    } finally {
+      if (ownsTap && tapAnalyser) {
+        try { this.analysisSource.disconnect(tapAnalyser); } catch {}
+        try { tapAnalyser.disconnect(); } catch {}
+      }
+    }
   }
 
   /**
@@ -251,8 +302,20 @@ export class MicTuningCapturer {
     const ctx = new Ctx();
     if (ctx.state === 'suspended') await ctx.resume();
 
+    const profId = String(cfg.instrumentProfileId || 'piano');
+    const resolved = resolveInstrumentCaptureSettings(profId, ctx.sampleRate);
+    this.profileId = resolved.profileId || profId;
+    this.minHz = clamp(Number(resolved.minHz) || 55, 27.5, 400);
+    this.maxHz = clamp(Number(resolved.maxHz) || 1800, 400, 4200);
+    this.rmsGate = clamp(Number(cfg.rmsGate || resolved.suggestedGate) || 0.008, 0.003, 0.12);
+    const reqPreset = String(cfg.capturePresetId || 'AUTO').toUpperCase();
+    const resolvedPresetKey = (reqPreset !== 'AUTO' && Object.prototype.hasOwnProperty.call(CAPTURE_PRESETS, reqPreset))
+      ? reqPreset
+      : (resolved.presetId && Object.prototype.hasOwnProperty.call(CAPTURE_PRESETS, resolved.presetId) ? resolved.presetId : 'ACOUSTIC_MIC');
+    this.capturePresetId = reqPreset;
+
     const source = ctx.createMediaStreamSource(stream);
-    const conditioner = createCaptureConditioner(ctx, CAPTURE_PRESETS.ACOUSTIC_MIC);
+    const conditioner = createCaptureConditioner(ctx, CAPTURE_PRESETS[resolvedPresetKey] || CAPTURE_PRESETS.ACOUSTIC_MIC);
     let analysisSource = /** @type {AudioNode} */ (source);
     if (conditioner && conditioner.input && conditioner.output) {
       source.connect(conditioner.input);
@@ -261,13 +324,14 @@ export class MicTuningCapturer {
 
     this.ctx = ctx;
     this.stream = stream;
+    this.analysisSource = analysisSource;
     this.active = true;
     this.recentHz = [];
     this.lastStableHz = 0;
 
     const processFrame = (samples, rmsOverride) => {
       if (!this.active || !this.ctx) return;
-      const res = detectPitchYin(samples, this.ctx.sampleRate, { minHz: 55, maxHz: 1800, rmsGate: 0.008 });
+      const res = detectPitchYin(samples, this.ctx.sampleRate, { minHz: this.minHz, maxHz: this.maxHz, rmsGate: this.rmsGate });
       const rms = typeof rmsOverride === 'number' ? rmsOverride : (res ? res.rms : 0);
       this.lastRms = rms;
       cfg.onLevel?.(rms);
@@ -328,6 +392,7 @@ export class MicTuningCapturer {
     this.workletHandle = null;
     try { this.analyser?.disconnect?.(); } catch {}
     this.analyser = null;
+    this.analysisSource = null;
     if (this.stream) {
       this.stream.getTracks().forEach((t) => { try { t.stop(); } catch {} });
       this.stream = null;

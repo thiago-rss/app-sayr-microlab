@@ -85,6 +85,7 @@ import { RATIO_PRESETS, buildCustomEdoSclText, buildRatiosSclText } from './theo
 import { SessionPracticeLog } from './theory/sessionPracticeLog.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
+import { loadSavedSignalChainState, saveSignalChainState } from './audio/audioSignalChain.js';
 import { isAudioWorkletCapable } from './audio/workletPitchBridge.js';
 import { renderStudioDiagnosticsView } from './ui/studioDiagnosticsView.js';
 
@@ -132,6 +133,10 @@ const state = {
   micLastCents: 0,
   /** @type {number[]} */
   micSamplesHz: [],
+  micProfileId: 'piano',
+  micPresetId: 'AUTO',
+  micGate: 0.008,
+  masterFxPresetId: 'STUDIO_BALANCED',
   progId: 'baroque_cadence',
   progBpm: 72,
   progPlaying: false,
@@ -175,7 +180,7 @@ const micCapturer = new MicTuningCapturer();
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.3.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v1.5.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -979,6 +984,16 @@ function renderProgressionControls() {
 
 function renderMicCapturePanel() {
   const c = getMicroCopy(state.lang);
+  const lblProf = document.getElementById('lbl-mic-profile');
+  if (lblProf) lblProf.textContent = c.lblMicProfile;
+  const lblPres = document.getElementById('lbl-mic-preset');
+  if (lblPres) lblPres.textContent = c.lblMicPreset;
+  const btnCal = document.getElementById('btn-mic-calibrate');
+  if (btnCal) btnCal.textContent = c.btnMicCalibrate;
+  const selProf = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-mic-profile'));
+  if (selProf && selProf.value !== state.micProfileId) selProf.value = state.micProfileId;
+  const selPres = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-mic-preset'));
+  if (selPres && selPres.value !== state.micPresetId) selPres.value = state.micPresetId;
   const btnToggle = document.getElementById('btn-mic-toggle');
   if (btnToggle) {
     btnToggle.textContent = state.micActive ? c.micBtnStop : c.micBtnStart;
@@ -1044,6 +1059,9 @@ async function toggleMicCapture() {
   try {
     const res = await micCapturer.start({
       a4Hz: state.a4Hz,
+      instrumentProfileId: state.micProfileId,
+      capturePresetId: state.micPresetId,
+      rmsGate: state.micGate,
       onStatus: (eng) => {
         state.micEngine = eng;
         renderMicCapturePanel();
@@ -1122,6 +1140,12 @@ function renderSessionPracticeLog() {
 
 function renderParityAndDiagnostics() {
   const c = getMicroCopy(state.lang);
+  const lblFx = document.getElementById('lbl-master-fx');
+  if (lblFx) lblFx.textContent = c.lblMasterFx;
+  const btnRearm = document.getElementById('btn-rearm-audio');
+  if (btnRearm) btnRearm.textContent = c.btnRearmAudio;
+  const selFx = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-master-fx'));
+  if (selFx && selFx.value !== state.masterFxPresetId) selFx.value = state.masterFxPresetId;
   const btnDrone = document.getElementById('btn-toggle-drone');
   if (btnDrone) {
     btnDrone.textContent = state.dronePlaying ? c.btnDroneStop : c.btnToggleDrone;
@@ -1136,7 +1160,9 @@ function renderParityAndDiagnostics() {
         ? state.customScl.description
         : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
     renderStudioDiagnosticsView(diagSlot, {
-      moduleCount: 33,
+      moduleCount: 35,
+      masterPresetId: state.masterFxPresetId,
+      micProfileId: state.micProfileId,
       systemLabel: sysLabel,
       a4Hz: state.a4Hz,
       workletCapable: isAudioWorkletCapable(),
@@ -2118,6 +2144,74 @@ function bindEvents() {
   document.getElementById('btn-ratio-just5')?.addEventListener('click', () => applyRatioPreset('just_major_5limit'));
   document.getElementById('btn-ratio-harm8')?.addEventListener('click', () => applyRatioPreset('harmonic_series_8'));
   document.getElementById('btn-ratio-pyth')?.addEventListener('click', () => applyRatioPreset('pythagorean_diatonic'));
+
+  // Restaurar preset salvo da cadeia de sinal do sayr-core (v1.5.0)
+  try {
+    const savedChain = loadSavedSignalChainState();
+    if (savedChain?.master?.presetId) {
+      state.masterFxPresetId = synth.setMasterPreset(savedChain.master.presetId);
+    }
+  } catch {}
+
+  document.getElementById('sel-mic-profile')?.addEventListener('change', (ev) => {
+    const val = /** @type {HTMLSelectElement} */ (ev.target).value || 'piano';
+    state.micProfileId = val;
+    sessionLog.record('MicProfile', val);
+    renderAll();
+  });
+
+  document.getElementById('sel-mic-preset')?.addEventListener('change', (ev) => {
+    const val = /** @type {HTMLSelectElement} */ (ev.target).value || 'AUTO';
+    state.micPresetId = val;
+    sessionLog.record('MicPreset', val);
+    renderAll();
+  });
+
+  document.getElementById('btn-mic-calibrate')?.addEventListener('click', async () => {
+    const c = getMicroCopy(state.lang);
+    const note = document.getElementById('mic-status-note');
+    if (!state.micActive) {
+      if (note) note.textContent = c.micCalibrateNeedActive;
+      return;
+    }
+    if (note) note.textContent = c.micCalibratingMsg;
+    const res = await micCapturer.calibrateNoiseFloor();
+    if (res.ok) {
+      state.micGate = res.suggestedGate;
+      if (note) note.textContent = c.micCalibratedMsg + ' (gate ' + res.suggestedGate + ')';
+      sessionLog.record('NoiseCal', 'gate ' + res.suggestedGate);
+      renderSessionPracticeLog();
+    }
+  });
+
+  document.getElementById('sel-master-fx')?.addEventListener('change', (ev) => {
+    const val = /** @type {HTMLSelectElement} */ (ev.target).value || 'STUDIO_BALANCED';
+    state.masterFxPresetId = synth.setMasterPreset(val);
+    try {
+      const prev = loadSavedSignalChainState();
+      saveSignalChainState({
+        capture: prev.capture,
+        master: { ...prev.master, presetId: state.masterFxPresetId }
+      });
+    } catch {}
+    sessionLog.record('MasterFX', state.masterFxPresetId);
+    renderAll();
+  });
+
+  document.getElementById('btn-rearm-audio')?.addEventListener('click', async () => {
+    const c = getMicroCopy(state.lang);
+    if (state.dronePlaying) {
+      modalDrone.stop();
+      state.dronePlaying = false;
+    }
+    await synth.rearmAudio();
+    state.activeMidis.clear();
+    state.activeStepIndices.clear();
+    sessionLog.record('Audio', 'Rearm/Panic');
+    const note = document.getElementById('mic-status-note');
+    if (note) note.textContent = c.audioRearmedMsg;
+    renderAll();
+  });
 
   document.getElementById('btn-export-session-log')?.addEventListener('click', () => {
     triggerFileDownload(
