@@ -328,13 +328,24 @@
       <div class="micro-mic-box" dir="ltr">
         <div class="diss-meta-row">
           <strong id="session-log-heading">Caderno de Sessão</strong>
-          <button type="button" id="btn-clear-session-log" class="fifths-mini-btn">Limpar Caderno</button>
+          <div class="micro-action-strip">
+            <button type="button" id="btn-export-session-log" class="fifths-mini-btn">Baixar Caderno (.json)</button>
+            <button type="button" id="btn-clear-session-log" class="fifths-mini-btn">Limpar Caderno</button>
+          </div>
         </div>
         <div id="session-log-slot" class="micro-chip-row"></div>
       </div>
       <div class="micro-mic-box" dir="ltr">
         <strong id="diag-heading">Diagnóstico do Estúdio</strong>
         <div id="studio-diagnostics-slot"></div>
+      </div>
+      <div class="micro-mic-box" dir="ltr">
+        <strong id="sister-hub-heading">Pontes para Estúdios Irmãos (#s=...)</strong>
+        <div class="micro-action-strip">
+          <a id="lnk-bridge-oud" class="micro-btn" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Abrir Oud Visualizer</a>
+          <a id="lnk-bridge-melo" class="micro-btn" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Abrir Sayr Melograph</a>
+          <a id="lnk-bridge-fret" class="micro-btn" href="https://thiago-rss.github.io/app-sayr-fretlab/" target="_blank" rel="noopener noreferrer">Abrir Sayr FretLab</a>
+        </div>
       </div>
     </section>
 
@@ -377,7 +388,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v1.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>

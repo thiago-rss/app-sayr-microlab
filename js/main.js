@@ -83,6 +83,7 @@ import { renderPrintableSheetView } from './ui/printableSheetView.js';
 import { buildStudentSessionReport } from './theory/studentSessionReport.js';
 import { RATIO_PRESETS, buildCustomEdoSclText, buildRatiosSclText } from './theory/edoAndRatiosGenerator.js';
 import { SessionPracticeLog } from './theory/sessionPracticeLog.js';
+import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { isAudioWorkletCapable } from './audio/workletPitchBridge.js';
 import { renderStudioDiagnosticsView } from './ui/studioDiagnosticsView.js';
@@ -1085,6 +1086,25 @@ function getDroneTargetHz() {
 }
 
 
+
+function updateSisterStudioBridges() {
+  const c = getMicroCopy(state.lang);
+  const headingEl = document.getElementById('sister-hub-heading');
+  if (headingEl) headingEl.textContent = c.sisterHubHeading;
+  const exportBtn = document.getElementById('btn-export-session-log');
+  if (exportBtn) exportBtn.textContent = c.btnExportSessionLog;
+
+  const setHref = (id, studioKey, label) => {
+    const el = /** @type {HTMLAnchorElement | null} */ (document.getElementById(id));
+    if (!el) return;
+    el.textContent = label;
+    el.href = buildSisterStudioUrl(studioKey, state);
+  };
+  setHref('lnk-bridge-oud', 'oud', c.btnOpenOudBridge);
+  setHref('lnk-bridge-melo', 'melograph', c.btnOpenMeloBridge);
+  setHref('lnk-bridge-fret', 'fretlab', c.btnOpenFretBridge);
+}
+
 function renderSessionPracticeLog() {
   const c = getMicroCopy(state.lang);
   const slot = document.getElementById('session-log-slot');
@@ -1471,6 +1491,7 @@ function renderAll() {
   renderTeacherAndSheetSection();
   renderParityAndDiagnostics();
   renderSessionPracticeLog();
+  updateSisterStudioBridges();
   renderMicCapturePanel();
   if (state.dronePlaying) { const df = getDroneTargetHz(); modalDrone.updateFrequencies(df.rHz, df.fHz); }
   renderListenSeePanel();
@@ -2097,6 +2118,14 @@ function bindEvents() {
   document.getElementById('btn-ratio-just5')?.addEventListener('click', () => applyRatioPreset('just_major_5limit'));
   document.getElementById('btn-ratio-harm8')?.addEventListener('click', () => applyRatioPreset('harmonic_series_8'));
   document.getElementById('btn-ratio-pyth')?.addEventListener('click', () => applyRatioPreset('pythagorean_diatonic'));
+
+  document.getElementById('btn-export-session-log')?.addEventListener('click', () => {
+    triggerFileDownload(
+      'microlab-session-log.json',
+      JSON.stringify({ appId: 'microlab', entries: sessionLog.entries }, null, 2),
+      'application/json'
+    );
+  });
 
   document.getElementById('btn-clear-session-log')?.addEventListener('click', () => {
     sessionLog.clear();

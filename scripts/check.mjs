@@ -15,6 +15,7 @@ const jsFiles = [
   'js/core/urlState.js',
   'js/core/computerKeyboard.js',
   'js/core/sayrSyncBridge.js',
+  'js/core/sisterStudioLinks.js',
   'js/security/securityGuard.js',
   'js/theory/scalaKbm.js',
   'js/theory/microExporters.js',
@@ -45,7 +46,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.3.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.4.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -370,6 +371,22 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   sLog.clear();
   assert.equal(sLog.entries.length, 0);
   console.log('  ✓ Fase 9 v1.3.0 (Caderno de Sessão e presets de razões) validada');
+}
+
+
+// 18. Links de Ponte para Estudios Irmaos #s=... (v1.4.0)
+{
+  const brMod = await import(new URL('../js/core/sisterStudioLinks.js', import.meta.url).href);
+  const url = brMod.buildSisterStudioUrl('melograph', {
+    temperamentId: 'werckmeister_iii',
+    rootPc: 2,
+    a4Hz: 432,
+    themeId: 'damascus_oud',
+    archId: 'editorial',
+    lang: 'pt'
+  });
+  assert.ok(url.startsWith('https://thiago-rss.github.io/app-sayr-melograph/#s='));
+  console.log('  ✓ Fase 10 v1.4.0 (Pontes #s=... para estúdios irmãos) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

@@ -1,10 +1,11 @@
-# Sayr MicroLab (v1.3.0)
+# Sayr MicroLab (v1.4.0)
 
-**Microtonal Piano, Historical Temperaments, Plomp–Levelt Acoustics Lab, Editable Circle of Fifths, Microphone-to-Scala Capture, A/B Progression Loop Player, Microtonal Ear Trainer, Live BroadcastChannel Sync, Teacher & Student .sayrpack Workflow, N-EDO/Ratios .scl Generator, Session Practice Log, Modal Drone, Diagnostics, Printable Sheets & USB/BLE MIDI Studio** — parte da suíte **Sayr Audio Labs**.
+**Microtonal Piano, Historical Temperaments, Plomp–Levelt Acoustics Lab, Editable Circle of Fifths, Microphone-to-Scala Capture, A/B Progression Loop Player, Microtonal Ear Trainer, Live BroadcastChannel Sync, Teacher & Student .sayrpack Workflow, N-EDO/Ratios .scl Generator, Session Practice Log, Sister Studio #s=... Bridges, Modal Drone, Diagnostics, Printable Sheets & USB/BLE MIDI Studio** — parte da suíte **Sayr Audio Labs**.
 
 ## Principais Recursos
 
-- **Caderno de Sessão & Presets de Razões (v1.3.0):** registro de eventos de prática da sessão com limpeza rápida e presets de razões justas (*Just 5-Limit*, *Harmonic 1..8*, *Pythagorean*) para geração imediata de `.scl`.
+- **Pontes para Estúdios Irmãos & Exportação do Caderno (v1.4.0):** links diretos com estado codificado em `#s=...` para *Oud Visualizer*, *Sayr Melograph* e *Sayr FretLab*, além de download em `.json` do caderno da sessão.
+- **Caderno de Sessão & Presets de Razões (v1.3.0):** registro de eventos da sessão com limpeza rápida e presets de razões justas (*Just 5-Limit*, *Harmonic 1..8*, *Pythagorean*) para geração imediata de `.scl`.
 - **Paridade de Estúdio (v1.2.0):** Gerador N-EDO / Razões → `.scl`, Drone Modal Contínuo (`1 + 5`) e Diagnóstico do Estúdio.
 - **Dual Manual & Relatório do Aluno (v1.1.0):** Manual Duplo (`dual_manual`) e relatório `.sayrpack` (`kind: "student-report"`).
 - **Estúdio Completo (v1.0.0):** Modo Professor (`.sayrpack` Assignments) e Pranchas Imprimíveis (`CSP-safe` + `@media print`).
@@ -17,10 +18,10 @@
 # Servir localmente em http://localhost:8084
 npm run serve
 
-# Testes de integridade (34 módulos ESM, CSP, i18n e motores)
+# Testes de integridade (35 módulos ESM, CSP, i18n e motores)
 npm run test:integrity
 
-# Smoke test E2E em navegador headless (Desktop + Mobile + RTL + Fases 2 a 9)
+# Smoke test E2E em navegador headless (Desktop + Mobile + RTL + Fases 2 a 10)
 npm run test:smoke
 
 # Suíte completa

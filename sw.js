@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-microlab-v1.3.0';
+const CACHE_NAME = 'sayr-microlab-v1.4.0';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   './js/core/urlState.js',
   './js/core/computerKeyboard.js',
   './js/core/sayrSyncBridge.js',
+  './js/core/sisterStudioLinks.js',
   './js/security/securityGuard.js',
   './js/theory/scalaKbm.js',
   './js/theory/microExporters.js',

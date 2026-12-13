@@ -7,6 +7,11 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    sisterHubHeading: 'Pontes para Estúdios Irmãos (#s=...)',
+    btnOpenOudBridge: 'Abrir Oud Visualizer',
+    btnOpenMeloBridge: 'Abrir Sayr Melograph',
+    btnOpenFretBridge: 'Abrir Sayr FretLab',
+    btnExportSessionLog: 'Baixar Caderno (.json)',
     ratioPresetJust5: 'Justa 5-Limit',
     ratioPresetHarm8: 'Série 1..8',
     ratioPresetPyth: 'Pitagórica',
@@ -181,9 +186,14 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    sisterHubHeading: 'Sister Studio Bridges (#s=...)',
+    btnOpenOudBridge: 'Open Oud Visualizer',
+    btnOpenMeloBridge: 'Open Sayr Melograph',
+    btnOpenFretBridge: 'Open Sayr FretLab',
+    btnExportSessionLog: 'Download Log (.json)',
     ratioPresetJust5: 'Just 5-Limit',
     ratioPresetHarm8: 'Harmonic 1..8',
     ratioPresetPyth: 'Pythagorean',
@@ -358,9 +368,14 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    sisterHubHeading: 'Puentes a Estudios Hermanos (#s=...)',
+    btnOpenOudBridge: 'Abrir Oud Visualizer',
+    btnOpenMeloBridge: 'Abrir Sayr Melograph',
+    btnOpenFretBridge: 'Abrir Sayr FretLab',
+    btnExportSessionLog: 'Descargar Bitácora (.json)',
     ratioPresetJust5: 'Justa 5-Limit',
     ratioPresetHarm8: 'Serie 1..8',
     ratioPresetPyth: 'Pitagórica',
@@ -535,9 +550,14 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    sisterHubHeading: 'Ponts vers Studios Sœurs (#s=...)',
+    btnOpenOudBridge: 'Ouvrir Oud Visualizer',
+    btnOpenMeloBridge: 'Ouvrir Sayr Melograph',
+    btnOpenFretBridge: 'Ouvrir Sayr FretLab',
+    btnExportSessionLog: 'Télécharger Journal (.json)',
     ratioPresetJust5: 'Juste 5-Limite',
     ratioPresetHarm8: 'Série 1..8',
     ratioPresetPyth: 'Pythagoricienne',
@@ -712,9 +732,14 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.3.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    sisterHubHeading: 'جسور الاستوديوهات الشقيقة (#s=...)',
+    btnOpenOudBridge: 'فتح Oud Visualizer',
+    btnOpenMeloBridge: 'فتح Sayr Melograph',
+    btnOpenFretBridge: 'فتح Sayr FretLab',
+    btnExportSessionLog: 'تنزيل السجل (.json)',
     ratioPresetJust5: 'نقية 5-Limit',
     ratioPresetHarm8: 'توافقية 1..8',
     ratioPresetPyth: 'فيثاغورية',
@@ -889,9 +914,14 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.3.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    sisterHubHeading: 'Kardeş Stüdyo Köprüleri (#s=...)',
+    btnOpenOudBridge: 'Oud Visualizer Aç',
+    btnOpenMeloBridge: 'Sayr Melograph Aç',
+    btnOpenFretBridge: 'Sayr FretLab Aç',
+    btnExportSessionLog: 'Günlüğü İndir (.json)',
     ratioPresetJust5: 'Saf 5-Limit',
     ratioPresetHarm8: 'Armonik 1..8',
     ratioPresetPyth: 'Pisagor',
@@ -1066,7 +1096,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.3.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.4.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

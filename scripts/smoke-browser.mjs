@@ -447,6 +447,23 @@ try {
   assert.ok(wave13.ratiosVal.includes('5/4'), 'Preset Justa 5-Limit deve preencher 5/4');
   console.log('  ✓ Fase 9 v1.3.0: Presets de Razões e Caderno de Sessão (' + wave13.sessionLogChips + ' registros) validados');
 
+
+  // Fase 10 v1.4.0: Links de Ponte para Estudios Irmaos (#s=...) + Exportacao do Caderno
+  const wave14 = await evalJs(`(() => {
+    const oudHref = document.getElementById('lnk-bridge-oud')?.getAttribute('href') || '';
+    const meloHref = document.getElementById('lnk-bridge-melo')?.getAttribute('href') || '';
+    const fretHref = document.getElementById('lnk-bridge-fret')?.getAttribute('href') || '';
+    const hasExportLogBtn = Boolean(document.getElementById('btn-export-session-log'));
+    return {
+      bridgeHrefValid: oudHref.includes('#s=') && meloHref.includes('#s=') && fretHref.includes('#s='),
+      hasExportLogBtn
+    };
+  })()`);
+
+  assert.equal(wave14.bridgeHrefValid, true, 'Links para estudios irmaos devem conter payload #s=...');
+  assert.equal(wave14.hasExportLogBtn, true, 'Botao de exportar caderno (.json) deve existir no DOM');
+  console.log('  ✓ Fase 10 v1.4.0: Pontes #s=... (Oud, Melograph, FretLab) e Exportação .json do Caderno validadas');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));
@@ -460,5 +477,5 @@ try {
 } finally {
   chrome.kill('SIGKILL');
   server.close();
-  fs.rmSync(userDataDir, { recursive: true, force: true });
+  try { fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 120 }); } catch {}
 }
