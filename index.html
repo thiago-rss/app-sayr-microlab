@@ -130,6 +130,13 @@
           <div id="oriental-presets" class="micro-chip-row" dir="ltr"></div>
         </div>
         <div id="oriental-levers" class="micro-oriental-grid" dir="ltr"></div>
+        <div class="micro-oriental-banks" dir="ltr">
+          <div class="micro-action-strip">
+            <input type="text" id="inp-oriental-bank-name" class="micro-select micro-bank-input" maxlength="36" placeholder="Nome do banco (ex.: Saba Istambul)" />
+            <button type="button" id="btn-save-oriental-bank" class="micro-btn">Salvar Banco</button>
+          </div>
+          <div id="oriental-custom-banks" class="micro-chip-row"></div>
+        </div>
       </section>
 
       <section class="micro-panel" aria-labelledby="beating-heading">
@@ -155,6 +162,16 @@
           <button type="button" id="btn-connect-ble-midi" class="micro-btn">Conectar BLE MIDI</button>
           <button type="button" id="btn-midi-mpe-thru" class="micro-btn" aria-pressed="true">Saída MPE Thru: ON</button>
           <button type="button" id="btn-send-mts" class="micro-btn">Enviar MTS SysEx</button>
+          <button type="button" id="btn-send-mts-ref" class="micro-btn">Enviar MTS Ref A4</button>
+          <label class="micro-field micro-vel-field">
+            <span id="lbl-vel-curve" class="micro-label">Curva Velocity</span>
+            <select id="sel-velocity-curve" class="micro-select">
+              <option value="linear">Linear</option>
+              <option value="soft">Suave (Soft)</option>
+              <option value="hard">Firme (Hard)</option>
+              <option value="fixed">Fixa (0.78)</option>
+            </select>
+          </label>
         </div>
         <div class="micro-controls-grid" dir="ltr">
           <label class="micro-field">
@@ -296,7 +313,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v0.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v0.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>
@@ -316,6 +333,7 @@
     </div>
   </div>
 
+  <div class="micro-sync-bar" dir="ltr"><span id="sync-live-badge" class="micro-badge">Sync Live: BroadcastChannel</span></div>
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>

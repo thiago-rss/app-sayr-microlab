@@ -351,6 +351,31 @@ try {
   assert.ok(wave4b.feedbackAfter.length > 0, 'Feedback deve exibir resultado apos responder');
   console.log('  ✓ Fase 4B: Treinador Auditivo Microtonal (' + wave4b.earOptionsCount + ' opções -> ' + wave4b.scoreAfter + ') validado');
 
+
+  // Fase 5 v0.5.0: Bancos Oriental Customizados, MTS Ref A4, Velocity & Sync Badge
+  const wave5 = await evalJs(`(() => {
+    const inp = document.getElementById('inp-oriental-bank-name');
+    if (inp) inp.value = 'Rast Test Bank';
+    document.getElementById('btn-save-oriental-bank')?.click();
+    const bankChipCount = document.querySelectorAll('#oriental-custom-banks [data-oriental-bank-id]').length;
+    document.getElementById('btn-send-mts-ref')?.click();
+    const mtsRefMsg = document.getElementById('midi-last-event')?.textContent || '';
+    const selVel = document.getElementById('sel-velocity-curve');
+    if (selVel) {
+      selVel.value = 'soft';
+      selVel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const syncText = document.getElementById('sync-live-badge')?.textContent || '';
+    document.querySelector('#oriental-custom-banks button[aria-label]')?.click();
+    return { bankChipCount, mtsRefMsg, velValue: selVel?.value || '', syncText };
+  })()`);
+
+  assert.equal(wave5.bankChipCount, 1, 'Salvar banco Oriental deve renderizar chip do banco');
+  assert.ok(wave5.mtsRefMsg.includes('MTS Single Note A4'), 'Botao MTS Ref A4 deve preparar/enviar pacote A4');
+  assert.equal(wave5.velValue, 'soft', 'Seletor de curva de velocity deve atualizar para soft');
+  assert.ok(wave5.syncText.includes('BroadcastChannel'), 'Badge de sincronizacao live deve estar visivel');
+  console.log('  ✓ Fase 5 v0.5.0: Bancos Oriental, MTS Ref A4, Velocity (' + wave5.velValue + ') e Sync Live validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

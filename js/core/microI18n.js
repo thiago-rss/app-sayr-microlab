@@ -7,6 +7,17 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    lblVelCurve: 'Curva Velocity',
+    velLinear: 'Linear',
+    velSoft: 'Suave (Soft)',
+    velHard: 'Firme (Hard)',
+    velFixed: 'Fixa (0.78)',
+    btnSendMtsRef: 'Enviar MTS Ref A4',
+    orientalBankPlaceholder: 'Nome do banco (ex.: Saba Istambul)',
+    btnSaveOrientalBank: 'Salvar Banco',
+    btnDeleteOrientalBank: 'Excluir',
+    orientalBankSavedMsg: 'Banco salvo localmente.',
+    syncLiveBadge: 'Sync Live: BroadcastChannel',
     earHeading: 'Treinador Auditivo Microtonal (Ear Trainer)',
     earHint: 'Ouça o intervalo exato em Hz e identifique a afinação pura, temperada, neutra ou Quinta do Lobo.',
     lblEarCat: 'Categoria',
@@ -137,9 +148,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v0.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v0.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    lblVelCurve: 'Velocity Curve',
+    velLinear: 'Linear',
+    velSoft: 'Soft',
+    velHard: 'Hard',
+    velFixed: 'Fixed (0.78)',
+    btnSendMtsRef: 'Send MTS Ref A4',
+    orientalBankPlaceholder: 'Bank name (e.g. Saba Istanbul)',
+    btnSaveOrientalBank: 'Save Bank',
+    btnDeleteOrientalBank: 'Delete',
+    orientalBankSavedMsg: 'Bank saved locally.',
+    syncLiveBadge: 'Sync Live: BroadcastChannel',
     earHeading: 'Microtonal Ear Trainer',
     earHint: 'Listen to the exact interval in Hz and identify pure, tempered, neutral, or Wolf Fifth tunings.',
     lblEarCat: 'Category',
@@ -270,9 +292,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v0.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v0.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    lblVelCurve: 'Curva Velocity',
+    velLinear: 'Lineal',
+    velSoft: 'Suave (Soft)',
+    velHard: 'Firme (Hard)',
+    velFixed: 'Fija (0.78)',
+    btnSendMtsRef: 'Enviar MTS Ref A4',
+    orientalBankPlaceholder: 'Nombre del banco (ej. Saba)',
+    btnSaveOrientalBank: 'Guardar Banco',
+    btnDeleteOrientalBank: 'Eliminar',
+    orientalBankSavedMsg: 'Banco guardado localmente.',
+    syncLiveBadge: 'Sync Live: BroadcastChannel',
     earHeading: 'Entrenador Auditivo Microtonal',
     earHint: 'Escucha el intervalo exacto en Hz e identifica afinaciones puras, temperadas, neutras o Quinta del Lobo.',
     lblEarCat: 'Categoría',
@@ -403,9 +436,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v0.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v0.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    lblVelCurve: 'Courbe Vélocité',
+    velLinear: 'Linéaire',
+    velSoft: 'Douce (Soft)',
+    velHard: 'Ferme (Hard)',
+    velFixed: 'Fixe (0.78)',
+    btnSendMtsRef: 'Envoyer MTS Réf A4',
+    orientalBankPlaceholder: 'Nom du banc (ex. Saba)',
+    btnSaveOrientalBank: 'Enregistrer Banc',
+    btnDeleteOrientalBank: 'Supprimer',
+    orientalBankSavedMsg: 'Banc enregistré localement.',
+    syncLiveBadge: 'Sync Live: BroadcastChannel',
     earHeading: 'Entraîneur Auditif Microtonal',
     earHint: 'Écoutez l intervalle exact en Hz et identifiez les accords purs, tempérés, neutres ou Quinte du Loup.',
     lblEarCat: 'Catégorie',
@@ -536,9 +580,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v0.4.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v0.5.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    lblVelCurve: 'منحنى السرعة (Velocity)',
+    velLinear: 'خطي (Linear)',
+    velSoft: 'ناعم (Soft)',
+    velHard: 'قوي (Hard)',
+    velFixed: 'ثابت (0.78)',
+    btnSendMtsRef: 'إرسال MTS مرجع A4',
+    orientalBankPlaceholder: 'اسم البنك (مثال: صبا)',
+    btnSaveOrientalBank: 'حفظ البنك',
+    btnDeleteOrientalBank: 'حذف',
+    orientalBankSavedMsg: 'تم حفظ البنك محلياً.',
+    syncLiveBadge: 'مزامنة مباشرة: BroadcastChannel',
     earHeading: 'مدرّب الأذن ربع النغمي',
     earHint: 'استمع إلى المسافة الدقيقة بالهرتز وميّز الضبط النقي والمعدّل والمحايد وخامسة الذئب.',
     lblEarCat: 'الفئة',
@@ -669,9 +724,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v0.4.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v0.5.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    lblVelCurve: 'Hız Eğrisi (Velocity)',
+    velLinear: 'Doğrusal',
+    velSoft: 'Yumuşak (Soft)',
+    velHard: 'Sert (Hard)',
+    velFixed: 'Sabit (0.78)',
+    btnSendMtsRef: 'MTS Ref A4 Gönder',
+    orientalBankPlaceholder: 'Banka adı (örn. Saba)',
+    btnSaveOrientalBank: 'Bankayı Kaydet',
+    btnDeleteOrientalBank: 'Sil',
+    orientalBankSavedMsg: 'Banka yerel olarak kaydedildi.',
+    syncLiveBadge: 'Canlı Senkron: BroadcastChannel',
     earHeading: 'Mikrotonal Kulak Eğitmeni',
     earHint: 'Hz cinsinden kesin aralığı dinleyin ve saf, temperamanlı, nötr veya Kurt Beşlisi akortlarını ayırt edin.',
     lblEarCat: 'Kategori',
@@ -802,7 +868,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v0.4.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v0.5.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

@@ -14,6 +14,7 @@ const jsFiles = [
   'js/core/microI18n.js',
   'js/core/urlState.js',
   'js/core/computerKeyboard.js',
+  'js/core/sayrSyncBridge.js',
   'js/security/securityGuard.js',
   'js/theory/scalaKbm.js',
   'js/theory/microExporters.js',
@@ -21,6 +22,7 @@ const jsFiles = [
   'js/theory/dissonanceAndFifths.js',
   'js/theory/progressionPlayer.js',
   'js/theory/microEarTrainer.js',
+  'js/theory/hardwarePro.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -36,7 +38,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v0.4.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v0.5.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -241,6 +243,34 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.equal(badRes.stats.accuracyPct, 50);
   assert.equal(badRes.stats.streak, 0);
   console.log('  ✓ Fase 4B v0.4.0 (Treinador Auditivo Microtonal: 11 intervalos, 4 categorias, placar e streak) validada');
+}
+
+
+// 13. Sincronizacao BroadcastChannel, Curvas de Velocity e Bancos Oriental (v0.5.0)
+{
+  const syncMod = await import(new URL('../js/core/sayrSyncBridge.js', import.meta.url).href);
+  const hwMod = await import(new URL('../js/theory/hardwarePro.js', import.meta.url).href);
+
+  assert.equal(syncMod.sanitizeSyncMessage({ type: 'SAYR_SYNC_STATE', src: 'microlab', lang: 'en' }), null, 'Deve ignorar propria origem');
+  const validPatch = syncMod.sanitizeSyncMessage({ type: 'SAYR_SYNC_STATE', src: 'melograph', lang: 'es', a4Hz: 432, archId: 'editorial' });
+  assert.equal(validPatch?.lang, 'es');
+  assert.equal(validPatch?.a4Hz, 432);
+  assert.equal(validPatch?.archId, 'editorial');
+
+  assert.ok(hwMod.applyVelocityCurve(0.5, 'soft') > 0.5);
+  assert.ok(hwMod.applyVelocityCurve(0.5, 'hard') < 0.5);
+  assert.equal(hwMod.applyVelocityCurve(0.2, 'fixed'), 0.78);
+
+  const banks = hwMod.sanitizeOrientalBanks([
+    { id: 'b1', name: 'Saba Custom', offsets: [0, -25, -50, 0, -25, -50, 0, 0, -25, -50, 0, 0] },
+    { name: 'Second Bank', offsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { name: 'Invalid No Offsets' }
+  ]);
+  assert.equal(banks.length, 2);
+  assert.equal(banks[0].offsets.length, 12);
+  assert.equal(banks[0].offsets[2], -50);
+  assert.equal(({}).polluted, undefined);
+  console.log('  ✓ Fase 5 v0.5.0 (BroadcastChannel anti-eco, curvas de velocity e bancos Oriental) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

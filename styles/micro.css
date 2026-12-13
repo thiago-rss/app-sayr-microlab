@@ -1211,3 +1211,29 @@ body.is-zen section[aria-labelledby="ear-trainer-heading"] {
   border-color: #e05a5a;
   background: color-mix(in srgb, #e05a5a 18%, var(--micro-surface-2));
 }
+
+/* Fase 5 v0.5.0 — Bancos Customizados Oriental & Curva de Velocity */
+.micro-oriental-banks {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--micro-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.micro-bank-input {
+  max-width: 240px;
+}
+
+.micro-vel-field {
+  min-width: 132px;
+}
+
+.micro-sync-bar {
+  max-width: 1220px;
+  margin: 0 auto 18px;
+  padding: 0 16px;
+  display: flex;
+  justify-content: flex-end;
+}

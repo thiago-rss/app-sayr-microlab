@@ -41,6 +41,14 @@ import {
   parseSayrPackJson
 } from './theory/microExporters.js';
 import { getListenSeeLessons } from './theory/listenSeeLessons.js';
+import { SayrBroadcastSync } from './core/sayrSyncBridge.js';
+import {
+  VELOCITY_CURVES,
+  applyVelocityCurve,
+  loadSavedOrientalBanks,
+  saveOrientalBanksToStorage
+} from './theory/hardwarePro.js';
+import { buildMtsSingleNotePacket } from './audio/bleMidiBridge.js';
 import {
   EAR_DRILL_CATEGORIES,
   createEarQuestion,
@@ -122,6 +130,8 @@ const state = {
   earQuestion: null,
   earStats: { total: 0, correctCount: 0, streak: 0, bestStreak: 0, accuracyPct: 0 },
   earFeedback: '',
+  velocityCurve: 'linear',
+  orientalBanks: loadSavedOrientalBanks(),
   orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   /** @type {ReturnType<typeof parseScalaScl> | null} */
   customScl: null,
@@ -145,6 +155,17 @@ const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
 const micCapturer = new MicTuningCapturer();
 const progressionPlayer = new ProgressionLoopPlayer();
+let syncBridge = null;
+
+function pushStudioSyncState() {
+  syncBridge?.broadcastState({
+    lang: state.lang,
+    themeId: state.themeId,
+    archId: state.archId,
+    a4Hz: state.a4Hz,
+    temperamentId: state.temperamentId
+  });
+}
 
 function mkEl(tag, cls, text) {
   const el = document.createElement(tag);
@@ -289,7 +310,9 @@ function refreshOptics() {
 function applyVoiceOn(midi, stepIndex, freqHz, velocity, readoutTxt) {
   state.activeMidis.add(midi);
   if (typeof stepIndex === 'number') state.activeStepIndices.add(stepIndex);
-  synth.noteOn(midi, freqHz, velocity);
+  const shapedVel = applyVelocityCurve(velocity, state.velocityCurve);
+  synth.noteOn(midi, freqHz, shapedVel);
+  velocity = shapedVel;
   if (state.mpeThruEnabled && midiMpeBridge.connected && midiMpeBridge.selectedOutputId) {
     midiMpeBridge.sendNoteFreq(freqHz, { durationSec: 0.9, velocity, refA4Hz: state.a4Hz });
   }
@@ -484,6 +507,38 @@ function renderStageKeyboard() {
     octLbl.textContent = NOTE_NAMES_12[state.startMidi % 12] + (Math.floor(state.startMidi / 12) - 1);
   }
 }
+
+function renderOrientalCustomBanks() {
+  const c = getMicroCopy(state.lang);
+  const slot = document.getElementById('oriental-custom-banks');
+  if (!slot) return;
+  const frag = document.createDocumentFragment();
+  for (const b of state.orientalBanks) {
+    const loadBtn = mkEl('button', 'micro-chip', b.name);
+    loadBtn.type = 'button';
+    loadBtn.dataset.orientalBankId = b.id;
+    loadBtn.addEventListener('click', () => {
+      state.orientalOffsets = [...b.offsets];
+      state.customScl = null;
+      state.scalaLabel = '';
+      recomputeTuningTable();
+      renderAll();
+    });
+
+    const delBtn = mkEl('button', 'fifths-mini-btn', 'x');
+    delBtn.type = 'button';
+    delBtn.title = c.btnDeleteOrientalBank;
+    delBtn.setAttribute('aria-label', c.btnDeleteOrientalBank + ' ' + b.name);
+    delBtn.addEventListener('click', () => {
+      state.orientalBanks = saveOrientalBanksToStorage(state.orientalBanks.filter((x) => x.id !== b.id));
+      renderOrientalCustomBanks();
+    });
+
+    frag.append(loadBtn, delBtn);
+  }
+  slot.replaceChildren(frag);
+}
+
 function renderOrientalPanel() {
   const c = getMicroCopy(state.lang);
   const presetsSlot = document.getElementById('oriental-presets');
@@ -504,6 +559,7 @@ function renderOrientalPanel() {
     });
     presetsSlot.replaceChildren(frag);
   }
+  renderOrientalCustomBanks();
 
   const levers = document.getElementById('oriental-levers');
   if (levers) {
@@ -1122,6 +1178,20 @@ function renderAll() {
   setText('btn-connect-ble-midi', c.btnBleMidi);
   setText('btn-midi-mpe-thru', state.mpeThruEnabled ? c.btnMpeThruOn : c.btnMpeThruOff);
   setText('btn-send-mts', c.btnSendMts);
+  setText('btn-send-mts-ref', c.btnSendMtsRef);
+  setText('lbl-vel-curve', c.lblVelCurve);
+  setText('btn-save-oriental-bank', c.btnSaveOrientalBank);
+  setText('sync-live-badge', c.syncLiveBadge);
+  const bankInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-oriental-bank-name'));
+  if (bankInp) bankInp.placeholder = c.orientalBankPlaceholder;
+  const selVel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-velocity-curve'));
+  if (selVel && selVel.options.length >= 4) {
+    selVel.options[0].textContent = c.velLinear;
+    selVel.options[1].textContent = c.velSoft;
+    selVel.options[2].textContent = c.velHard;
+    selVel.options[3].textContent = c.velFixed;
+    selVel.value = state.velocityCurve;
+  }
   setText('lbl-midi-in', c.lblMidiIn);
   setText('lbl-midi-out', c.lblMidiOut);
   setText('btn-clear-scala', c.btnClearScala);
@@ -1566,6 +1636,15 @@ const commandPalette = new MicroCommandPalette({
       run: () => { startNewEarQuestion(); }
     });
 
+    items.push({
+      id: 'act-sync-push',
+      group: c.syncLiveBadge,
+      label: c.syncLiveBadge,
+      keywords: 'broadcastchannel sync state theme temperament',
+      hint: 'Sync',
+      run: () => { pushStudioSyncState(); }
+    });
+
     return items;
   }
 });
@@ -1804,6 +1883,46 @@ function bindEvents() {
   document.getElementById('btn-midi-mpe-thru')?.addEventListener('click', () => {
     state.mpeThruEnabled = !state.mpeThruEnabled;
     renderAll();
+  });
+
+  document.getElementById('btn-save-oriental-bank')?.addEventListener('click', () => {
+    const c = getMicroCopy(state.lang);
+    const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-oriental-bank-name'));
+    const rawName = (inp?.value || '').trim();
+    if (!rawName) return;
+    const id = 'bank_' + Date.now().toString(36) + '_' + rawName.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 14);
+    const next = [
+      { id, name: rawName, offsets: [...state.orientalOffsets] },
+      ...state.orientalBanks.filter((b) => b.name !== rawName)
+    ];
+    state.orientalBanks = saveOrientalBanksToStorage(next);
+    if (inp) inp.value = '';
+    renderOrientalCustomBanks();
+    const evEl = document.getElementById('midi-last-event');
+    if (evEl) evEl.textContent = c.orientalBankSavedMsg + ' (' + rawName + ')';
+  });
+
+  document.getElementById('btn-send-mts-ref')?.addEventListener('click', () => {
+    const evEl = document.getElementById('midi-last-event');
+    const pkt = buildMtsSingleNotePacket(69, state.a4Hz);
+    const out = midiMpeBridge.access?.outputs?.get(midiMpeBridge.selectedOutputId);
+    if (out) {
+      try {
+        out.send(pkt);
+        if (evEl) evEl.textContent = 'MTS Single Note A4 (' + state.a4Hz + ' Hz) sent (' + pkt.length + ' bytes).';
+      } catch {
+        if (evEl) evEl.textContent = 'MTS SysEx requires SysEx permission on browser MIDI output.';
+      }
+    } else if (evEl) {
+      evEl.textContent = 'MTS Single Note A4 (' + state.a4Hz + ' Hz) ready (' + pkt.length + ' bytes).';
+    }
+  });
+
+  const selVel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-velocity-curve'));
+  selVel?.addEventListener('change', () => {
+    if (VELOCITY_CURVES.includes(selVel.value)) {
+      state.velocityCurve = selVel.value;
+    }
   });
 
   document.getElementById('btn-send-mts')?.addEventListener('click', () => {
@@ -2143,7 +2262,31 @@ function bindEvents() {
     }
   });
 
-  window.addEventListener('pagehide', () => { progressionPlayer.stop(true); synth.panicStop(); micCapturer.stop(); });
+  syncBridge = new SayrBroadcastSync({
+    src: 'microlab',
+    onRemoteSync: (patch) => {
+      let changed = false;
+      if (patch.lang && patch.lang !== state.lang) { state.lang = patch.lang; changed = true; }
+      if (patch.themeId && patch.themeId !== state.themeId) { state.themeId = patch.themeId; changed = true; }
+      if (patch.archId && patch.archId !== state.archId) { state.archId = patch.archId; changed = true; }
+      if (typeof patch.a4Hz === 'number' && patch.a4Hz !== state.a4Hz) { state.a4Hz = patch.a4Hz; changed = true; }
+      if (patch.temperamentId && patch.temperamentId !== state.temperamentId && !state.customScl) {
+        state.temperamentId = patch.temperamentId;
+        changed = true;
+      }
+      if (changed) {
+        recomputeTuningTable();
+        renderAll();
+      }
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    progressionPlayer.stop(true);
+    synth.panicStop();
+    micCapturer.stop();
+    syncBridge?.close();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) synth.panicStop();
   });
