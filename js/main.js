@@ -92,6 +92,9 @@ import { PhraseTrailTracker } from './theory/phraseTrailDiagnostics.js';
 import { renderPhraseTrailAndDiagnostics } from './ui/phraseTrailView.js';
 import { EarSpacedReviewStore } from './theory/earSpacedReview.js';
 import { renderEarSrsView } from './ui/earSrsView.js';
+import { HandsFreePedalMapper } from './theory/handsFreePedal.js';
+import { TapTempoTracker, SpeedTrainerController } from './theory/rhythmSpeedTools.js';
+import { renderHandsFreePedalView } from './ui/handsFreePedalView.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { loadSavedSignalChainState, saveSignalChainState } from './audio/audioSignalChain.js';
@@ -192,12 +195,15 @@ const micCapturer = new MicTuningCapturer();
 const stageSetlist = new StageSetlistStore();
 const phraseTrail = new PhraseTrailTracker(4, 4500);
 const earSrs = new EarSpacedReviewStore();
+const handsFreePedal = new HandsFreePedalMapper();
+const tapTempo = new TapTempoTracker();
+const speedTrainer = new SpeedTrainerController();
 /** @type {StudioHelpModalController | null} */
 let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.9.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v1.10.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -419,9 +425,54 @@ function triggerNoteOff(midi) {
     if (!state.activeMidis.size && !state.activeStepIndices.size) updateLiveReadout('—');
   }
 }
+function executeHandsFreeAction(actionId) {
+  if (!actionId) return false;
+  if (actionId === 'setlist_next') {
+    applyStageSnapshot(stageSetlist.step(1));
+    return true;
+  }
+  if (actionId === 'setlist_prev') {
+    applyStageSnapshot(stageSetlist.step(-1));
+    return true;
+  }
+  if (actionId === 'toggle_ab') {
+    document.getElementById('btn-prog-ab-quick')?.click();
+    return true;
+  }
+  if (actionId === 'toggle_prog') {
+    document.getElementById('btn-prog-toggle')?.click();
+    return true;
+  }
+  if (actionId === 'toggle_drone') {
+    document.getElementById('btn-modal-drone')?.click();
+    return true;
+  }
+  if (actionId === 'panic_stop') {
+    document.getElementById('btn-rearm-audio')?.click();
+    return true;
+  }
+  return false;
+}
+
 function handleRawMidiBytes(data) {
   if (!data || data.length < 2) return;
+  if (handsFreePedal.learningActionId) {
+    const bound = handsFreePedal.captureLearnMidi(data);
+    if (bound) {
+      sessionLog.record('PedalMIDI', bound.actionId + ':' + bound.binding.midiType + bound.binding.midiNumber);
+      renderHandsFreePedalPanel();
+      renderSessionPracticeLog();
+      return;
+    }
+  }
   const status = data[0] & 0xf0;
+  if (status === 0xc0 || (status === 0xb0 && data[1] !== 64)) {
+    const act = handsFreePedal.matchMidiBytes(data);
+    if (act && executeHandsFreeAction(act)) {
+      sessionLog.record('PedalRun', act);
+      return;
+    }
+  }
   if (status === 0x90 && data[2] > 0) {
     triggerNoteOn(data[1], data[2] / 127, true);
   } else if (status === 0x80 || (status === 0x90 && data[2] === 0)) {
@@ -1010,6 +1061,29 @@ function renderProgressionControls() {
   if (badge) {
     badge.textContent = state.progPlaying && state.progStepText ? state.progStepText : c.progIdleBadge;
   }
+  const btnTap = document.getElementById('btn-prog-tap');
+  if (btnTap) btnTap.textContent = c.btnTapTempo;
+  const btnSt = document.getElementById('btn-speed-trainer');
+  if (btnSt) {
+    btnSt.textContent = speedTrainer.enabled ? c.btnSpeedTrainerOn : c.btnSpeedTrainerOff;
+    btnSt.setAttribute('aria-pressed', String(speedTrainer.enabled));
+    btnSt.classList.toggle('is-primary', speedTrainer.enabled);
+  }
+  const lblStStep = document.getElementById('lbl-speed-step');
+  if (lblStStep) lblStStep.textContent = c.lblSpeedStep;
+  const lblStTarget = document.getElementById('lbl-speed-target');
+  if (lblStTarget) lblStTarget.textContent = c.lblSpeedTarget;
+  const inpStStep = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-speed-step'));
+  if (inpStStep && document.activeElement !== inpStStep) inpStStep.value = String(speedTrainer.stepBpm);
+  const inpStTarget = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-speed-target'));
+  if (inpStTarget && document.activeElement !== inpStTarget) inpStTarget.value = String(speedTrainer.targetBpm);
+  const stBadge = document.getElementById('speed-trainer-badge');
+  if (stBadge) {
+    stBadge.textContent = speedTrainer.enabled
+      ? (state.progBpm + ' -> ' + speedTrainer.targetBpm + ' BPM (+' + speedTrainer.stepBpm + ')')
+      : (state.progBpm + ' BPM');
+  }
+
   const btnAb = document.getElementById('btn-prog-ab-quick');
   if (btnAb) {
     btnAb.textContent = state.compareEqual12Tet ? c.abEqual : c.abActive;
@@ -1222,7 +1296,7 @@ function renderParityAndDiagnostics() {
         ? state.customScl.description
         : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
     renderStudioDiagnosticsView(diagSlot, {
-      moduleCount: 45,
+      moduleCount: 48,
       masterPresetId: state.masterFxPresetId,
       micProfileId: state.micProfileId,
       systemLabel: sysLabel,
@@ -1283,6 +1357,27 @@ function applyStageSnapshot(snap) {
   recomputeTuningTable();
   sessionLog.record('Setlist', snap.title);
   renderAll();
+}
+
+
+function renderHandsFreePedalPanel() {
+  const c = getMicroCopy(state.lang);
+  const head = document.getElementById('pedal-mapper-heading');
+  if (head) head.textContent = c.pedalHeading;
+  const btnReset = document.getElementById('btn-pedal-reset');
+  if (btnReset) btnReset.textContent = c.btnPedalReset;
+  const badge = document.getElementById('pedal-learn-badge');
+  if (badge) {
+    badge.textContent = handsFreePedal.learningActionId ? c.pedalLearnBadge : c.pedalIdleBadge;
+  }
+  const slot = document.getElementById('pedal-mapper-slot');
+  if (!slot) return;
+  renderHandsFreePedalView(slot, handsFreePedal.listRows(), c, {
+    onArmLearn: (actionId) => {
+      handsFreePedal.armLearn(actionId);
+      renderHandsFreePedalPanel();
+    }
+  });
 }
 
 function renderStageSetlistPanel() {
@@ -1400,6 +1495,7 @@ function renderAcousticsLab() {
           renderAcousticsLab();
   renderSystemComparatorPanel();
   renderStageSetlistPanel();
+  renderHandsFreePedalPanel();
         },
         onAdjustFifth: (idx, delta) => {
           state.fifthsPresetId = 'custom';
@@ -1749,6 +1845,16 @@ const commandPalette = new MicroCommandPalette({
     const c = getMicroCopy(state.lang);
     const items = [];
 
+    items.push({
+      id: 'act-speed-trainer',
+      group: 'Study',
+      label: c.cmdToggleSpeedTrainer,
+      keywords: 'speed trainer tap tempo bpm progression ramp',
+      hint: 'BPM',
+      run: () => {
+        document.getElementById('btn-speed-trainer')?.click();
+      }
+    });
     items.push({
       id: 'act-ear-srs',
       group: 'Study',
@@ -2844,6 +2950,51 @@ function bindEvents() {
     renderEarTrainerPanel();
   });
 
+  progressionPlayer.onCycleComplete = () => {
+    if (!speedTrainer.enabled) return;
+    const nextBpm = speedTrainer.advanceCycle(state.progBpm);
+    if (nextBpm !== state.progBpm) {
+      state.progBpm = nextBpm;
+      progressionPlayer.setBpm(nextBpm);
+      renderProgressionControls();
+    }
+  };
+
+  document.getElementById('btn-prog-tap')?.addEventListener('click', () => {
+    const bpm = tapTempo.tap();
+    if (bpm) {
+      state.progBpm = bpm;
+      progressionPlayer.setBpm(bpm);
+      sessionLog.record('TapTempo', bpm + ' BPM');
+      renderProgressionControls();
+      renderSessionPracticeLog();
+    }
+  });
+
+  document.getElementById('btn-speed-trainer')?.addEventListener('click', () => {
+    speedTrainer.configure({ enabled: !speedTrainer.enabled });
+    sessionLog.record('SpeedTrainer', speedTrainer.enabled ? ('on->' + speedTrainer.targetBpm) : 'off');
+    renderProgressionControls();
+    renderSessionPracticeLog();
+  });
+
+  document.getElementById('inp-speed-step')?.addEventListener('change', (ev) => {
+    speedTrainer.configure({ stepBpm: Number(/** @type {HTMLInputElement} */ (ev.target).value) });
+    renderProgressionControls();
+  });
+
+  document.getElementById('inp-speed-target')?.addEventListener('change', (ev) => {
+    speedTrainer.configure({ targetBpm: Number(/** @type {HTMLInputElement} */ (ev.target).value) });
+    renderProgressionControls();
+  });
+
+  document.getElementById('btn-pedal-reset')?.addEventListener('click', () => {
+    handsFreePedal.resetDefaults(true);
+    sessionLog.record('Pedal', 'reset');
+    renderHandsFreePedalPanel();
+    renderSessionPracticeLog();
+  });
+
   document.getElementById('btn-ear-srs-reset')?.addEventListener('click', () => {
     earSrs.reset();
     sessionLog.record('EarSRS', 'reset');
@@ -2942,15 +3093,38 @@ function bindEvents() {
         helpModal?.open('shortcuts');
         return;
       }
-      if (ev.code === 'PageDown' || (ev.altKey && ev.code === 'ArrowRight')) {
+      if (handsFreePedal.learningActionId) {
+        if (ev.code === 'Escape') {
+          ev.preventDefault();
+          handsFreePedal.cancelLearn();
+          renderHandsFreePedalPanel();
+          return;
+        }
+        const bound = handsFreePedal.captureLearnKey(ev.code);
+        if (bound) {
+          ev.preventDefault();
+          sessionLog.record('PedalKey', bound.actionId + ':' + bound.binding.keyCode);
+          renderHandsFreePedalPanel();
+          renderSessionPracticeLog();
+          return;
+        }
+      }
+      if (ev.altKey && ev.code === 'ArrowRight') {
         ev.preventDefault();
         applyStageSnapshot(stageSetlist.step(1));
         return;
       }
-      if (ev.code === 'PageUp' || (ev.altKey && ev.code === 'ArrowLeft')) {
+      if (ev.altKey && ev.code === 'ArrowLeft') {
         ev.preventDefault();
         applyStageSnapshot(stageSetlist.step(-1));
         return;
+      }
+      if (!ev.altKey) {
+        const mappedAct = handsFreePedal.matchKeyCode(ev.code);
+        if (mappedAct && executeHandsFreeAction(mappedAct)) {
+          ev.preventDefault();
+          return;
+        }
       }
     }
     if (helpModal?.isOpen) return;

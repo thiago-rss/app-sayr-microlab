@@ -1612,3 +1612,53 @@ body.is-zen .zen-stage-hud {
 .srs-queue-chip.is-mastered {
   opacity: 0.78;
 }
+
+/* Fase 16 v1.10.0 — Mapeador de Pedal Maos-Livres & Tap Tempo / Speed Trainer */
+.pedal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.pedal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: calc(var(--micro-radius) - 4px);
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface-2);
+}
+
+.pedal-row.is-learning {
+  border-color: var(--micro-accent);
+  box-shadow: inset 3px 0 0 var(--micro-accent);
+}
+
+.pedal-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pedal-act-label {
+  font-size: 12px;
+}
+
+.pedal-bind-meta {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-trainer-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--micro-border);
+}

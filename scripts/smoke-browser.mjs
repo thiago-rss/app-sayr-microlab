@@ -609,6 +609,36 @@ try {
   assert.equal(wave19.has53Lesson && wave19.hasSeptimal, true, 'Guia Ouvir & Ver deve incluir 53-TET Rast e Acorde Septimal 7/4');
   console.log('  ✓ Fase 15 v1.9.0: SRS no Treinador Auditivo (' + wave19.srsChips + ' itens na fila) e 10 Lições Ouvir & Ver validados');
 
+
+  // Fase 16 v1.10.0: Mapeador de Pedal Maos-Livres + Tap Tempo & Speed Trainer
+  const wave110 = await evalJs(`(() => {
+    const stBtn = document.getElementById('btn-speed-trainer');
+    stBtn?.click();
+    const stOn = stBtn?.getAttribute('aria-pressed') === 'true';
+    const stBadgeTxt = document.getElementById('speed-trainer-badge')?.textContent || '';
+    stBtn?.click();
+
+    const pedalRows = document.querySelectorAll('#pedal-mapper-slot .pedal-row').length;
+    document.querySelector('[data-pedal-learn="toggle_drone"]')?.click();
+    const learnBadge = document.getElementById('pedal-learn-badge')?.textContent || '';
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'F7', bubbles: true }));
+    const droneRowTxt = document.querySelector('[data-pedal-action="toggle_drone"]')?.textContent || '';
+    document.getElementById('btn-pedal-reset')?.click();
+    return {
+      stOn,
+      hasArrow: stBadgeTxt.includes('->'),
+      hasTapBtn: Boolean(document.getElementById('btn-prog-tap')),
+      pedalRows,
+      learnedF7: droneRowTxt.includes('F7'),
+      learnTriggered: learnBadge.length > 0
+    };
+  })()`);
+
+  assert.equal(wave110.stOn && wave110.hasArrow && wave110.hasTapBtn, true, 'Speed Trainer e Tap Tempo devem funcionar no Progression Player');
+  assert.equal(wave110.pedalRows, 6, 'Mapeador de Pedal deve renderizar 6 acoes de palco');
+  assert.equal(wave110.learnedF7 && wave110.learnTriggered, true, 'Modo Learn do Pedal deve capturar F7 via teclado/BT');
+  console.log('  ✓ Fase 16 v1.10.0: Mapeador de Pedal (6 ações + Learn F7) e Tap Tempo / Speed Trainer validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

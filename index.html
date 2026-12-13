@@ -249,6 +249,19 @@
         </label>
         <button type="button" id="btn-prog-toggle" class="micro-btn is-primary" aria-pressed="false">Tocar Loop</button>
         <button type="button" id="btn-prog-ab-quick" class="micro-btn is-accent" aria-pressed="false">A/B: Temperamento Ativo</button>
+        <button type="button" id="btn-prog-tap" class="micro-btn">Tap Tempo</button>
+      </div>
+      <div class="speed-trainer-strip" dir="ltr">
+        <button type="button" id="btn-speed-trainer" class="micro-btn" aria-pressed="false">Speed Trainer: OFF</button>
+        <label class="micro-field micro-prog-bpm-field">
+          <span id="lbl-speed-step" class="micro-label">+BPM / Ciclo</span>
+          <input type="number" id="inp-speed-step" class="micro-select" min="1" max="20" step="1" value="4" />
+        </label>
+        <label class="micro-field micro-prog-bpm-field">
+          <span id="lbl-speed-target" class="micro-label">BPM Alvo</span>
+          <input type="number" id="inp-speed-target" class="micro-select" min="50" max="160" step="2" value="120" />
+        </label>
+        <span id="speed-trainer-badge" class="micro-badge">72 -&gt; 120 BPM</span>
       </div>
     </section>
 
@@ -482,10 +495,20 @@
         <button type="button" id="btn-setlist-capture" class="micro-btn is-primary">Salvar Snapshot</button>
       </div>
       <div id="stage-setlist-slot" class="setlist-list" dir="ltr"></div>
+      <div class="micro-mic-box" dir="ltr">
+        <div class="diss-meta-row">
+          <strong id="pedal-mapper-heading">Mapeador de Pedal Mãos-Livres (MIDI CC/PC + Bluetooth / Teclado)</strong>
+          <div class="micro-action-strip">
+            <span id="pedal-learn-badge" class="micro-badge">Pronto (MIDI CC/PC ou Tecla)</span>
+            <button type="button" id="btn-pedal-reset" class="fifths-mini-btn">Restaurar Padrão</button>
+          </div>
+        </div>
+        <div id="pedal-mapper-slot"></div>
+      </div>
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v1.9.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v1.10.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>

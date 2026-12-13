@@ -33,6 +33,8 @@ const jsFiles = [
   'js/theory/stageSetlist.js',
   'js/theory/phraseTrailDiagnostics.js',
   'js/theory/earSpacedReview.js',
+  'js/theory/handsFreePedal.js',
+  'js/theory/rhythmSpeedTools.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -52,11 +54,12 @@ const jsFiles = [
   'js/ui/stageSetlistView.js',
   'js/ui/phraseTrailView.js',
   'js/ui/earSrsView.js',
+  'js/ui/handsFreePedalView.js',
   'js/ui/studioHelpModalView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.9.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.10.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -528,6 +531,36 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
     assert.equal(lsMod.getListenSeeLessons(lang).length, 10);
   }
   console.log('  ✓ Fase 15 v1.9.0 (SRS no Treinador Auditivo + 10 Lições Ouvir & Ver × 6 idiomas) validada');
+}
+
+
+// 24. Fase 16 v1.10.0: Mapeador de Pedal Maos-Livres (MIDI CC/PC + BT/Teclado) + Tap Tempo & Speed Trainer
+{
+  const pedalMod = await import(new URL('../js/theory/handsFreePedal.js', import.meta.url).href);
+  const spdMod = await import(new URL('../js/theory/rhythmSpeedTools.js', import.meta.url).href);
+
+  const mapper = new pedalMod.HandsFreePedalMapper();
+  assert.equal(mapper.matchKeyCode('PageDown'), 'setlist_next');
+  assert.equal(mapper.matchMidiBytes([0xb0, 67, 127]), 'setlist_next');
+  mapper.armLearn('toggle_ab');
+  const learnedMidi = mapper.captureLearnMidi([0xc0, 12]);
+  assert.equal(learnedMidi?.binding.midiType, 'pc');
+  assert.equal(mapper.matchMidiBytes([0xc0, 12]), 'toggle_ab');
+  mapper.armLearn('toggle_drone');
+  mapper.captureLearnKey('F7');
+  assert.equal(mapper.matchKeyCode('F7'), 'toggle_drone');
+
+  const tap = new spdMod.TapTempoTracker();
+  assert.equal(tap.tap(1000), null);
+  assert.equal(tap.tap(1500), 120);
+  assert.equal(tap.tap(2000), 120);
+
+  const st = new spdMod.SpeedTrainerController();
+  st.configure({ enabled: true, stepBpm: 6, targetBpm: 90, everyCycles: 1 });
+  assert.equal(st.advanceCycle(80), 86);
+  assert.equal(st.advanceCycle(86), 90);
+  assert.equal(st.advanceCycle(90), 90);
+  console.log('  ✓ Fase 16 v1.10.0 (Pedal MIDI CC/PC + BT/Teclado + Tap Tempo & Speed Trainer) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

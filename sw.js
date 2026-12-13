@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-microlab-v1.9.0';
+const CACHE_NAME = 'sayr-microlab-v1.10.0';
 
 const CORE_ASSETS = [
   './',
@@ -30,6 +30,8 @@ const CORE_ASSETS = [
   './js/theory/stageSetlist.js',
   './js/theory/phraseTrailDiagnostics.js',
   './js/theory/earSpacedReview.js',
+  './js/theory/handsFreePedal.js',
+  './js/theory/rhythmSpeedTools.js',
   './js/audio/audioSignalChain.js',
   './js/audio/instrumentAudioRegistry.js',
   './js/audio/midiMpeBridge.js',
@@ -49,6 +51,7 @@ const CORE_ASSETS = [
   './js/ui/stageSetlistView.js',
   './js/ui/phraseTrailView.js',
   './js/ui/earSrsView.js',
+  './js/ui/handsFreePedalView.js',
   './js/ui/studioHelpModalView.js'
 ];
 

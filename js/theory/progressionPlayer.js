@@ -139,6 +139,27 @@ export class ProgressionLoopPlayer {
     this.onStep = null;
     /** @type {(() => void) | null} */
     this.onStop = null;
+    /** @type {(() => void) | null} */
+    this.onCycleComplete = null;
+  }
+
+  _tick() {
+    if (!this.playing) return;
+    const curPreset = getProgressionById(this.presetId);
+    const idx = this.stepIndex % curPreset.steps.length;
+    const st = curPreset.steps[idx];
+    this.onStep?.({
+      presetId: curPreset.id,
+      stepIndex: idx,
+      stepCount: curPreset.steps.length,
+      label: st.label,
+      offsets: st.offsets
+    });
+    const completedCycle = idx === curPreset.steps.length - 1;
+    this.stepIndex = (idx + 1) % curPreset.steps.length;
+    if (completedCycle) {
+      this.onCycleComplete?.();
+    }
   }
 
   start(cfg) {
@@ -151,44 +172,15 @@ export class ProgressionLoopPlayer {
     this.stepIndex = 0;
     this.playing = true;
 
-    const emitCurrent = () => {
-      if (!this.playing) return;
-      const curPreset = getProgressionById(this.presetId);
-      const idx = this.stepIndex % curPreset.steps.length;
-      const st = curPreset.steps[idx];
-      this.onStep?.({
-        presetId: curPreset.id,
-        stepIndex: idx,
-        stepCount: curPreset.steps.length,
-        label: st.label,
-        offsets: st.offsets
-      });
-      this.stepIndex = (idx + 1) % curPreset.steps.length;
-    };
-
-    emitCurrent();
-    this.timer = setInterval(emitCurrent, bpmToStepMs(this.bpm));
+    this._tick();
+    this.timer = setInterval(() => this._tick(), bpmToStepMs(this.bpm));
   }
 
   setBpm(bpm) {
     this.bpm = clampProgressionBpm(bpm);
     if (this.playing && this.onStep) {
       if (this.timer) clearInterval(this.timer);
-      const emitNext = () => {
-        if (!this.playing) return;
-        const curPreset = getProgressionById(this.presetId);
-        const idx = this.stepIndex % curPreset.steps.length;
-        const st = curPreset.steps[idx];
-        this.onStep?.({
-          presetId: curPreset.id,
-          stepIndex: idx,
-          stepCount: curPreset.steps.length,
-          label: st.label,
-          offsets: st.offsets
-        });
-        this.stepIndex = (idx + 1) % curPreset.steps.length;
-      };
-      this.timer = setInterval(emitNext, bpmToStepMs(this.bpm));
+      this.timer = setInterval(() => this._tick(), bpmToStepMs(this.bpm));
     }
   }
 
