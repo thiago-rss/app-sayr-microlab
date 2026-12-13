@@ -23,6 +23,7 @@ const jsFiles = [
   'js/theory/progressionPlayer.js',
   'js/theory/microEarTrainer.js',
   'js/theory/hardwarePro.js',
+  'js/theory/teacherAndSheets.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -35,10 +36,11 @@ const jsFiles = [
   'js/ui/opticsView.js',
   'js/ui/commandPalette.js',
   'js/ui/acousticsLabView.js',
+  'js/ui/printableSheetView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v0.5.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.0.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -271,6 +273,38 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.equal(banks[0].offsets[2], -50);
   assert.equal(({}).polluted, undefined);
   console.log('  ✓ Fase 5 v0.5.0 (BroadcastChannel anti-eco, curvas de velocity e bancos Oriental) validada');
+}
+
+
+// 14. Modo Professor (.sayrpack Assignments) e Prancha Imprimivel (v1.0.0)
+{
+  const tMod = await import(new URL('../js/theory/teacherAndSheets.js', import.meta.url).href);
+  const pack = tMod.buildTeacherAssignmentPack({
+    title: 'Meantone Drill 01',
+    templateId: 'meantone_vs_12tet',
+    lang: 'pt',
+    temperamentId: 'meantone_quarter',
+    rootPc: 0,
+    a4Hz: 440,
+    customScl: null,
+    tuningTable: []
+  });
+  assert.equal(pack.schema, 'sayrpack/v1');
+  assert.equal(pack.kind, 'teacher-assignment');
+  assert.equal(pack.assignment.targetAccuracyPct, 75);
+
+  const sheet = tMod.buildPrintableSheetModel({
+    title: 'Sheet Test',
+    systemLabel: '12-TET',
+    rootPc: 0,
+    a4Hz: 440,
+    customScl: null,
+    tuningTable: [],
+    circleAnalysis: { wolfCents: 700, diatonicAvgThirdErr: 13.7 }
+  });
+  assert.equal(sheet.rows.length, 12);
+  assert.equal(sheet.rows[0].cents, 100);
+  console.log('  ✓ Fase 6 v1.0.0 (Modo Professor .sayrpack teacher-assignment e Prancha Imprimível) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

@@ -300,6 +300,30 @@
       <p id="ear-feedback-note" class="micro-muted"></p>
     </section>
 
+    <section class="micro-panel" aria-labelledby="teacher-sheet-heading">
+      <div class="micro-section-head">
+        <div>
+          <h2 id="teacher-sheet-heading">Modo Professor (.sayrpack) &amp; Pranchas Imprimíveis</h2>
+          <p id="teacher-sheet-hint" class="micro-muted">Gere tarefas docentes em .sayrpack e pranchas de estudo CSP-safe prontas para impressão.</p>
+        </div>
+      </div>
+      <div class="micro-prog-bar" dir="ltr">
+        <label class="micro-field">
+          <span id="lbl-assignment-tpl" class="micro-label">Modelo de Tarefa</span>
+          <select id="sel-assignment-tpl" class="micro-select">
+            <option value="meantone_vs_12tet">Meantone vs. 12-TET</option>
+            <option value="maqam_quarter_tones">Maqam Quarter-Tones</option>
+            <option value="circle_fifths_closure">Circle of Fifths .scl</option>
+          </select>
+        </label>
+        <input type="text" id="inp-assignment-title" class="micro-select micro-bank-input" maxlength="80" placeholder="Título da tarefa (ex.: Comparação Meantone vs 12-TET)" />
+        <button type="button" id="btn-export-assignment" class="micro-btn is-primary">Exportar Tarefa .sayrpack</button>
+        <button type="button" id="btn-print-sheet" class="micro-btn">Imprimir Prancha</button>
+      </div>
+      <div id="printable-sheet-slot" class="micro-sheet-slot" dir="ltr"></div>
+      <p id="assignment-status-note" class="micro-muted"></p>
+    </section>
+
     <section class="micro-panel" aria-labelledby="listen-see-heading">
       <div class="micro-section-head">
         <div>
@@ -313,7 +337,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v0.5.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v1.0.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>

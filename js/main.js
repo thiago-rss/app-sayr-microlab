@@ -74,6 +74,12 @@ import {
   renderDissonanceCurveView,
   renderCircleOfFifthsView
 } from './ui/acousticsLabView.js';
+import {
+  ASSIGNMENT_TEMPLATES,
+  buildTeacherAssignmentPack,
+  buildPrintableSheetModel
+} from './theory/teacherAndSheets.js';
+import { renderPrintableSheetView } from './ui/printableSheetView.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STORAGE_LANG = 'sayr_microlab_lang_v1';
@@ -132,6 +138,8 @@ const state = {
   earFeedback: '',
   velocityCurve: 'linear',
   orientalBanks: loadSavedOrientalBanks(),
+  assignmentTplId: ASSIGNMENT_TEMPLATES[0].id,
+  assignmentTitle: '',
   orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   /** @type {ReturnType<typeof parseScalaScl> | null} */
   customScl: null,
@@ -1054,6 +1062,30 @@ async function toggleMicCapture() {
   }
 }
 
+
+function renderTeacherAndSheetSection() {
+  const c = getMicroCopy(state.lang);
+  const slot = document.getElementById('printable-sheet-slot');
+  if (!slot) return;
+  const temp = getTemperamentById(state.temperamentId);
+  const sysLabel = state.compareEqual12Tet
+    ? '12-TET (A/B)'
+    : state.customScl
+      ? state.customScl.description
+      : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
+  const circleAnalysis = analyzeCircleOfFifths(state.fifthsOffsets);
+  const model = buildPrintableSheetModel({
+    title: state.assignmentTitle || 'MicroLab Sheet',
+    systemLabel: sysLabel,
+    rootPc: state.rootPc,
+    a4Hz: state.a4Hz,
+    customScl: state.customScl,
+    tuningTable: state.tuningTable,
+    circleAnalysis
+  });
+  renderPrintableSheetView(slot, model, c);
+}
+
 function renderAcousticsLab() {
   const c = getMicroCopy(state.lang);
   const dissSlot = document.getElementById('dissonance-curve-slot');
@@ -1182,6 +1214,13 @@ function renderAll() {
   setText('lbl-vel-curve', c.lblVelCurve);
   setText('btn-save-oriental-bank', c.btnSaveOrientalBank);
   setText('sync-live-badge', c.syncLiveBadge);
+  setText('teacher-sheet-heading', c.teacherSheetHeading);
+  setText('teacher-sheet-hint', c.teacherSheetHint);
+  setText('lbl-assignment-tpl', c.lblAssignmentTpl);
+  setText('btn-export-assignment', c.btnExportAssignment);
+  setText('btn-print-sheet', c.btnPrintSheet);
+  const asgInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-assignment-title'));
+  if (asgInp) asgInp.placeholder = c.inpAssignmentPlaceholder;
   const bankInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-oriental-bank-name'));
   if (bankInp) bankInp.placeholder = c.orientalBankPlaceholder;
   const selVel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-velocity-curve'));
@@ -1350,6 +1389,7 @@ function renderAll() {
   renderProgressionControls();
   renderEarTrainerPanel();
   renderAcousticsLab();
+  renderTeacherAndSheetSection();
   renderMicCapturePanel();
   renderListenSeePanel();
   refreshOptics();
@@ -1645,6 +1685,15 @@ const commandPalette = new MicroCommandPalette({
       run: () => { pushStudioSyncState(); }
     });
 
+    items.push({
+      id: 'act-print-sheet',
+      group: c.teacherSheetHeading,
+      label: c.btnPrintSheet,
+      keywords: 'print sheet cents table teacher assignment sayrpack',
+      hint: 'Print',
+      run: () => { window.print(); }
+    });
+
     return items;
   }
 });
@@ -1883,6 +1932,45 @@ function bindEvents() {
   document.getElementById('btn-midi-mpe-thru')?.addEventListener('click', () => {
     state.mpeThruEnabled = !state.mpeThruEnabled;
     renderAll();
+  });
+
+  const selAsg = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-assignment-tpl'));
+  selAsg?.addEventListener('change', () => {
+    state.assignmentTplId = selAsg.value;
+    renderTeacherAndSheetSection();
+  });
+
+  const inpAsg = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-assignment-title'));
+  inpAsg?.addEventListener('input', () => {
+    state.assignmentTitle = inpAsg.value;
+    renderTeacherAndSheetSection();
+  });
+
+  document.getElementById('btn-export-assignment')?.addEventListener('click', () => {
+    const c = getMicroCopy(state.lang);
+    const title = (inpAsg?.value || state.assignmentTitle || 'MicroLab Assignment').trim();
+    const pack = buildTeacherAssignmentPack({
+      title,
+      templateId: state.assignmentTplId,
+      lang: state.lang,
+      temperamentId: state.temperamentId,
+      rootPc: state.rootPc,
+      a4Hz: state.a4Hz,
+      customScl: state.customScl,
+      tuningTable: state.tuningTable
+    });
+    downloadTextFile(
+      title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.sayrpack',
+      JSON.stringify(pack, null, 2),
+      'application/json'
+    );
+    const note = document.getElementById('assignment-status-note');
+    if (note) note.textContent = c.assignmentExportedMsg + ' (' + pack.title + ')';
+  });
+
+  document.getElementById('btn-print-sheet')?.addEventListener('click', () => {
+    renderTeacherAndSheetSection();
+    window.print();
   });
 
   document.getElementById('btn-save-oriental-bank')?.addEventListener('click', () => {

@@ -376,6 +376,25 @@ try {
   assert.ok(wave5.syncText.includes('BroadcastChannel'), 'Badge de sincronizacao live deve estar visivel');
   console.log('  ✓ Fase 5 v0.5.0: Bancos Oriental, MTS Ref A4, Velocity (' + wave5.velValue + ') e Sync Live validados');
 
+
+  // Fase 6 v1.0.0: Prancha Imprimivel & Controles de Tarefa .sayrpack
+  const wave10 = await evalJs(`(() => {
+    const inp = document.getElementById('inp-assignment-title');
+    if (inp) {
+      inp.value = 'Aula 01 Meantone';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const sheetRowCount = document.querySelectorAll('#printable-sheet-slot tbody tr').length;
+    const sheetTitle = document.querySelector('#printable-sheet-slot .sheet-title')?.textContent || '';
+    const hasPrintBtn = Boolean(document.getElementById('btn-print-sheet') && document.getElementById('btn-export-assignment'));
+    return { sheetRowCount, sheetTitle, hasPrintBtn };
+  })()`);
+
+  assert.ok(wave10.sheetRowCount >= 12, 'Prancha imprimivel deve renderizar linhas de graus');
+  assert.ok(wave10.sheetTitle.includes('Aula 01 Meantone'), 'Titulo da prancha deve refletir entrada do professor');
+  assert.equal(wave10.hasPrintBtn, true, 'Botoes de exportar tarefa .sayrpack e imprimir prancha devem existir');
+  console.log('  ✓ Fase 6 v1.0.0: Prancha Imprimível (' + wave10.sheetRowCount + ' graus) e Modo Professor validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));
