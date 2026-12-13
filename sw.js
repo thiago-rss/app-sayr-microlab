@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-microlab-v0.3.0';
+const CACHE_NAME = 'sayr-microlab-v0.4.0';
 
 const CORE_ASSETS = [
   './',
@@ -16,6 +16,8 @@ const CORE_ASSETS = [
   './js/theory/microExporters.js',
   './js/theory/listenSeeLessons.js',
   './js/theory/dissonanceAndFifths.js',
+  './js/theory/progressionPlayer.js',
+  './js/theory/microEarTrainer.js',
   './js/audio/audioSignalChain.js',
   './js/audio/instrumentAudioRegistry.js',
   './js/audio/midiMpeBridge.js',

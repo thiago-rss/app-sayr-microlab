@@ -19,6 +19,8 @@ const jsFiles = [
   'js/theory/microExporters.js',
   'js/theory/listenSeeLessons.js',
   'js/theory/dissonanceAndFifths.js',
+  'js/theory/progressionPlayer.js',
+  'js/theory/microEarTrainer.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -34,7 +36,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v0.3.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v0.4.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -202,6 +204,43 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.equal(micScl.ok, true, 'Scala .scl gerado pelo microfone deve ser valido');
   assert.equal(micScl.degreeCount, 3);
   console.log('  ✓ Captura Microfone v0.3.0 (YIN 440Hz/327.03Hz, gate RMS, agrupamento por mediana e .scl) validada');
+}
+
+
+// 11. Reprodutor de Progressoes A/B e Layouts Harmonic Table / Janko (v0.4.0 Onda 4A)
+{
+  const progMod = await import(new URL('../js/theory/progressionPlayer.js', import.meta.url).href);
+  const kbMod = await import(new URL('../js/ui/keyboardRenderer.js', import.meta.url).href);
+  assert.equal(progMod.PROGRESSION_PRESETS.length, 5, 'Deve possuir 5 progresoes prontas');
+  assert.equal(progMod.clampProgressionBpm(20), 44);
+  assert.equal(progMod.clampProgressionBpm(300), 160);
+  assert.equal(progMod.bpmToStepMs(60), 2000);
+  const midis = progMod.resolveStepMidis({ label: 'I', offsets: [0, 4, 7] }, 2, 60);
+  assert.deepEqual(midis, [62, 66, 69], 'Transposicao por rootPc=2 deve gerar D-F#-A');
+  assert.equal(kbMod.resolveVisualKeyboardModel({ visualModel: 'harmonic_table' }), 'harmonic_table');
+  assert.equal(kbMod.resolveVisualKeyboardModel({ visualModel: 'janko' }), 'janko');
+  console.log('  ✓ Fase 4A v0.4.0 (5 progressões A/B, BPM, transposição e modelos Harmonic Table / Jankó) validada');
+}
+
+
+// 12. Treinador Auditivo Microtonal (v0.4.0 Onda 4B)
+{
+  const earMod = await import(new URL('../js/theory/microEarTrainer.js', import.meta.url).href);
+  assert.equal(earMod.EAR_DRILL_CATEGORIES.length, 4);
+  assert.equal(earMod.EAR_INTERVAL_POOL.length, 11);
+  const q = earMod.createEarQuestion({ category: 'thirds', rootHz: 261.6256, rng: () => 0.1 });
+  assert.equal(q.options.length, 4, 'Categoria thirds deve gerar 4 opcoes');
+  assert.ok(q.targetHz > q.baseHz, 'targetHz deve estar acima da tonica');
+  const okRes = earMod.evaluateEarAnswer(q, q.target.id, { total: 0, correctCount: 0, streak: 0, bestStreak: 0 });
+  assert.equal(okRes.correct, true);
+  assert.equal(okRes.stats.accuracyPct, 100);
+  assert.equal(okRes.stats.streak, 1);
+  const wrongOpt = q.options.find((o) => o.id !== q.target.id);
+  const badRes = earMod.evaluateEarAnswer(q, wrongOpt.id, okRes.stats);
+  assert.equal(badRes.correct, false);
+  assert.equal(badRes.stats.accuracyPct, 50);
+  assert.equal(badRes.stats.streak, 0);
+  console.log('  ✓ Fase 4B v0.4.0 (Treinador Auditivo Microtonal: 11 intervalos, 4 categorias, placar e streak) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

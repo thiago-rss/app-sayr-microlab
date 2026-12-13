@@ -293,6 +293,64 @@ try {
   assert.equal(wave3b.clearedMsg, '', 'Limpar amostras deve limpar o aviso de status');
   console.log('  ✓ Fase 3B: Captura de Afinação via Microfone (YIN -> .scl) integrada e validada no DOM');
 
+
+  // Fase 4 Onda 4A: Layouts Harmonic Table & Janko + Reprodutor de Progressoes A/B em Loop
+  const wave4a = await evalJs(`(() => {
+    const selVis = document.getElementById('sel-visual-kb');
+    if (selVis) {
+      selVis.value = 'harmonic_table';
+      selVis.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const harmonicPads = document.querySelectorAll('#keyboard-stage svg[data-iso-layout="harmonic_table"] rect[data-iso-step]').length;
+
+    if (selVis) {
+      selVis.value = 'janko';
+      selVis.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const jankoPads = document.querySelectorAll('#keyboard-stage svg[data-iso-layout="janko"] rect[data-iso-step]').length;
+
+    const progCount = document.querySelectorAll('#sel-progression option').length;
+    document.getElementById('btn-prog-toggle')?.click();
+    const progActive = document.getElementById('btn-prog-toggle')?.getAttribute('aria-pressed') === 'true';
+    const progBadgePlaying = document.getElementById('prog-step-badge')?.textContent || '';
+    const progBeatRows = document.querySelectorAll('#beating-table-slot tbody tr').length;
+    const beforeAb = document.getElementById('btn-prog-ab-quick')?.getAttribute('aria-pressed');
+    document.getElementById('btn-prog-ab-quick')?.click();
+    const afterAb = document.getElementById('btn-prog-ab-quick')?.getAttribute('aria-pressed');
+    document.getElementById('btn-prog-toggle')?.click();
+    const progStopped = document.getElementById('btn-prog-toggle')?.getAttribute('aria-pressed') === 'false';
+
+    return { harmonicPads, jankoPads, progCount, progActive, progBadgePlaying, progBeatRows, abChanged: beforeAb !== afterAb, progStopped };
+  })()`);
+
+  assert.equal(wave4a.harmonicPads, 32, 'Harmonic Table deve renderizar 32 pads SVG (4x8)');
+  assert.equal(wave4a.jankoPads, 36, 'Teclado Janko deve renderizar 36 pads SVG (4x9)');
+  assert.equal(wave4a.progCount, 5, 'Seletor de Progressoes deve listar 5 cadencias');
+  assert.equal(wave4a.progActive, true, 'Reprodutor de Progressoes deve iniciar em loop');
+  assert.ok(wave4a.progBadgePlaying.includes('1/'), 'Badge de passo deve exibir 1/N durante o loop');
+  assert.ok(wave4a.progBeatRows >= 3, 'Passo inicial da cadencia deve alimentar Matriz de Batimentos');
+  assert.equal(wave4a.abChanged, true, 'Alternar A/B ao vivo deve inverter aria-pressed');
+  assert.equal(wave4a.progStopped, true, 'Parar Loop deve encerrar reproducao limpa');
+  console.log('  ✓ Fase 4A: Harmonic Table (32 pads), Jankó (36 pads) e Progressões A/B em Loop (' + wave4a.progBadgePlaying + ') validados');
+
+
+  // Fase 4 Onda 4B: Treinador Auditivo Microtonal
+  const wave4b = await evalJs(`(() => {
+    document.getElementById('btn-ear-new')?.click();
+    const opts = document.querySelectorAll('#ear-options-grid .micro-ear-opt');
+    const earOptionsCount = opts.length;
+    if (opts[0]) opts[0].click();
+    const scoreAfter = document.getElementById('ear-score-badge')?.textContent || '';
+    const feedbackAfter = document.getElementById('ear-feedback-note')?.textContent || '';
+    document.getElementById('btn-ear-stop')?.click();
+    return { earOptionsCount, scoreAfter, feedbackAfter };
+  })()`);
+
+  assert.equal(wave4b.earOptionsCount, 4, 'Treinador Auditivo deve renderizar 4 opcoes para tercas');
+  assert.ok(wave4b.scoreAfter.includes('/1'), 'Placar deve atualizar para X/1 apos responder');
+  assert.ok(wave4b.feedbackAfter.length > 0, 'Feedback deve exibir resultado apos responder');
+  console.log('  ✓ Fase 4B: Treinador Auditivo Microtonal (' + wave4b.earOptionsCount + ' opções -> ' + wave4b.scoreAfter + ') validado');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

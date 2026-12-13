@@ -41,6 +41,19 @@ import {
   parseSayrPackJson
 } from './theory/microExporters.js';
 import { getListenSeeLessons } from './theory/listenSeeLessons.js';
+import {
+  EAR_DRILL_CATEGORIES,
+  createEarQuestion,
+  evaluateEarAnswer,
+  getEarItemLabel
+} from './theory/microEarTrainer.js';
+import {
+  PROGRESSION_PRESETS,
+  ProgressionLoopPlayer,
+  getProgressionLabel,
+  resolveStepMidis,
+  clampProgressionBpm
+} from './theory/progressionPlayer.js';
 import { buildActiveScaleCents } from './theory/microExporters.js';
 import {
   computeDissonanceCurve,
@@ -98,6 +111,17 @@ const state = {
   micLastCents: 0,
   /** @type {number[]} */
   micSamplesHz: [],
+  progId: 'baroque_cadence',
+  progBpm: 72,
+  progPlaying: false,
+  progStepText: '',
+  /** @type {number[]} */
+  progLastOffsets: [],
+  earCategory: 'thirds',
+  /** @type {ReturnType<typeof createEarQuestion> | null} */
+  earQuestion: null,
+  earStats: { total: 0, correctCount: 0, streak: 0, bestStreak: 0, accuracyPct: 0 },
+  earFeedback: '',
   orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   /** @type {ReturnType<typeof parseScalaScl> | null} */
   customScl: null,
@@ -120,6 +144,7 @@ const state = {
 const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
 const micCapturer = new MicTuningCapturer();
+const progressionPlayer = new ProgressionLoopPlayer();
 
 function mkEl(tag, cls, text) {
   const el = document.createElement(tag);
@@ -710,6 +735,171 @@ function applyCircleOfFifthsToStage() {
 }
 
 
+
+function playProgressionChord(offsets) {
+  const midis = resolveStepMidis({ label: '', offsets }, state.rootPc, 60);
+  state.activeMidis.clear();
+  state.activeStepIndices.clear();
+  synth.panicStop();
+  synth.setSustain(true);
+  for (const m of midis) {
+    triggerNoteOn(m, 0.74, false);
+  }
+  const stage = document.getElementById('keyboard-stage');
+  if (stage) updateActiveKeyboardKeys(stage, state.activeMidis, state.activeStepIndices);
+  refreshOptics();
+}
+
+function stopProgressionLoop(keepSound = false) {
+  progressionPlayer.stop(true);
+  state.progPlaying = false;
+  state.progStepText = '';
+  state.progLastOffsets = [];
+  if (!keepSound) {
+    state.activeMidis.clear();
+    state.activeStepIndices.clear();
+    synth.setSustain(state.sustain || state.chordBuilderMode);
+    synth.panicStop();
+    updateLiveReadout('—');
+  }
+  renderAll();
+}
+
+function toggleProgressionLoop() {
+  if (state.progPlaying) {
+    stopProgressionLoop(false);
+    return;
+  }
+  state.progPlaying = true;
+  progressionPlayer.start({
+    presetId: state.progId,
+    bpm: state.progBpm,
+    onStep: (info) => {
+      state.progLastOffsets = [...info.offsets];
+      state.progStepText = (info.stepIndex + 1) + '/' + info.stepCount + ' · ' + info.label;
+      const badge = document.getElementById('prog-step-badge');
+      if (badge) badge.textContent = state.progStepText;
+      playProgressionChord(info.offsets);
+    }
+  });
+  renderAll();
+}
+
+
+function playEarQuestionSound(q) {
+  if (!q) return;
+  if (state.progPlaying) stopProgressionLoop(true);
+  synth.panicStop();
+  synth.setSustain(true);
+  synth.noteOn(60, q.baseHz, 0.72);
+  synth.noteOn(64, q.targetHz, 0.72);
+}
+
+function startNewEarQuestion() {
+  const rootEntry = state.tuningTable[60 + state.rootPc] || state.tuningTable[60];
+  state.earQuestion = createEarQuestion({
+    category: state.earCategory,
+    rootHz: rootEntry ? rootEntry.freqHz : 261.6256,
+    prevTargetId: state.earQuestion?.target?.id || ''
+  });
+  state.earFeedback = '';
+  playEarQuestionSound(state.earQuestion);
+  renderEarTrainerPanel();
+}
+
+function renderEarTrainerPanel() {
+  const c = getMicroCopy(state.lang);
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-ear-category'));
+  if (sel) {
+    const frag = document.createDocumentFragment();
+    for (const cat of EAR_DRILL_CATEGORIES) {
+      const opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = c[cat.labelKey] || cat.id;
+      frag.append(opt);
+    }
+    sel.replaceChildren(frag);
+    sel.value = state.earCategory;
+  }
+
+  const badge = document.getElementById('ear-score-badge');
+  if (badge) {
+    const s = state.earStats;
+    badge.textContent = s.correctCount + '/' + s.total + ' · ' + s.accuracyPct + '% · Streak ' + s.streak;
+  }
+
+  const grid = document.getElementById('ear-options-grid');
+  if (grid) {
+    if (!state.earQuestion) {
+      grid.replaceChildren(mkEl('span', 'micro-muted', c.earPromptIdle));
+    } else {
+      const q = state.earQuestion;
+      const frag = document.createDocumentFragment();
+      for (const opt of q.options) {
+        const cls = ['micro-ear-opt'];
+        if (q.answered) {
+          if (opt.id === q.target.id) cls.push('is-correct');
+          else if (opt.id === q.chosenId) cls.push('is-wrong');
+        }
+        const btn = mkEl('button', cls.join(' '), getEarItemLabel(opt, state.lang));
+        btn.type = 'button';
+        btn.dataset.earOptId = opt.id;
+        btn.disabled = q.answered;
+        btn.addEventListener('click', () => {
+          if (!state.earQuestion || state.earQuestion.answered) return;
+          const res = evaluateEarAnswer(state.earQuestion, opt.id, state.earStats);
+          state.earQuestion.answered = true;
+          state.earQuestion.chosenId = opt.id;
+          state.earStats = res.stats;
+          state.earFeedback = res.correct
+            ? (c.earCorrectMsg + ' ' + getEarItemLabel(res.expected, state.lang))
+            : (c.earWrongMsg + ' ' + getEarItemLabel(res.expected, state.lang));
+          renderEarTrainerPanel();
+        });
+        frag.append(btn);
+      }
+      grid.replaceChildren(frag);
+    }
+  }
+
+  const fb = document.getElementById('ear-feedback-note');
+  if (fb) fb.textContent = state.earFeedback;
+}
+
+function renderProgressionControls() {
+  const c = getMicroCopy(state.lang);
+  const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-progression'));
+  if (sel) {
+    const frag = document.createDocumentFragment();
+    for (const p of PROGRESSION_PRESETS) {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = getProgressionLabel(p.id, state.lang);
+      frag.append(opt);
+    }
+    sel.replaceChildren(frag);
+    sel.value = state.progId;
+  }
+  const bpmInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-prog-bpm'));
+  if (bpmInp && document.activeElement !== bpmInp) {
+    bpmInp.value = String(state.progBpm);
+  }
+  const btn = document.getElementById('btn-prog-toggle');
+  if (btn) {
+    btn.textContent = state.progPlaying ? c.progStopBtn : c.progPlayBtn;
+    btn.setAttribute('aria-pressed', String(state.progPlaying));
+  }
+  const badge = document.getElementById('prog-step-badge');
+  if (badge) {
+    badge.textContent = state.progPlaying && state.progStepText ? state.progStepText : c.progIdleBadge;
+  }
+  const btnAb = document.getElementById('btn-prog-ab-quick');
+  if (btnAb) {
+    btnAb.textContent = state.compareEqual12Tet ? c.abEqual : c.abActive;
+    btnAb.setAttribute('aria-pressed', String(state.compareEqual12Tet));
+  }
+}
+
 function renderMicCapturePanel() {
   const c = getMicroCopy(state.lang);
   const btnToggle = document.getElementById('btn-mic-toggle');
@@ -887,13 +1077,15 @@ function renderAll() {
   setText('lbl-visual-kb', c.lblVisualKb);
   setText('lbl-range', c.lblRange);
   const selVis = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-visual-kb'));
-  if (selVis && selVis.options.length >= 6) {
+  if (selVis && selVis.options.length >= 8) {
     selVis.options[0].textContent = c.visAuto;
     selVis.options[1].textContent = c.vis12;
     selVis.options[2].textContent = c.vis24;
     selVis.options[3].textContent = c.vis32;
     selVis.options[4].textContent = c.visEdo;
     selVis.options[5].textContent = c.visIso;
+    selVis.options[6].textContent = c.visHarmonic;
+    selVis.options[7].textContent = c.visJanko;
     selVis.value = state.visualKeyboardModel;
   }
   document.body.classList.toggle('is-zen', state.zenMode);
@@ -951,6 +1143,16 @@ function renderAll() {
   setText('btn-mic-capture-note', c.micBtnCaptureNote);
   setText('btn-mic-apply-scl', c.micBtnApplyScl);
   setText('btn-mic-clear', c.micBtnClear);
+  setText('prog-heading', c.progHeading);
+  setText('prog-hint', c.progHint);
+  setText('lbl-prog-select', c.lblProgSelect);
+  setText('lbl-prog-bpm', c.lblProgBpm);
+  setText('ear-trainer-heading', c.earHeading);
+  setText('ear-trainer-hint', c.earHint);
+  setText('lbl-ear-cat', c.lblEarCat);
+  setText('btn-ear-new', c.earNewBtn);
+  setText('btn-ear-replay', c.earReplayBtn);
+  setText('btn-ear-stop', c.earStopBtn);
   setText('lbl-footer', c.footer);
   setText('btn-pckey-toggle', state.pcKeyboardEnabled ? c.pcKeyOn : c.pcKeyOff);
   const btnPc = document.getElementById('btn-pckey-toggle');
@@ -1075,6 +1277,8 @@ function renderAll() {
   renderStageKeyboard();
   renderOrientalPanel();
   renderMidiSelectors();
+  renderProgressionControls();
+  renderEarTrainerPanel();
   renderAcousticsLab();
   renderMicCapturePanel();
   renderListenSeePanel();
@@ -1180,7 +1384,9 @@ const commandPalette = new MicroCommandPalette({
       ['tet24', c.vis24],
       ['tet32', c.vis32],
       ['edo_keys', c.visEdo],
-      ['isomorphic', c.visIso]
+      ['isomorphic', c.visIso],
+      ['harmonic_table', c.visHarmonic],
+      ['janko', c.visJanko]
     ];
     for (const [id, label] of visModels) {
       items.push({
@@ -1342,6 +1548,24 @@ const commandPalette = new MicroCommandPalette({
       run: () => { toggleMicCapture(); }
     });
 
+    items.push({
+      id: 'act-prog-toggle',
+      group: c.progHeading,
+      label: state.progPlaying ? c.progStopBtn : c.progPlayBtn,
+      keywords: 'progression cadence loop ab play',
+      hint: 'Loop',
+      run: () => { toggleProgressionLoop(); }
+    });
+
+    items.push({
+      id: 'act-ear-new',
+      group: c.earHeading,
+      label: c.earNewBtn,
+      keywords: 'ear trainer quiz interval third fifth wolf',
+      hint: 'Ear',
+      run: () => { startNewEarQuestion(); }
+    });
+
     return items;
   }
 });
@@ -1486,6 +1710,10 @@ function bindEvents() {
   });
 
   document.getElementById('btn-panic')?.addEventListener('click', () => {
+    progressionPlayer.stop(true);
+    state.progPlaying = false;
+    state.progStepText = '';
+    state.progLastOffsets = [];
     state.sustain = false;
     state.chordBuilderMode = false;
     state.activeMidis.clear();
@@ -1697,6 +1925,59 @@ function bindEvents() {
     renderAll();
   });
 
+  const selProg = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-progression'));
+  selProg?.addEventListener('change', () => {
+    state.progId = selProg.value;
+    const preset = PROGRESSION_PRESETS.find((p) => p.id === state.progId);
+    if (preset) state.progBpm = preset.defaultBpm;
+    if (state.progPlaying) {
+      progressionPlayer.presetId = state.progId;
+      progressionPlayer.setBpm(state.progBpm);
+    }
+    renderProgressionControls();
+  });
+
+  const inpBpm = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-prog-bpm'));
+  inpBpm?.addEventListener('change', () => {
+    state.progBpm = clampProgressionBpm(inpBpm.value);
+    progressionPlayer.setBpm(state.progBpm);
+    renderProgressionControls();
+  });
+
+  document.getElementById('btn-prog-toggle')?.addEventListener('click', () => {
+    toggleProgressionLoop();
+  });
+
+  document.getElementById('btn-prog-ab-quick')?.addEventListener('click', () => {
+    state.compareEqual12Tet = !state.compareEqual12Tet;
+    recomputeTuningTable();
+    if (state.progPlaying && state.progLastOffsets.length) {
+      playProgressionChord(state.progLastOffsets);
+    }
+    renderAll();
+  });
+
+  const selEar = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-ear-category'));
+  selEar?.addEventListener('change', () => {
+    state.earCategory = selEar.value;
+    state.earQuestion = null;
+    state.earFeedback = '';
+    renderEarTrainerPanel();
+  });
+
+  document.getElementById('btn-ear-new')?.addEventListener('click', () => {
+    startNewEarQuestion();
+  });
+
+  document.getElementById('btn-ear-replay')?.addEventListener('click', () => {
+    if (state.earQuestion) playEarQuestionSound(state.earQuestion);
+    else startNewEarQuestion();
+  });
+
+  document.getElementById('btn-ear-stop')?.addEventListener('click', () => {
+    synth.panicStop();
+  });
+
   document.getElementById('btn-mic-toggle')?.addEventListener('click', () => {
     toggleMicCapture();
   });
@@ -1862,7 +2143,7 @@ function bindEvents() {
     }
   });
 
-  window.addEventListener('pagehide', () => { synth.panicStop(); micCapturer.stop(); });
+  window.addEventListener('pagehide', () => { progressionPlayer.stop(true); synth.panicStop(); micCapturer.stop(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) synth.panicStop();
   });

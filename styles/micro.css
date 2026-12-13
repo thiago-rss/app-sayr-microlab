@@ -1151,3 +1151,63 @@ body.is-zen section[aria-labelledby="acoustics-lab-heading"] {
   background: var(--micro-accent);
   transition: width 0.08s linear;
 }
+
+/* Fase 4 Onda 4A — Reprodutor de Progressoes A/B & Harmonic Table / Janko */
+.micro-prog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.micro-prog-bpm-field {
+  max-width: 120px;
+}
+
+.micro-keyboard-svg.is-janko {
+  max-width: 880px;
+}
+
+/* Fase 4 Onda 4B — Treinador Auditivo Microtonal */
+body.is-zen section[aria-labelledby="ear-trainer-heading"] {
+  display: none !important;
+}
+
+.micro-ear-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.micro-ear-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.micro-ear-opt {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: calc(var(--micro-radius) - 4px);
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface-2);
+  color: var(--micro-fg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.micro-ear-opt:hover:not(:disabled) {
+  border-color: var(--micro-accent);
+}
+
+.micro-ear-opt.is-correct {
+  border-color: #46c98b;
+  background: color-mix(in srgb, #46c98b 18%, var(--micro-surface-2));
+}
+
+.micro-ear-opt.is-wrong {
+  border-color: #e05a5a;
+  background: color-mix(in srgb, #e05a5a 18%, var(--micro-surface-2));
+}

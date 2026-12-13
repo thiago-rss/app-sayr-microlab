@@ -69,6 +69,8 @@
             <option value="tet32">32-TET (32 Teclas/Oitava)</option>
             <option value="edo_keys">EDO / Scala (Graus)</option>
             <option value="isomorphic">Isomórfico (Grade Wicki-Hayden)</option>
+            <option value="harmonic_table">Harmonic Table (Tríades Triangulares)</option>
+            <option value="janko">Jankó (Escalonado Tons Inteiros)</option>
           </select>
         </label>
         <label class="micro-field">
@@ -206,6 +208,28 @@
       </section>
     </div>
 
+    <section class="micro-panel" aria-labelledby="prog-heading">
+      <div class="micro-section-head">
+        <div>
+          <h2 id="prog-heading">Reprodutor de Progressões A/B (Loop ao Vivo)</h2>
+          <p id="prog-hint" class="micro-muted">Toque cadências em loop e alterne A/B (Temperamento vs. 12-TET) em tempo real sem parar a música.</p>
+        </div>
+        <span id="prog-step-badge" class="micro-badge">Parado</span>
+      </div>
+      <div class="micro-prog-bar" dir="ltr">
+        <label class="micro-field">
+          <span id="lbl-prog-select" class="micro-label">Progressão</span>
+          <select id="sel-progression" class="micro-select"></select>
+        </label>
+        <label class="micro-field micro-prog-bpm-field">
+          <span id="lbl-prog-bpm" class="micro-label">Andamento (BPM)</span>
+          <input type="number" id="inp-prog-bpm" class="micro-select" min="44" max="160" step="2" value="72" />
+        </label>
+        <button type="button" id="btn-prog-toggle" class="micro-btn is-primary" aria-pressed="false">Tocar Loop</button>
+        <button type="button" id="btn-prog-ab-quick" class="micro-btn is-accent" aria-pressed="false">A/B: Temperamento Ativo</button>
+      </div>
+    </section>
+
     <section class="micro-panel" aria-labelledby="acoustics-lab-heading">
       <div class="micro-section-head">
         <div>
@@ -238,6 +262,27 @@
       </div>
     </section>
 
+    <section class="micro-panel" aria-labelledby="ear-trainer-heading">
+      <div class="micro-section-head">
+        <div>
+          <h2 id="ear-trainer-heading">Treinador Auditivo Microtonal (Ear Trainer)</h2>
+          <p id="ear-trainer-hint" class="micro-muted">Ouça o intervalo exato em Hz e identifique a afinação pura, temperada, neutra ou Quinta do Lobo.</p>
+        </div>
+        <span id="ear-score-badge" class="micro-badge">0/0 · 0% · Streak 0</span>
+      </div>
+      <div class="micro-ear-bar" dir="ltr">
+        <label class="micro-field">
+          <span id="lbl-ear-cat" class="micro-label">Categoria</span>
+          <select id="sel-ear-category" class="micro-select"></select>
+        </label>
+        <button type="button" id="btn-ear-new" class="micro-btn is-primary">Nova Pergunta</button>
+        <button type="button" id="btn-ear-replay" class="micro-btn">Ouvir Novamente</button>
+        <button type="button" id="btn-ear-stop" class="micro-btn">Parar Som</button>
+      </div>
+      <div id="ear-options-grid" class="micro-ear-options"></div>
+      <p id="ear-feedback-note" class="micro-muted"></p>
+    </section>
+
     <section class="micro-panel" aria-labelledby="listen-see-heading">
       <div class="micro-section-head">
         <div>
@@ -251,7 +296,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v0.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v0.4.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>

@@ -15,7 +15,7 @@ const fmtC = (c) => {
 
 export function resolveVisualKeyboardModel(opts = {}) {
   const pref = opts.visualModel || 'auto';
-  if (pref === 'piano12' || pref === 'tet24' || pref === 'tet32' || pref === 'edo_keys' || pref === 'isomorphic') return pref;
+  if (pref === 'piano12' || pref === 'tet24' || pref === 'tet32' || pref === 'edo_keys' || pref === 'isomorphic' || pref === 'harmonic_table' || pref === 'janko') return pref;
   if (opts.compareEqual12Tet) return 'piano12';
   if (opts.customScl && opts.customScl.ok) {
     if (opts.customScl.degreeCount === 24) return 'tet24';
@@ -325,6 +325,121 @@ function renderIsomorphicVisualKeyboard(container, opts) {
   container.replaceChildren(svg);
 }
 
+
+function renderExtraIsomorphicKeyboard(container, opts, variant) {
+  const { startMidi, a4Hz = 440, rootPc = 0, tuningTable, customScl, temperamentId, compareEqual12Tet, activeKeys, activeMidis, onNoteDown, onNoteUp } = opts;
+  const isJanko = variant === 'janko';
+  const rows = 4;
+  const cols = isJanko ? 9 : 8;
+  const padW = isJanko ? 66 : 74;
+  const padH = 44;
+  const gap = 6;
+  const rowShift = isJanko ? 34 : 26;
+  const svgW = cols * (padW + gap) + rowShift * (isJanko ? 1 : (rows - 1)) + 16;
+  const svgH = rows * (padH + gap) + 12;
+
+  const isEdo = !compareEqual12Tet && customScl && customScl.ok;
+  const is24 = !compareEqual12Tet && !isEdo && temperamentId === 'arabic_24tet';
+  const degCount = isEdo ? customScl.degreeCount : (is24 ? 24 : 12);
+  const periodCents = isEdo ? customScl.periodCents : 1200;
+  const centsList = isEdo
+    ? customScl.cents
+    : Array.from({ length: degCount + 1 }, (_, i) => (periodCents * i) / degCount);
+
+  const stepX = isJanko
+    ? (isEdo ? Math.max(1, Math.round(degCount / 6)) : (is24 ? 4 : 2))
+    : (isEdo ? Math.max(1, Math.round((degCount * 4) / 12)) : (is24 ? 8 : 4));
+  const stepUp = isJanko
+    ? (isEdo ? Math.max(1, Math.round(degCount / 12)) : (is24 ? 2 : 1))
+    : (isEdo ? Math.max(2, Math.round((degCount * 7) / 12)) : (is24 ? 14 : 7));
+  const baseEqFreq = a4Hz * Math.pow(2, (startMidi - 69) / 12);
+
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+  svg.setAttribute('class', 'micro-keyboard-svg is-isomorphic is-' + variant);
+  svg.setAttribute('data-iso-layout', variant);
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', isJanko ? 'Janko Isomorphic Keyboard' : 'Harmonic Table Isomorphic Grid');
+
+  let idx = 0;
+  for (let r = rows - 1; r >= 0; r -= 1) {
+    const rowFromBottom = (rows - 1) - r;
+    const offsetX = isJanko
+      ? (6 + (rowFromBottom % 2 === 1 ? rowShift : 0))
+      : (6 + rowFromBottom * rowShift);
+    const y = 6 + r * (padH + gap);
+
+    for (let c = 0; c < cols; c += 1) {
+      const x = offsetX + c * (padW + gap);
+      const totalStep = isJanko
+        ? (c * stepX + (rowFromBottom % 2) * stepUp + Math.floor(rowFromBottom / 2) * degCount)
+        : (c * stepX + rowFromBottom * stepUp);
+
+      let midi;
+      let freqHz;
+      let centsFrom12Tet;
+      let noteName;
+      let isRoot;
+
+      if (!isEdo && !is24 && tuningTable) {
+        midi = Math.max(0, Math.min(127, startMidi + totalStep));
+        const info = tuningTable[midi];
+        freqHz = info ? info.freqHz : baseEqFreq * Math.pow(2, totalStep / 12);
+        centsFrom12Tet = info ? info.centsFrom12Tet : 0;
+        noteName = info ? info.noteName : ('#' + midi);
+        isRoot = (midi % 12) === rootPc;
+      } else {
+        const cycle = Math.floor(totalStep / degCount);
+        const deg = ((totalStep % degCount) + degCount) % degCount;
+        const centsFromStart = cycle * periodCents + (centsList[deg] || 0);
+        freqHz = baseEqFreq * Math.pow(2, centsFromStart / 1200);
+        midi = Math.max(0, Math.min(127, Math.round(startMidi + centsFromStart / 100)));
+        centsFrom12Tet = Number((1200 * Math.log2(freqHz / (a4Hz * Math.pow(2, (midi - 69) / 12)))).toFixed(1));
+        noteName = is24 ? (QUARTER_LABELS_24[deg] + (Math.floor(midi / 12) - 1)) : ('d' + deg + '+' + cycle);
+        isRoot = deg === 0;
+      }
+
+      const padStepId = idx;
+      const rect = document.createElementNS(SVG_NS, 'rect');
+      rect.setAttribute('x', String(x));
+      rect.setAttribute('y', String(y));
+      rect.setAttribute('width', String(padW));
+      rect.setAttribute('height', String(padH));
+      rect.setAttribute('rx', isJanko ? '5' : '11');
+      rect.dataset.midi = String(midi);
+      rect.dataset.isoStep = String(padStepId);
+
+      const cls = ['key-iso'];
+      if (isRoot) cls.push('is-root');
+      else if ((isJanko && rowFromBottom % 2 === 1) || (!isJanko && (r + c) % 2 === 1)) cls.push('is-alt');
+      if ((activeKeys && activeKeys.has(padStepId)) || (!isEdo && !is24 && activeMidis && activeMidis.has(midi))) {
+        cls.push('is-active');
+      }
+      rect.setAttribute('class', cls.join(' '));
+      bindPtr(rect, { midi, stepIndex: padStepId, freqHz, centsFrom12Tet, degree: totalStep, noteName }, onNoteDown, onNoteUp);
+      svg.append(rect);
+
+      const lbl = document.createElementNS(SVG_NS, 'text');
+      lbl.setAttribute('x', String(x + padW / 2));
+      lbl.setAttribute('y', String(y + 19));
+      lbl.setAttribute('class', 'key-iso-label');
+      lbl.textContent = noteName;
+      svg.append(lbl);
+
+      const cLbl = document.createElementNS(SVG_NS, 'text');
+      cLbl.setAttribute('x', String(x + padW / 2));
+      cLbl.setAttribute('y', String(y + 34));
+      cLbl.setAttribute('class', 'key-iso-cents');
+      cLbl.textContent = fmtC(centsFrom12Tet);
+      svg.append(cLbl);
+
+      idx += 1;
+    }
+  }
+
+  container.replaceChildren(svg);
+}
+
 export function renderMicrotonalKeyboard(container, opts) {
   const model = resolveVisualKeyboardModel(opts);
   const activeKeys = opts.activeKeys || new Set();
@@ -333,6 +448,8 @@ export function renderMicrotonalKeyboard(container, opts) {
   if (model === 'tet32') { renderTet32VisualKeyboard(container, { ...opts, activeKeys, keyHintsById }); return model; }
   if (model === 'edo_keys') { renderEdoVisualKeyboard(container, { ...opts, activeKeys, keyHintsById }); return model; }
   if (model === 'isomorphic') { renderIsomorphicVisualKeyboard(container, { ...opts, activeKeys }); return model; }
+  if (model === 'harmonic_table') { renderExtraIsomorphicKeyboard(container, { ...opts, activeKeys }, 'harmonic_table'); return model; }
+  if (model === 'janko') { renderExtraIsomorphicKeyboard(container, { ...opts, activeKeys }, 'janko'); return model; }
 
   const { startMidi, keyCount, tuningTable, rootPc, activeMidis, wolfPcs = new Set(), onNoteDown, onNoteUp } = opts;
   const endMidi = Math.min(127, startMidi + octavesOf(keyCount) * 12 - 1);
