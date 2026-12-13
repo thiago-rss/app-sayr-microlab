@@ -7,6 +7,18 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    parityToolsHeading: 'Gerador N-EDO / Razões (.scl), Drone Modal & Diagnóstico',
+    lblCustomEdo: 'Divisões N-EDO',
+    btnApplyCustomEdo: 'Aplicar N-EDO',
+    lblRatiosInput: 'Razões (ex.: 9/8, 5/4, 4/3, 3/2, 2/1)',
+    btnApplyRatios: 'Aplicar Razões',
+    btnToggleDrone: 'Drone Modal (1+5)',
+    btnDroneStop: 'Parar Drone',
+    diagHeading: 'Diagnóstico do Estúdio',
+    diagModulesLbl: 'Módulos',
+    diagAudioLbl: 'Áudio',
+    diagSyncLbl: 'Sincronização',
+    diagStorageLbl: 'Armazenamento Local',
     visDual: 'Manual Duplo (Ativo / 12-TET)',
     inpStudentPlaceholder: 'Nome do aluno (ex.: Ana)',
     btnExportStudentReport: 'Exportar Relatório .sayrpack',
@@ -163,9 +175,21 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    parityToolsHeading: 'N-EDO / Ratios (.scl) Generator, Modal Drone & Diagnostics',
+    lblCustomEdo: 'N-EDO Divisions',
+    btnApplyCustomEdo: 'Apply N-EDO',
+    lblRatiosInput: 'Ratios (e.g. 9/8, 5/4, 4/3, 3/2, 2/1)',
+    btnApplyRatios: 'Apply Ratios',
+    btnToggleDrone: 'Modal Drone (1+5)',
+    btnDroneStop: 'Stop Drone',
+    diagHeading: 'Studio Diagnostics',
+    diagModulesLbl: 'Modules',
+    diagAudioLbl: 'Audio',
+    diagSyncLbl: 'Sync',
+    diagStorageLbl: 'Local Storage',
     visDual: 'Dual Manual (Active / 12-TET)',
     inpStudentPlaceholder: 'Student name (e.g. Ana)',
     btnExportStudentReport: 'Export Student .sayrpack',
@@ -322,9 +346,21 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    parityToolsHeading: 'Generador N-EDO / Razones (.scl), Dron Modal y Diagnóstico',
+    lblCustomEdo: 'Divisiones N-EDO',
+    btnApplyCustomEdo: 'Aplicar N-EDO',
+    lblRatiosInput: 'Razones (ej. 9/8, 5/4, 4/3, 3/2, 2/1)',
+    btnApplyRatios: 'Aplicar Razones',
+    btnToggleDrone: 'Dron Modal (1+5)',
+    btnDroneStop: 'Detener Dron',
+    diagHeading: 'Diagnóstico del Estudio',
+    diagModulesLbl: 'Módulos',
+    diagAudioLbl: 'Audio',
+    diagSyncLbl: 'Sincronización',
+    diagStorageLbl: 'Almacenamiento',
     visDual: 'Manual Doble (Activo / 12-TET)',
     inpStudentPlaceholder: 'Nombre del alumno (ej. Ana)',
     btnExportStudentReport: 'Exportar Informe .sayrpack',
@@ -481,9 +517,21 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    parityToolsHeading: 'Générateur N-EDO / Ratios (.scl), Bourdon Modal & Diagnostic',
+    lblCustomEdo: 'Divisions N-EDO',
+    btnApplyCustomEdo: 'Appliquer N-EDO',
+    lblRatiosInput: 'Ratios (ex. 9/8, 5/4, 4/3, 3/2, 2/1)',
+    btnApplyRatios: 'Appliquer Ratios',
+    btnToggleDrone: 'Bourdon Modal (1+5)',
+    btnDroneStop: 'Arrêter Bourdon',
+    diagHeading: 'Diagnostic du Studio',
+    diagModulesLbl: 'Modules',
+    diagAudioLbl: 'Audio',
+    diagSyncLbl: 'Synchro',
+    diagStorageLbl: 'Stockage Local',
     visDual: 'Double Clavier (Actif / 12-TET)',
     inpStudentPlaceholder: 'Nom de l élève (ex. Ana)',
     btnExportStudentReport: 'Exporter Bilan .sayrpack',
@@ -640,9 +688,21 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.2.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    parityToolsHeading: 'مولّد N-EDO والنسب (.scl) والدرون المقامي والتشخيص',
+    lblCustomEdo: 'تقسيمات N-EDO',
+    btnApplyCustomEdo: 'تطبيق N-EDO',
+    lblRatiosInput: 'نسب (مثال: 9/8, 5/4, 4/3, 3/2, 2/1)',
+    btnApplyRatios: 'تطبيق النسب',
+    btnToggleDrone: 'درون مقامي (1+5)',
+    btnDroneStop: 'إيقاف الدرون',
+    diagHeading: 'تشخيص الاستوديو',
+    diagModulesLbl: 'الوحدات',
+    diagAudioLbl: 'الصوت',
+    diagSyncLbl: 'المزامنة',
+    diagStorageLbl: 'التخزين المحلي',
     visDual: 'لوحة مزدوجة (نشط / 12-TET)',
     inpStudentPlaceholder: 'اسم الطالب (مثال: سارة)',
     btnExportStudentReport: 'تصدير تقرير .sayrpack',
@@ -799,9 +859,21 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.2.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    parityToolsHeading: 'N-EDO / Oranlar (.scl) Üreteci, Modal Drone & Tanılama',
+    lblCustomEdo: 'N-EDO Bölmeleri',
+    btnApplyCustomEdo: 'N-EDO Uygula',
+    lblRatiosInput: 'Oranlar (örn. 9/8, 5/4, 4/3, 3/2, 2/1)',
+    btnApplyRatios: 'Oranları Uygula',
+    btnToggleDrone: 'Modal Drone (1+5)',
+    btnDroneStop: 'Drone Durdur',
+    diagHeading: 'Stüdyo Tanılama',
+    diagModulesLbl: 'Modüller',
+    diagAudioLbl: 'Ses',
+    diagSyncLbl: 'Senkron',
+    diagStorageLbl: 'Yerel Depo',
     visDual: 'Çift Klavye (Aktif / 12-TET)',
     inpStudentPlaceholder: 'Öğrenci adı (örn. Elif)',
     btnExportStudentReport: 'Öğrenci .sayrpack Raporu',
@@ -958,7 +1030,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.2.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

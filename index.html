@@ -301,6 +301,31 @@
       <p id="ear-feedback-note" class="micro-muted"></p>
     </section>
 
+    <section class="micro-panel" aria-labelledby="parity-tools-heading">
+      <div class="micro-section-head">
+        <div>
+          <h2 id="parity-tools-heading">Gerador N-EDO / Razões (.scl), Drone Modal &amp; Diagnóstico</h2>
+        </div>
+        <button type="button" id="btn-toggle-drone" class="micro-btn" aria-pressed="false">Drone Modal (1+5)</button>
+      </div>
+      <div class="micro-prog-bar" dir="ltr">
+        <label class="micro-field micro-prog-bpm-field">
+          <span id="lbl-custom-edo" class="micro-label">Divisões N-EDO</span>
+          <input type="number" id="inp-custom-edo" class="micro-select" min="2" max="72" step="1" value="19" />
+        </label>
+        <button type="button" id="btn-apply-custom-edo" class="micro-btn">Aplicar N-EDO</button>
+        <label class="micro-field">
+          <span id="lbl-ratios-input" class="micro-label">Razões (ex.: 9/8, 5/4, 4/3, 3/2, 2/1)</span>
+          <input type="text" id="inp-ratios-scl" class="micro-select micro-bank-input" value="9/8, 5/4, 4/3, 3/2, 5/3, 15/8, 2/1" />
+        </label>
+        <button type="button" id="btn-apply-ratios" class="micro-btn">Aplicar Razões</button>
+      </div>
+      <div class="micro-mic-box" dir="ltr">
+        <strong id="diag-heading">Diagnóstico do Estúdio</strong>
+        <div id="studio-diagnostics-slot"></div>
+      </div>
+    </section>
+
     <section class="micro-panel" aria-labelledby="teacher-sheet-heading">
       <div class="micro-section-head">
         <div>
@@ -340,7 +365,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v1.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v1.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>

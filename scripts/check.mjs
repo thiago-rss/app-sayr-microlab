@@ -25,6 +25,7 @@ const jsFiles = [
   'js/theory/hardwarePro.js',
   'js/theory/teacherAndSheets.js',
   'js/theory/studentSessionReport.js',
+  'js/theory/edoAndRatiosGenerator.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -33,15 +34,17 @@ const jsFiles = [
   'js/audio/worklets/yinPitchWorklet.js',
   'js/audio/pianoSynthEngine.js',
   'js/audio/micTuningCapture.js',
+  'js/audio/modalDroneEngine.js',
   'js/ui/keyboardRenderer.js',
   'js/ui/opticsView.js',
   'js/ui/commandPalette.js',
   'js/ui/acousticsLabView.js',
   'js/ui/printableSheetView.js',
+  'js/ui/studioDiagnosticsView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.1.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.2.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -329,6 +332,28 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.equal(rep.kind, 'student-report');
   assert.equal(rep.summary.earTrainer.accuracyPct, 75);
   console.log('  ✓ Fase 7 v1.1.0 (Dual Manual e Relatório do Aluno .sayrpack student-report) validada');
+}
+
+
+// 16. Gerador N-EDO / Razoes -> .scl e Drone Modal (v1.2.0)
+{
+  const genMod = await import(new URL('../js/theory/edoAndRatiosGenerator.js', import.meta.url).href);
+  const drnMod = await import(new URL('../js/audio/modalDroneEngine.js', import.meta.url).href);
+  const edoParsed = scalaCheckMod.parseScalaScl(genMod.buildCustomEdoSclText(22));
+  assert.equal(edoParsed.ok, true);
+  assert.equal(edoParsed.degreeCount, 22);
+
+  const ratioParsed = scalaCheckMod.parseScalaScl(genMod.buildRatiosSclText('9/8, 5/4, 4/3, 3/2, 2/1', 'Just Pent'));
+  assert.equal(ratioParsed.ok, true);
+  assert.equal(ratioParsed.degreeCount, 5);
+  assert.ok(Math.abs(ratioParsed.cents[2] - 386.3137) < 0.05);
+
+  const drone = new drnMod.ModalDroneEngine();
+  assert.equal(drone.start({ rootHz: 261.63, fifthHz: 392.0 }), true);
+  assert.equal(drone.playing, true);
+  drone.stop();
+  assert.equal(drone.playing, false);
+  console.log('  ✓ Fase 8 v1.2.0 (Gerador N-EDO/Razões -> .scl e Drone Modal) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

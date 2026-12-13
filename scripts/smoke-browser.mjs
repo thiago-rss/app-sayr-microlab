@@ -412,6 +412,28 @@ try {
   assert.equal(wave11.hasStudentReportBtn, true, 'Controles de Relatorio do Aluno devem existir no DOM');
   console.log('  ✓ Fase 7 v1.1.0: Manual Duplo (' + wave11.dualManualKeys + ' teclas) e Relatório do Aluno validados');
 
+
+  // Fase 8 v1.2.0: Gerador N-EDO/Razoes -> .scl, Drone Modal & Diagnostico
+  const wave12 = await evalJs(`(() => {
+    const inpEdo = document.getElementById('inp-custom-edo');
+    if (inpEdo) inpEdo.value = '22';
+    document.getElementById('btn-apply-custom-edo')?.click();
+    const after22 = document.getElementById('stage-active-system')?.textContent || '';
+    document.getElementById('btn-apply-ratios')?.click();
+    const afterRatios = document.getElementById('stage-active-system')?.textContent || '';
+    document.getElementById('btn-toggle-drone')?.click();
+    const dronePressed = document.getElementById('btn-toggle-drone')?.getAttribute('aria-pressed') === 'true';
+    document.getElementById('btn-toggle-drone')?.click();
+    const diagItemsCount = document.querySelectorAll('#studio-diagnostics-slot .diag-item').length;
+    return { after22, afterRatios, dronePressed, diagItemsCount };
+  })()`);
+
+  assert.ok(wave12.after22.includes('22-EDO'), 'Aplicar 22-EDO deve atualizar sistema ativo');
+  assert.ok(wave12.afterRatios.includes('Ratios Scale'), 'Aplicar Razoes deve ativar escala .scl de razoes');
+  assert.equal(wave12.dronePressed, true, 'Drone Modal deve alternar estado ativo');
+  assert.equal(wave12.diagItemsCount, 4, 'Diagnostico deve exibir 4 cartoes de telemetria local');
+  console.log('  ✓ Fase 8 v1.2.0: N-EDO/Razões -> .scl, Drone Modal e Diagnóstico (4 cartões) validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

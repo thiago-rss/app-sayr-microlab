@@ -81,6 +81,10 @@ import {
 } from './theory/teacherAndSheets.js';
 import { renderPrintableSheetView } from './ui/printableSheetView.js';
 import { buildStudentSessionReport } from './theory/studentSessionReport.js';
+import { buildCustomEdoSclText, buildRatiosSclText } from './theory/edoAndRatiosGenerator.js';
+import { ModalDroneEngine } from './audio/modalDroneEngine.js';
+import { isAudioWorkletCapable } from './audio/workletPitchBridge.js';
+import { renderStudioDiagnosticsView } from './ui/studioDiagnosticsView.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STORAGE_LANG = 'sayr_microlab_lang_v1';
@@ -142,6 +146,8 @@ const state = {
   assignmentTplId: ASSIGNMENT_TEMPLATES[0].id,
   assignmentTitle: '',
   studentName: '',
+  customEdoDivs: 19,
+  dronePlaying: false,
   orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   /** @type {ReturnType<typeof parseScalaScl> | null} */
   customScl: null,
@@ -165,6 +171,7 @@ const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
 const micCapturer = new MicTuningCapturer();
 const progressionPlayer = new ProgressionLoopPlayer();
+const modalDrone = new ModalDroneEngine();
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -1065,6 +1072,42 @@ async function toggleMicCapture() {
 }
 
 
+
+function getDroneTargetHz() {
+  const rootEntry = state.tuningTable[60 + state.rootPc] || state.tuningTable[60];
+  const rHz = rootEntry ? rootEntry.freqHz : 261.63;
+  const fifthEntry = state.tuningTable[67 + state.rootPc] || state.tuningTable[67];
+  const fHz = fifthEntry ? fifthEntry.freqHz : (rHz * 1.5);
+  return { rHz, fHz };
+}
+
+function renderParityAndDiagnostics() {
+  const c = getMicroCopy(state.lang);
+  const btnDrone = document.getElementById('btn-toggle-drone');
+  if (btnDrone) {
+    btnDrone.textContent = state.dronePlaying ? c.btnDroneStop : c.btnToggleDrone;
+    btnDrone.setAttribute('aria-pressed', String(state.dronePlaying));
+  }
+  const diagSlot = document.getElementById('studio-diagnostics-slot');
+  if (diagSlot) {
+    const temp = getTemperamentById(state.temperamentId);
+    const sysLabel = state.compareEqual12Tet
+      ? '12-TET (A/B)'
+      : state.customScl
+        ? state.customScl.description
+        : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
+    renderStudioDiagnosticsView(diagSlot, {
+      moduleCount: 33,
+      systemLabel: sysLabel,
+      a4Hz: state.a4Hz,
+      workletCapable: isAudioWorkletCapable(),
+      broadcastCapable: typeof BroadcastChannel === 'function',
+      savedBanksCount: state.orientalBanks.length,
+      earTotal: state.earStats.total
+    }, c);
+  }
+}
+
 function renderTeacherAndSheetSection() {
   const c = getMicroCopy(state.lang);
   const slot = document.getElementById('printable-sheet-slot');
@@ -1223,6 +1266,12 @@ function renderAll() {
   setText('btn-export-assignment', c.btnExportAssignment);
   setText('btn-print-sheet', c.btnPrintSheet);
   setText('btn-export-student-report', c.btnExportStudentReport);
+  setText('parity-tools-heading', c.parityToolsHeading);
+  setText('lbl-custom-edo', c.lblCustomEdo);
+  setText('btn-apply-custom-edo', c.btnApplyCustomEdo);
+  setText('lbl-ratios-input', c.lblRatiosInput);
+  setText('btn-apply-ratios', c.btnApplyRatios);
+  setText('diag-heading', c.diagHeading);
   const asgInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-assignment-title'));
   if (asgInp) asgInp.placeholder = c.inpAssignmentPlaceholder;
   const stuInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-student-name'));
@@ -1396,7 +1445,9 @@ function renderAll() {
   renderEarTrainerPanel();
   renderAcousticsLab();
   renderTeacherAndSheetSection();
+  renderParityAndDiagnostics();
   renderMicCapturePanel();
+  if (state.dronePlaying) { const df = getDroneTargetHz(); modalDrone.updateFrequencies(df.rHz, df.fHz); }
   renderListenSeePanel();
   refreshOptics();
   updateHubLinks();
@@ -1846,6 +1897,8 @@ function bindEvents() {
 
   document.getElementById('btn-panic')?.addEventListener('click', () => {
     progressionPlayer.stop(true);
+    modalDrone.stop();
+    state.dronePlaying = false;
     state.progPlaying = false;
     state.progStepText = '';
     state.progLastOffsets = [];
@@ -1973,6 +2026,44 @@ function bindEvents() {
     );
     const note = document.getElementById('assignment-status-note');
     if (note) note.textContent = c.assignmentExportedMsg + ' (' + pack.title + ')';
+  });
+
+  document.getElementById('btn-toggle-drone')?.addEventListener('click', () => {
+    if (state.dronePlaying) {
+      modalDrone.stop();
+      state.dronePlaying = false;
+    } else {
+      const df = getDroneTargetHz();
+      modalDrone.start({ rootHz: df.rHz, fifthHz: df.fHz, gainLevel: 0.14 });
+      state.dronePlaying = true;
+    }
+    renderParityAndDiagnostics();
+  });
+
+  document.getElementById('btn-apply-custom-edo')?.addEventListener('click', () => {
+    const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-custom-edo'));
+    const n = Math.max(2, Math.min(72, Math.round(Number(inp?.value) || state.customEdoDivs)));
+    state.customEdoDivs = n;
+    const parsed = parseScalaScl(buildCustomEdoSclText(n));
+    if (parsed.ok) {
+      state.customScl = parsed;
+      state.scalaLabel = n + '-EDO';
+      state.compareEqual12Tet = false;
+      recomputeTuningTable();
+      renderAll();
+    }
+  });
+
+  document.getElementById('btn-apply-ratios')?.addEventListener('click', () => {
+    const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-ratios-scl'));
+    const parsed = parseScalaScl(buildRatiosSclText(inp?.value || '', 'Ratios Scale'));
+    if (parsed.ok) {
+      state.customScl = parsed;
+      state.scalaLabel = 'Ratios (' + parsed.degreeCount + ')';
+      state.compareEqual12Tet = false;
+      recomputeTuningTable();
+      renderAll();
+    }
   });
 
   document.getElementById('btn-print-sheet')?.addEventListener('click', () => {
@@ -2412,6 +2503,7 @@ function bindEvents() {
 
   window.addEventListener('pagehide', () => {
     progressionPlayer.stop(true);
+    modalDrone.stop();
     synth.panicStop();
     micCapturer.stop();
     syncBridge?.close();
