@@ -32,6 +32,7 @@ const jsFiles = [
   'js/theory/systemComparator.js',
   'js/theory/stageSetlist.js',
   'js/theory/phraseTrailDiagnostics.js',
+  'js/theory/earSpacedReview.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -50,11 +51,12 @@ const jsFiles = [
   'js/ui/systemComparatorView.js',
   'js/ui/stageSetlistView.js',
   'js/ui/phraseTrailView.js',
+  'js/ui/earSrsView.js',
   'js/ui/studioHelpModalView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.8.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.9.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -158,9 +160,9 @@ assert.equal(packIn.session.orientalOffsets[4], -50, 'Offsets orientais devem so
 const poisonIn = expMod.parseSayrPackJson('{"schema":"sayrpack/v1","session":{"__proto__":{"polluted":true},"rootPc":2}}');
 assert.equal(poisonIn.ok, true);
 assert.equal(({}).polluted, undefined, 'Parser .sayrpack deve bloquear prototype pollution');
-assert.equal(lsMod.getListenSeeLessons('pt').length, 6, 'Guia Ouvir & Ver deve possuir 6 experiencias');
-assert.equal(lsMod.getListenSeeLessons('ar').length, 6, 'Guia Ouvir & Ver deve suportar arabe');
-console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia Ouvir & Ver (6 lições × 6 idiomas) validados');
+assert.equal(lsMod.getListenSeeLessons('pt').length, 10, 'Guia Ouvir & Ver deve possuir 10 experiencias');
+assert.equal(lsMod.getListenSeeLessons('ar').length, 10, 'Guia Ouvir & Ver deve suportar arabe');
+console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia Ouvir & Ver (10 lições × 6 idiomas) validados');
 
 
 // 9. Curva Plomp-Levelt / Sethares e Circulo de Quintas Editavel (v0.3.0 Onda 3A)
@@ -493,6 +495,39 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.ok(sum.totalSamples === 5 && sum.degrees.length >= 2);
   assert.ok(tracker.exportCsv().startsWith('Note,Samples,AvgAbsCents,Tendency'));
   console.log('  ✓ Fase 14 v1.8.0 (Rastro Vivo 4 nós com TTL e Diagnóstico por Grau) validada');
+}
+
+
+// 23. Fase 15 v1.9.0: Revisao Espacada (SRS) no Treinador Auditivo + 10 Licoes Ouvir & Ver
+{
+  const srsMod = await import(new URL('../js/theory/earSpacedReview.js', import.meta.url).href);
+  const earMod = await import(new URL('../js/theory/microEarTrainer.js', import.meta.url).href);
+  const lsMod = await import(new URL('../js/theory/listenSeeLessons.js', import.meta.url).href);
+
+  const srs = new srsMod.EarSpacedReviewStore();
+  srs.reset();
+  const sum0 = srs.getSummary('thirds', 1000);
+  assert.equal(sum0.totalItems, 4);
+  assert.equal(sum0.dueCount, 4);
+
+  const dueId = srs.pickNextDueId('thirds', '', 1000);
+  const qForced = earMod.createEarQuestion({ category: 'thirds', forcedTargetId: dueId });
+  assert.equal(qForced.target.id, dueId);
+
+  srs.recordReview(dueId, true, 1000);
+  srs.recordReview(dueId, true, 1000 + 86400000);
+  const sum1 = srs.getSummary('thirds', 1000 + 86400000);
+  assert.equal(sum1.masteredCount, 1);
+  assert.equal(sum1.dueCount, 3);
+
+  srs.recordReview(dueId, false, 1000 + 86400000);
+  const sum2 = srs.getSummary('thirds', 1000 + 86400000);
+  assert.equal(sum2.dueCount, 4, 'Erro deve re-enfileirar o intervalo como pendente');
+
+  for (const lang of ['pt', 'en', 'es', 'fr', 'ar', 'tr']) {
+    assert.equal(lsMod.getListenSeeLessons(lang).length, 10);
+  }
+  console.log('  ✓ Fase 15 v1.9.0 (SRS no Treinador Auditivo + 10 Lições Ouvir & Ver × 6 idiomas) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

@@ -7,6 +7,15 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    btnEarSrsOn: 'SRS: ATIVO',
+    btnEarSrsOff: 'SRS: LIVRE',
+    btnEarSrsReset: 'Resetar SRS',
+    srsDueLbl: 'Pendentes',
+    srsMasteredLbl: 'Dominados',
+    srsRetentionLbl: 'Retenção',
+    srsTagDue: 'Revisar',
+    srsTagMastered: 'Dominado',
+    cmdEarSrsReview: 'Treinador Auditivo: Próxima Revisão SRS',
     trailHeading: 'Rastro Vivo (4 Nós) & Diagnóstico por Grau',
     btnTrailClear: 'Limpar Rastro',
     btnTrailExportJson: 'Exportar JSON',
@@ -230,9 +239,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.9.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    btnEarSrsOn: 'SRS: ON',
+    btnEarSrsOff: 'SRS: FREE',
+    btnEarSrsReset: 'Reset SRS',
+    srsDueLbl: 'Due',
+    srsMasteredLbl: 'Mastered',
+    srsRetentionLbl: 'Retention',
+    srsTagDue: 'Due',
+    srsTagMastered: 'Mastered',
+    cmdEarSrsReview: 'Ear Trainer: Next SRS Review',
     trailHeading: 'Live Phrase Trail (4 Nodes) & Degree Diagnostics',
     btnTrailClear: 'Clear Trail',
     btnTrailExportJson: 'Export JSON',
@@ -456,9 +474,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.9.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    btnEarSrsOn: 'SRS: ACTIVO',
+    btnEarSrsOff: 'SRS: LIBRE',
+    btnEarSrsReset: 'Reiniciar SRS',
+    srsDueLbl: 'Pendientes',
+    srsMasteredLbl: 'Dominados',
+    srsRetentionLbl: 'Retención',
+    srsTagDue: 'Repasar',
+    srsTagMastered: 'Dominado',
+    cmdEarSrsReview: 'Entrenador Auditivo: Próximo Repaso SRS',
     trailHeading: 'Rastro Vivo (4 Nodos) y Diagnóstico por Grado',
     btnTrailClear: 'Limpiar Rastro',
     btnTrailExportJson: 'Exportar JSON',
@@ -682,9 +709,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.9.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    btnEarSrsOn: 'SRS : ACTIF',
+    btnEarSrsOff: 'SRS : LIBRE',
+    btnEarSrsReset: 'Réinit. SRS',
+    srsDueLbl: 'À revoir',
+    srsMasteredLbl: 'Maîtrisés',
+    srsRetentionLbl: 'Rétention',
+    srsTagDue: 'À revoir',
+    srsTagMastered: 'Maîtrisé',
+    cmdEarSrsReview: 'Entraîneur Auditif : Prochaine Révision SRS',
     trailHeading: 'Trace Vive (4 Nœuds) & Diagnostic par Degré',
     btnTrailClear: 'Effacer Trace',
     btnTrailExportJson: 'Exporter JSON',
@@ -908,9 +944,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.9.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    btnEarSrsOn: 'المراجعة SRS: نشط',
+    btnEarSrsOff: 'المراجعة SRS: حر',
+    btnEarSrsReset: 'إعادة ضبط SRS',
+    srsDueLbl: 'مستحق',
+    srsMasteredLbl: 'متقن',
+    srsRetentionLbl: 'الاحتفاظ',
+    srsTagDue: 'للمراجعة',
+    srsTagMastered: 'متقن',
+    cmdEarSrsReview: 'مدرب الأذن: المراجعة التالية SRS',
     trailHeading: 'أثر العزف الحي (4 عقد) وتشخيص الدرجات',
     btnTrailClear: 'مسح الأثر',
     btnTrailExportJson: 'تصدير JSON',
@@ -1134,9 +1179,18 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.9.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    btnEarSrsOn: 'SRS: AÇIK',
+    btnEarSrsOff: 'SRS: SERBEST',
+    btnEarSrsReset: 'SRS Sıfırla',
+    srsDueLbl: 'Bekleyen',
+    srsMasteredLbl: 'Uzman',
+    srsRetentionLbl: 'Kalıcılık',
+    srsTagDue: 'Tekrar',
+    srsTagMastered: 'Uzman',
+    cmdEarSrsReview: 'Kulak Eğitimi: Sonraki SRS Tekrarı',
     trailHeading: 'Canlı İfade İzi (4 Düğüm) ve Derece Tanısı',
     btnTrailClear: 'İzi Temizle',
     btnTrailExportJson: 'JSON Dışa Aktar',
@@ -1360,7 +1414,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.9.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

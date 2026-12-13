@@ -186,7 +186,7 @@ function shuffleWithRng(arr, rng) {
 
 /**
  * Gera uma pergunta auditiva microtonal com 3 ou 4 opcoes.
- * @param {{ category?: string, rootHz?: number, rng?: () => number, prevTargetId?: string }} [opts]
+ * @param {{ category?: string, rootHz?: number, rng?: () => number, prevTargetId?: string, forcedTargetId?: string }} [opts]
  */
 export function createEarQuestion(opts = {}) {
   const category = opts.category || 'thirds';
@@ -202,7 +202,8 @@ export function createEarQuestion(opts = {}) {
     ? effectivePool.filter((i) => i.id !== opts.prevTargetId)
     : effectivePool;
 
-  const target = candidates[Math.floor(rng() * candidates.length)] || effectivePool[0];
+  const forced = opts.forcedTargetId ? effectivePool.find((i) => i.id === opts.forcedTargetId) : null;
+  const target = forced || candidates[Math.floor(rng() * candidates.length)] || effectivePool[0];
   const distractors = shuffleWithRng(effectivePool.filter((i) => i.id !== target.id), rng).slice(0, 3);
   const options = shuffleWithRng([target, ...distractors], rng);
   const targetHz = Number((baseHz * Math.pow(2, target.cents / 1200)).toFixed(3));

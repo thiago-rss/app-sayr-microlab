@@ -90,6 +90,8 @@ import { renderStageSetlistView } from './ui/stageSetlistView.js';
 import { StudioHelpModalController } from './ui/studioHelpModalView.js';
 import { PhraseTrailTracker } from './theory/phraseTrailDiagnostics.js';
 import { renderPhraseTrailAndDiagnostics } from './ui/phraseTrailView.js';
+import { EarSpacedReviewStore } from './theory/earSpacedReview.js';
+import { renderEarSrsView } from './ui/earSrsView.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { loadSavedSignalChainState, saveSignalChainState } from './audio/audioSignalChain.js';
@@ -146,6 +148,7 @@ const state = {
   masterFxPresetId: 'STUDIO_BALANCED',
   compareRefId: 'equal_12tet',
   colorblindMode: false,
+  earSrsMode: true,
   progId: 'baroque_cadence',
   progBpm: 72,
   progPlaying: false,
@@ -188,12 +191,13 @@ const bleBridge = new BleMidiBridge();
 const micCapturer = new MicTuningCapturer();
 const stageSetlist = new StageSetlistStore();
 const phraseTrail = new PhraseTrailTracker(4, 4500);
+const earSrs = new EarSpacedReviewStore();
 /** @type {StudioHelpModalController | null} */
 let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.8.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v1.9.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -895,6 +899,7 @@ function playEarQuestionSound(q) {
 function startNewEarQuestion() {
   const rootEntry = state.tuningTable[60 + state.rootPc] || state.tuningTable[60];
   state.earQuestion = createEarQuestion({
+    forcedTargetId: state.earSrsMode ? (earSrs.pickNextDueId(state.earCategory, state.earQuestion?.target?.id || '') || undefined) : undefined,
     category: state.earCategory,
     rootHz: rootEntry ? rootEntry.freqHz : 261.6256,
     prevTargetId: state.earQuestion?.target?.id || ''
@@ -948,6 +953,8 @@ function renderEarTrainerPanel() {
           state.earQuestion.answered = true;
           state.earQuestion.chosenId = opt.id;
           state.earStats = res.stats;
+          earSrs.recordReview(res.expected.id, res.correct);
+          sessionLog.record('EarSRS', res.expected.id + ':' + (res.correct ? 'ok' : 'miss'));
           state.earFeedback = res.correct
             ? (c.earCorrectMsg + ' ' + getEarItemLabel(res.expected, state.lang))
             : (c.earWrongMsg + ' ' + getEarItemLabel(res.expected, state.lang));
@@ -957,6 +964,19 @@ function renderEarTrainerPanel() {
       }
       grid.replaceChildren(frag);
     }
+  }
+
+  const btnSrs = document.getElementById('btn-ear-srs-mode');
+  if (btnSrs) {
+    btnSrs.textContent = state.earSrsMode ? c.btnEarSrsOn : c.btnEarSrsOff;
+    btnSrs.setAttribute('aria-pressed', String(state.earSrsMode));
+    btnSrs.classList.toggle('is-primary', state.earSrsMode);
+  }
+  const btnSrsReset = document.getElementById('btn-ear-srs-reset');
+  if (btnSrsReset) btnSrsReset.textContent = c.btnEarSrsReset;
+  const srsSlot = document.getElementById('ear-srs-slot');
+  if (srsSlot) {
+    renderEarSrsView(srsSlot, earSrs.getSummary(state.earCategory), state.lang, c);
   }
 
   const fb = document.getElementById('ear-feedback-note');
@@ -1202,7 +1222,7 @@ function renderParityAndDiagnostics() {
         ? state.customScl.description
         : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
     renderStudioDiagnosticsView(diagSlot, {
-      moduleCount: 43,
+      moduleCount: 45,
       masterPresetId: state.masterFxPresetId,
       micProfileId: state.micProfileId,
       systemLabel: sysLabel,
@@ -1729,6 +1749,17 @@ const commandPalette = new MicroCommandPalette({
     const c = getMicroCopy(state.lang);
     const items = [];
 
+    items.push({
+      id: 'act-ear-srs',
+      group: 'Study',
+      label: c.cmdEarSrsReview,
+      keywords: 'srs spaced review ear trainer intervals drill',
+      hint: 'SRS',
+      run: () => {
+        state.earSrsMode = true;
+        startNewEarQuestion();
+      }
+    });
     items.push({
       id: 'act-help-manual',
       group: 'Help',
@@ -2806,6 +2837,18 @@ function bindEvents() {
 
   document.getElementById('btn-ear-stop')?.addEventListener('click', () => {
     synth.panicStop();
+  });
+
+  document.getElementById('btn-ear-srs-mode')?.addEventListener('click', () => {
+    state.earSrsMode = !state.earSrsMode;
+    renderEarTrainerPanel();
+  });
+
+  document.getElementById('btn-ear-srs-reset')?.addEventListener('click', () => {
+    earSrs.reset();
+    sessionLog.record('EarSRS', 'reset');
+    renderEarTrainerPanel();
+    renderSessionPracticeLog();
   });
 
   document.getElementById('btn-mic-toggle')?.addEventListener('click', () => {

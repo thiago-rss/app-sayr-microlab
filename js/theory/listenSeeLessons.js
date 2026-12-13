@@ -219,6 +219,150 @@ export const LISTEN_SEE_LESSONS = Object.freeze([
         summary: 'Kurt beşlisi olmadan 1/4-Koma Meantone ve armonik yediliyi (7/4) Wicki-Hayden izomorfik ızgarasında sunar.'
       }
     }
+  },
+  {
+    id: 'makam_rast_53',
+    temperamentId: 'pythagorean',
+    rootPc: 0,
+    edo: 53,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'piano24',
+    demoMidis: [60, 62, 64, 67],
+    badge: '53-TET Rast',
+    copy: {
+      pt: {
+        title: '53-TET Otomano & Komas Holdrianos',
+        summary: 'Ativa a divisão em 53 komas Holdrianos (1 H = 22.64c) para ouvir terças e quintas quase puras da teoria otomana e comparar o desvio no Comparador A vs. B.'
+      },
+      en: {
+        title: '53-TET Ottoman & Holdrian Commas',
+        summary: 'Loads 53-EDO Holdrian commas (1 H = 22.64c) to audition near-pure Ottoman intervals and inspect exact comma deviations in the A vs. B Comparator.'
+      },
+      es: {
+        title: '53-TET Otomano y Komas Holdrianos',
+        summary: 'Activa la división en 53 komas Holdrianos (1 H = 22.64c) para escuchar intervalos otomanos casi puros e inspeccionar los desvíos en el Comparador A vs. B.'
+      },
+      fr: {
+        title: '53-TET Ottoman & Komas Holdriens',
+        summary: 'Charge la division en 53 komas Holdriens (1 H = 22.64c) pour écouter des intervalles ottomans quasi purs et observer les écarts dans le Comparateur A vs. B.'
+      },
+      ar: {
+        title: 'نظام 53-TET العثماني وكوما هولدريان',
+        summary: 'يفعّل تقسيم 53 كوما هولدريان (1 H = 22.64 سنت) لسماع الأبعاد العثمانية شبه النقية وفحص الانحرافات في مقارن A مقابل B.'
+      },
+      tr: {
+        title: '53-TET Osmanlı ve Holdrian Komaları',
+        summary: '53 Holdrian komasını (1 H = 22.64c) etkinleştirerek Osmanlı perdelerini dinler ve A vs. B Karşılaştırıcıda koma farklarını gösterir.'
+      }
+    }
+  },
+  {
+    id: 'edo19_triads',
+    temperamentId: 'equal_12tet',
+    rootPc: 0,
+    edo: 19,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'isomorphic',
+    demoMidis: [60, 66, 71],
+    badge: '19-EDO',
+    copy: {
+      pt: {
+        title: '19-EDO & Terças Menores Expressivas',
+        summary: 'Explora o temperamento fechado de 19 divisões (Meantone 1/3-Coma) com terças menores 6/5 riquíssimas, mapeado na Grade Isomórfica.'
+      },
+      en: {
+        title: '19-EDO & Expressive Minor Thirds',
+        summary: 'Explores the closed 19-division temperament (1/3-Comma Meantone) with deeply consonant 6/5 minor thirds mapped onto the Isomorphic Grid.'
+      },
+      es: {
+        title: '19-EDO y Terceras Menores Expresivas',
+        summary: 'Explora el temperamento cerrado de 19 divisiones (Meantone 1/3-Coma) con terceras menores 6/5 muy consonantes en la Cuadrícula Isomórfica.'
+      },
+      fr: {
+        title: '19-EDO & Tierces Mineures Expressives',
+        summary: 'Explore le tempérament fermé à 19 divisions (mésotonique 1/3-comma) aux tierces mineures 6/5 très pures sur la Grille Isomorphe.'
+      },
+      ar: {
+        title: 'نظام 19-EDO والثالثات الصغرى التعبيرية',
+        summary: 'يستكشف التقسيم المغلق 19-EDO مع ثالثات صغرى 6/5 عالية التوافق معروضة على الشبكة المتماثلة.'
+      },
+      tr: {
+        title: '19-EDO ve Etkileyici Küçük Üçlüler',
+        summary: 'İzomorfik ızgarada zengin 6/5 küçük üçlüleriyle 19 eşit bölmeli (1/3-Koma Meantone) sistemi keşfeder.'
+      }
+    }
+  },
+  {
+    id: 'werckmeister_well',
+    temperamentId: 'werckmeister_iii',
+    rootPc: 0,
+    edo: null,
+    orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    visualModel: 'piano12',
+    demoMidis: [60, 64, 67, 72],
+    badge: 'Well-Temp',
+    copy: {
+      pt: {
+        title: 'Werckmeister III — Cor das Tonalidades',
+        summary: 'O bom temperamento barroco elimina a Quinta do Lobo e dá personalidade acústica distinta às tonalidades próximas (C) e distantes (F#).'
+      },
+      en: {
+        title: 'Werckmeister III — Baroque Key Colors',
+        summary: 'Baroque well-temperament eliminates the unusable Wolf Fifth while giving home keys (C) and distant keys (F#) distinct acoustic colors.'
+      },
+      es: {
+        title: 'Werckmeister III — Color de Tonalidades',
+        summary: 'El buen temperamento barroco elimina la Quinta del Lobo inutilizable y otorga color acústico propio a tonalidades cercanas (C) y lejanas (F#).'
+      },
+      fr: {
+        title: 'Werckmeister III — Couleur des Tonalités',
+        summary: 'Le bon tempérament baroque supprime la quinte du loup et confère à chaque tonalité une couleur acoustique singulière entre C et F#.'
+      },
+      ar: {
+        title: 'فيركمايستر الثالث — ألوان المقامات الباروكية',
+        summary: 'يزيل هذا الضبط الباروكي خامسة الذئب الحادة ويمنح كل درجة ارتكاز لوناً صوتياً مميزاً بين C وF#.'
+      },
+      tr: {
+        title: 'Werckmeister III — Barok Tonalite Renkleri',
+        summary: 'Barok iyi temperaman kurt beşlisini ortadan kaldırır ve yakın (C) ile uzak (F#) tonlara farklı akustik renkler verir.'
+      }
+    }
+  },
+  {
+    id: 'septimal_7th',
+    temperamentId: 'equal_12tet',
+    rootPc: 0,
+    edo: null,
+    orientalOffsets: [0, 0, 0, 0, -14, 0, 0, 2, 0, 0, -31, 0],
+    visualModel: 'piano12',
+    demoMidis: [60, 64, 67, 70],
+    badge: '7/4 Pure',
+    copy: {
+      pt: {
+        title: 'Acorde Septimal Puro (4:5:6:7)',
+        summary: 'Abaixa a terça (-14c) e a sétima menor (-31c para 7/4 = 969c), revelando um acorde dominante perfeitamente estável sem batimentos ásperos.'
+      },
+      en: {
+        title: 'Pure Septimal Seventh Chord (4:5:6:7)',
+        summary: 'Lowers the major third (-14c) and minor seventh (-31c to pure 7/4 = 969c), revealing a remarkably calm dominant chord with minimal beating.'
+      },
+      es: {
+        title: 'Acorde Septimal Puro (4:5:6:7)',
+        summary: 'Baja la tercera mayor (-14c) y la séptima menor (-31c a 7/4 = 969c), revelando un acorde dominante estable y casi sin batimentos.'
+      },
+      fr: {
+        title: 'Accord de Septième Septimale Pure (4:5:6:7)',
+        summary: 'Abaisse la tierce (-14c) et la septième mineure (-31c vers 7/4 = 969c), dévoilant une dominante limpide presque sans battements.'
+      },
+      ar: {
+        title: 'تآلف السابعة التوافقية النقية (4:5:6:7)',
+        summary: 'يخفض الثالثة (-14 سنت) والسابعة الصغرى (-31 سنت نحو 7/4) ليُظهر تآلفاً مستقراً للغاية بلا نبضات خشنة.'
+      },
+      tr: {
+        title: 'Saf Septimal Yedili Akoru (4:5:6:7)',
+        summary: 'Büyük üçlüyü (-14c) ve küçük yediliyi (-31c, saf 7/4) indirerek pürüzsüz ve kararlı bir dominant akor duyurur.'
+      }
+    }
   }
 ]);
 

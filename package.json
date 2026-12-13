@@ -1,6 +1,6 @@
 {
   "name": "app-sayr-microlab",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "description": "Sayr MicroLab — Microtonal Piano, Historical Temperaments, Scala .scl/.kbm & USB/BLE MIDI Studio (Sayr Audio Labs)",

@@ -239,12 +239,12 @@ try {
     return { lessonCards, hasExportBtns, noteVisible, lessonBeatRows, noteHiddenAfterStop };
   })()`);
 
-  assert.equal(wave2b.lessonCards, 6, 'Guia Ouvir & Ver deve renderizar 6 cartoes');
+  assert.equal(wave2b.lessonCards, 10, 'Guia Ouvir & Ver deve renderizar 10 cartoes');
   assert.equal(wave2b.hasExportBtns, true, 'Controles .scl/.kbm/.mid/.sayrpack devem existir no DOM');
   assert.equal(wave2b.noteVisible, true, 'Clicar em uma licao deve exibir a explicacao acustica');
   assert.equal(wave2b.lessonBeatRows, 3, 'Licao Just Triad deve gerar 3 pares na Matriz de Batimentos');
   assert.equal(wave2b.noteHiddenAfterStop, true, 'Encerrar Exemplo deve ocultar a nota e limpar vozes');
-  console.log('  ✓ Fase 2B: Guia Ouvir & Ver (6 lições interativas) e controles .scl/.kbm/.mid/.sayrpack validados');
+  console.log('  ✓ Fase 2B: Guia Ouvir & Ver (10 lições interativas) e controles .scl/.kbm/.mid/.sayrpack validados');
 
 
   // Fase 3 Onda 3A: Curva Plomp-Levelt & Circulo de Quintas Editavel
@@ -581,6 +581,33 @@ try {
   assert.equal(wave18.hasSamples, true, 'Diagnostico por grau deve contabilizar as 5 amostras');
   assert.equal(wave18.afterClearChips, 0, 'Botao Limpar Rastro deve zerar os nos visiveis');
   console.log('  ✓ Fase 14 v1.8.0: Rastro Vivo (4 nós) e Diagnóstico por Grau validados no DOM');
+
+
+  // Fase 15 v1.9.0: SRS no Treinador Auditivo + 10 Licoes Ouvir & Ver
+  const wave19 = await evalJs(`(() => {
+    const srsBtn = document.getElementById('btn-ear-srs-mode');
+    const srsInitial = srsBtn?.getAttribute('aria-pressed') === 'true';
+    const srsSlotTxt = document.getElementById('ear-srs-slot')?.textContent || '';
+    const srsChips = document.querySelectorAll('#ear-srs-slot .srs-queue-chip').length;
+    document.getElementById('btn-ear-srs-reset')?.click();
+    const afterResetTxt = document.getElementById('ear-srs-slot')?.textContent || '';
+    const has53Lesson = Boolean(document.querySelector('[data-lesson-id="makam_rast_53"]'));
+    const hasSeptimal = Boolean(document.querySelector('[data-lesson-id="septimal_7th"]'));
+    return {
+      srsInitial,
+      srsChips,
+      hasRetention: srsSlotTxt.includes('%'),
+      resetOk: afterResetTxt.includes('0%'),
+      has53Lesson,
+      hasSeptimal
+    };
+  })()`);
+
+  assert.equal(wave19.srsInitial, true, 'Modo SRS deve iniciar ativo no Treinador Auditivo');
+  assert.equal(wave19.srsChips >= 4, true, 'Fila SRS deve exibir os intervalos pendentes da categoria');
+  assert.equal(wave19.hasRetention && wave19.resetOk, true, 'SRS deve exibir retencao e permitir reset limpo');
+  assert.equal(wave19.has53Lesson && wave19.hasSeptimal, true, 'Guia Ouvir & Ver deve incluir 53-TET Rast e Acorde Septimal 7/4');
+  console.log('  ✓ Fase 15 v1.9.0: SRS no Treinador Auditivo (' + wave19.srsChips + ' itens na fila) e 10 Lições Ouvir & Ver validados');
 
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
