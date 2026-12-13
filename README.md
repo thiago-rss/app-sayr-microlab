@@ -1,6 +1,6 @@
-# Sayr MicroLab (v0.2.0)
+# Sayr MicroLab (v0.3.0)
 
-**Microtonal Piano, Historical Temperaments, Scala (.scl/.kbm), Isomorphic Grid & USB/BLE MIDI Studio** — parte da suíte **Sayr Audio Labs**.
+**Microtonal Piano, Historical Temperaments, Plomp–Levelt Acoustics Lab, Editable Circle of Fifths, Microphone-to-Scala Capture & USB/BLE MIDI Studio** — parte da suíte **Sayr Audio Labs**.
 
 ## Principais Recursos
 
@@ -11,9 +11,13 @@
   - `EDO / Scala` (17, 19, 22, 24, 31, 53-EDO e arquivos `.scl` / `.kbm` customizados);
   - **Grade Isomórfica Wicki-Hayden** (matriz escalonada 4×8 adaptativa).
 - **12 Temperamentos Históricos & Comparador A/B:** 1/4-Coma Meantone, Pitagórico, Just Intonation 5-Limit, Werckmeister III, Kirnberger III, Vallotti, 24-TET Árabe, 53-TET Otomano, entre outros, com curva de estiramento **Railsback** e comparação instantânea com 12-TET.
+- **Laboratório Acústico Profundo (v0.3.0):**
+  - **Curva de Dissonância Sensorial (Plomp–Levelt / Sethares):** gráfico SVG em tempo real adaptado ao espectro do timbre ativo (`0–1200c`), destacando vales de consonância e sobrepondo os graus da escala ativa;
+  - **Círculo de Quintas Editável:** ajuste fino das 11 quintas em frações de coma sintônica/pitagórica com fechamento exato na Quinta do Lobo (`G#–Eb`), erro médio das terças maiores e aplicação instantânea no palco como `.scl`;
+  - **Captura de Afinação pelo Microfone (`AudioWorklet` + YIN → `.scl`):** mede notas reais de um piano ou instrumento acústico, agrupa graus por mediana robusta e gera uma escala `.scl` ativa.
 - **Oriental Scale Tuner (Maqam ao Vivo):** 12 alavancas individuais em passos de ±25c (presets *Rast*, *Bayati*, *Saba*, *Sikah*, *Hijaz*).
 - **Óptica Acústica em Tempo Real:** **Astrolábio Polifônico 360°** e **Matriz de Batimentos (Hz)** par-a-par com detecção de consonância pura/suave/rápida.
-- **Produtividade & Pedagogia (Fase 2 v0.2.0):**
+- **Produtividade & Pedagogia:**
   - **Paleta de Comandos (`Ctrl+K` / `Cmd+K`)** com busca rápida;
   - **Modo Zen** focado no palco e óptica;
   - **Construtor de Acordes (Hold)** para empilhar e inspecionar vozes sem manter teclas pressionadas;
@@ -30,10 +34,10 @@
 # Servir localmente em http://localhost:8084
 npm run serve
 
-# Testes de integridade (sintaxe ESM, CSP, i18n, motor microtonal e exportadores)
+# Testes de integridade (23 módulos ESM, CSP, i18n, motor microtonal, Plomp-Levelt, YIN e exportadores)
 npm run test:integrity
 
-# Smoke test E2E em navegador headless (Desktop + Mobile + RTL + Fase 2)
+# Smoke test E2E em navegador headless (Desktop + Mobile + RTL + Fases 2 e 3)
 npm run test:smoke
 
 # Suíte completa

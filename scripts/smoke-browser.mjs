@@ -246,6 +246,53 @@ try {
   assert.equal(wave2b.noteHiddenAfterStop, true, 'Encerrar Exemplo deve ocultar a nota e limpar vozes');
   console.log('  ✓ Fase 2B: Guia Ouvir & Ver (6 lições interativas) e controles .scl/.kbm/.mid/.sayrpack validados');
 
+
+  // Fase 3 Onda 3A: Curva Plomp-Levelt & Circulo de Quintas Editavel
+  const wave3a = await evalJs(`(() => {
+    const dissPath = document.querySelector('#dissonance-curve-slot .diss-curve-path');
+    const dissPathLen = dissPath ? (dissPath.getAttribute('d') || '').length : 0;
+    const degreeDots = document.querySelectorAll('#dissonance-curve-slot .diss-degree-dot').length;
+    const fifthNodes = document.querySelectorAll('#circle-fifths-slot .fifths-node').length;
+    document.querySelector('[data-fifths-preset="werckmeister_iii"]')?.click();
+    document.getElementById('btn-apply-fifths')?.click();
+    const badgeAfterApply = document.getElementById('scala-active-badge')?.textContent || '';
+    const stageAfterApply = document.getElementById('stage-active-system')?.textContent || '';
+    const statusNote = document.getElementById('scala-status-note')?.textContent || '';
+    return { dissPathLen, degreeDots, fifthNodes, badgeAfterApply, stageAfterApply, statusNote };
+  })()`);
+
+  assert.ok(wave3a.dissPathLen > 120, 'Curva Plomp-Levelt deve renderizar path SVG completo');
+  assert.ok(wave3a.degreeDots >= 12, 'Curva Plomp-Levelt deve sobrepor marcadores dos graus da escala');
+  assert.equal(wave3a.fifthNodes, 12, 'Circulo de Quintas deve renderizar 12 nos SVG');
+  assert.ok(
+    (wave3a.badgeAfterApply + ' ' + wave3a.stageAfterApply).includes('Circle 5ths'),
+    'Aplicar Circulo de Quintas deve ativar a escala .scl no palco (recebido: badge="' + wave3a.badgeAfterApply + '" stage="' + wave3a.stageAfterApply + '")'
+  );
+  assert.ok(wave3a.statusNote.length > 0, 'Status note deve confirmar aplicacao do Circulo de Quintas');
+  console.log('  ✓ Fase 3A: Curva Plomp–Levelt (' + wave3a.degreeDots + ' graus) e Círculo de Quintas Editável (12 nós -> ' + wave3a.stageAfterApply + ')');
+
+
+  // Fase 3 Onda 3B: Controles de Captura de Afinacao pelo Microfone -> .scl
+  const wave3b = await evalJs(`(() => {
+    const hasMicControls = Boolean(
+      document.getElementById('btn-mic-toggle') &&
+      document.getElementById('btn-mic-set-ref') &&
+      document.getElementById('btn-mic-capture-note') &&
+      document.getElementById('btn-mic-apply-scl') &&
+      document.getElementById('btn-mic-clear')
+    );
+    document.getElementById('btn-mic-apply-scl')?.click();
+    const warnMsg = document.getElementById('mic-status-note')?.textContent || '';
+    document.getElementById('btn-mic-clear')?.click();
+    const clearedMsg = document.getElementById('mic-status-note')?.textContent || '';
+    return { hasMicControls, warnMsg, clearedMsg };
+  })()`);
+
+  assert.equal(wave3b.hasMicControls, true, 'Controles de captura via microfone devem existir no DOM');
+  assert.ok(wave3b.warnMsg.length > 0, 'Gerar .scl sem amostras deve informar requisito minimo de 2 notas');
+  assert.equal(wave3b.clearedMsg, '', 'Limpar amostras deve limpar o aviso de status');
+  console.log('  ✓ Fase 3B: Captura de Afinação via Microfone (YIN -> .scl) integrada e validada no DOM');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

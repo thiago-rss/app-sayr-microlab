@@ -16,6 +16,9 @@ const jsFiles = [
   'js/core/computerKeyboard.js',
   'js/security/securityGuard.js',
   'js/theory/scalaKbm.js',
+  'js/theory/microExporters.js',
+  'js/theory/listenSeeLessons.js',
+  'js/theory/dissonanceAndFifths.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -23,12 +26,15 @@ const jsFiles = [
   'js/audio/workletPitchBridge.js',
   'js/audio/worklets/yinPitchWorklet.js',
   'js/audio/pianoSynthEngine.js',
+  'js/audio/micTuningCapture.js',
   'js/ui/keyboardRenderer.js',
   'js/ui/opticsView.js',
+  'js/ui/commandPalette.js',
+  'js/ui/acousticsLabView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v0.2.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v0.3.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -135,5 +141,67 @@ assert.equal(({}).polluted, undefined, 'Parser .sayrpack deve bloquear prototype
 assert.equal(lsMod.getListenSeeLessons('pt').length, 6, 'Guia Ouvir & Ver deve possuir 6 experiencias');
 assert.equal(lsMod.getListenSeeLessons('ar').length, 6, 'Guia Ouvir & Ver deve suportar arabe');
 console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia Ouvir & Ver (6 lições × 6 idiomas) validados');
+
+
+// 9. Curva Plomp-Levelt / Sethares e Circulo de Quintas Editavel (v0.3.0 Onda 3A)
+{
+  const acMod = await import(new URL('../js/theory/dissonanceAndFifths.js', import.meta.url).href);
+  const curve = acMod.computeDissonanceCurve({ baseHz: 261.63, timbre: 'grand_piano', stepCents: 5, scaleDegreesCents: [200, 386.3, 498, 702, 1200] });
+  assert.ok(curve.points.length >= 240, 'Curva Plomp-Levelt deve amostrar 0..1200c');
+  const rough5th = acMod.computeDyadRoughness(261.63, 701.955, [1, 0.72, 0.5, 0.36, 0.26]);
+  const roughTritone = acMod.computeDyadRoughness(261.63, 600, [1, 0.72, 0.5, 0.36, 0.26]);
+  assert.ok(rough5th < roughTritone, 'Quinta justa (702c) deve ter menor dissonancia Plomp-Levelt que tritono (600c)');
+
+  const mtCircle = acMod.analyzeCircleOfFifths(acMod.getCirclePresetOffsets('meantone_quarter'));
+  assert.ok(Math.abs(mtCircle.wolfCents - 737.64) < 0.08, 'Meantone 1/4-coma deve fechar Quinta do Lobo em 737.64c');
+  assert.ok(Math.abs(mtCircle.cMajorThirdCents - 386.31) < 0.08, 'Meantone 1/4-coma deve produzir 3a maior C-E pura (386.31c)');
+
+  const pyCircle = acMod.analyzeCircleOfFifths(acMod.getCirclePresetOffsets('pythagorean'));
+  assert.ok(Math.abs(pyCircle.wolfCents - 678.50) < 0.08, 'Pitagorico deve fechar Quinta do Lobo em 678.49c');
+
+  const wkCircle = acMod.analyzeCircleOfFifths(acMod.getCirclePresetOffsets('werckmeister_iii'));
+  assert.ok(Math.abs(wkCircle.wolfCents - 701.96) < 0.08, 'Werckmeister III deve eliminar a Quinta do Lobo (701.96c)');
+
+  const eqCircle = acMod.analyzeCircleOfFifths(acMod.getCirclePresetOffsets('equal_12tet'));
+  assert.ok(Math.abs(eqCircle.wolfCents - 700.00) < 0.05, '12-TET deve fechar todas as quintas em 700.00c');
+
+  const circleScl = scalaCheckMod.parseScalaScl(acMod.circleOfFifthsToScl(mtCircle, 'Circle 5ths · meantone'));
+  assert.equal(circleScl.ok, true, 'Exportacao .scl do Circulo de Quintas deve ser parseavel');
+  assert.equal(circleScl.degreeCount, 12, 'Circulo de Quintas deve exportar 12 graus');
+  console.log('  ✓ Acústica v0.3.0 (Curva Plomp–Levelt + Círculo de Quintas: Meantone 737.64c / Pitagórico 678.49c / Werckmeister III) validada');
+}
+
+
+// 10. Captura de Afinacao via Microfone (YIN puro + agrupamento robusto + .scl) (v0.3.0 Onda 3B)
+{
+  const micMod = await import(new URL('../js/audio/micTuningCapture.js', import.meta.url).href);
+  const sr = 48000;
+  const makeSine = (hz, len = 4096) => {
+    const buf = new Float32Array(len);
+    for (let i = 0; i < len; i += 1) {
+      buf[i] = 0.5 * Math.sin((2 * Math.PI * hz * i) / sr);
+    }
+    return buf;
+  };
+  const r440 = micMod.detectPitchYin(makeSine(440), sr);
+  assert.ok(r440 && Math.abs(r440.freqHz - 440) < 0.4, 'YIN deve detectar senoide 440 Hz com precisao (<0.4 Hz)');
+  const rJustThird = micMod.detectPitchYin(makeSine(261.6256 * 1.25), sr);
+  assert.ok(rJustThird && Math.abs(rJustThird.freqHz - 327.032) < 0.4, 'YIN deve detectar 3a justa 5/4 (327.03 Hz)');
+  assert.equal(micMod.detectPitchYin(new Float32Array(4096), sr), null, 'Silencio deve ser rejeitado pelo gate RMS');
+
+  const built = micMod.buildCapturedScaleFromSamples(
+    [261.63, 261.7, 327.03, 327.15, 392.44, 523.25],
+    261.63,
+    14
+  );
+  assert.equal(built.degreesCents.length, 3, 'Deve gerar 3 graus (5/4, 3/2, 2/1) fundindo duplicatas e oitavas');
+  assert.ok(Math.abs(built.degreesCents[0] - 386.31) < 1.2, 'Primeiro grau deve aproximar 386.31c (5/4)');
+  assert.ok(Math.abs(built.degreesCents[1] - 701.96) < 1.2, 'Segundo grau deve aproximar 701.96c (3/2)');
+
+  const micScl = scalaCheckMod.parseScalaScl(micMod.capturedScaleToScl(built, 'Captured Piano'));
+  assert.equal(micScl.ok, true, 'Scala .scl gerado pelo microfone deve ser valido');
+  assert.equal(micScl.degreeCount, 3);
+  console.log('  ✓ Captura Microfone v0.3.0 (YIN 440Hz/327.03Hz, gate RMS, agrupamento por mediana e .scl) validada');
+}
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

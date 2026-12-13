@@ -22,6 +22,11 @@ import {
 import { midiMpeBridge } from './audio/midiMpeBridge.js';
 import { BleMidiBridge, buildMtsOctaveTuning2BytePacket } from './audio/bleMidiBridge.js';
 import { PianoSynthEngine, PIANO_TIMBRES } from './audio/pianoSynthEngine.js';
+import {
+  MicTuningCapturer,
+  buildCapturedScaleFromSamples,
+  capturedScaleToScl
+} from './audio/micTuningCapture.js';
 import { renderMicrotonalKeyboard, resolveVisualKeyboardModel, updateActiveKeyboardKeys } from './ui/keyboardRenderer.js';
 import { renderPolyphonicAstrolabe, renderBeatingMatrix } from './ui/opticsView.js';
 import { VALID_LANGS, getMicroCopy } from './core/microI18n.js';
@@ -36,6 +41,18 @@ import {
   parseSayrPackJson
 } from './theory/microExporters.js';
 import { getListenSeeLessons } from './theory/listenSeeLessons.js';
+import { buildActiveScaleCents } from './theory/microExporters.js';
+import {
+  computeDissonanceCurve,
+  getCirclePresetOffsets,
+  analyzeCircleOfFifths,
+  circleOfFifthsToScl,
+  CIRCLE_PRESETS
+} from './theory/dissonanceAndFifths.js';
+import {
+  renderDissonanceCurveView,
+  renderCircleOfFifthsView
+} from './ui/acousticsLabView.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STORAGE_LANG = 'sayr_microlab_lang_v1';
@@ -71,6 +88,16 @@ const state = {
   zenMode: false,
   chordBuilderMode: false,
   activeLessonId: '',
+  fifthsPresetId: 'meantone_quarter',
+  fifthsOffsets: getCirclePresetOffsets('meantone_quarter'),
+  micActive: false,
+  micEngine: 'idle',
+  micRefHz: 261.63,
+  micLastHz: 0,
+  micLastNote: '',
+  micLastCents: 0,
+  /** @type {number[]} */
+  micSamplesHz: [],
   orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   /** @type {ReturnType<typeof parseScalaScl> | null} */
   customScl: null,
@@ -92,6 +119,7 @@ const state = {
 
 const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
+const micCapturer = new MicTuningCapturer();
 
 function mkEl(tag, cls, text) {
   const el = document.createElement(tag);
@@ -663,6 +691,175 @@ function renderListenSeePanel() {
   }
 }
 
+
+function applyCircleOfFifthsToStage() {
+  const c = getMicroCopy(state.lang);
+  const analysis = analyzeCircleOfFifths(state.fifthsOffsets);
+  const label = 'Circle 5ths · ' + state.fifthsPresetId;
+  const sclTxt = circleOfFifthsToScl(analysis, label);
+  const parsed = parseScalaScl(sclTxt);
+  if (!parsed.ok) return;
+  state.customScl = parsed;
+  state.scalaLabel = 'Circle 5ths (' + analysis.wolfCents.toFixed(1) + 'c)';
+  state.compareEqual12Tet = false;
+  state.visualKeyboardModel = 'piano12';
+  recomputeTuningTable();
+  renderAll();
+  const note = document.getElementById('scala-status-note');
+  if (note) note.textContent = c.fifthsAppliedMsg;
+}
+
+
+function renderMicCapturePanel() {
+  const c = getMicroCopy(state.lang);
+  const btnToggle = document.getElementById('btn-mic-toggle');
+  if (btnToggle) {
+    btnToggle.textContent = state.micActive ? c.micBtnStop : c.micBtnStart;
+    btnToggle.setAttribute('aria-pressed', String(state.micActive));
+  }
+  const badge = document.getElementById('mic-engine-badge');
+  if (badge) {
+    badge.textContent = state.micActive
+      ? (state.micEngine + ' · Ref ' + state.micRefHz.toFixed(1) + ' Hz')
+      : ('idle · Ref ' + state.micRefHz.toFixed(1) + ' Hz');
+  }
+  const readout = document.getElementById('mic-live-readout');
+  if (readout) {
+    if (!state.micActive) {
+      readout.textContent = c.micIdle;
+    } else if (state.micLastHz > 20) {
+      const sign = state.micLastCents >= 0 ? '+' : '';
+      readout.textContent = state.micLastNote + ' · ' + state.micLastHz.toFixed(2) + ' Hz (' + sign + state.micLastCents.toFixed(1) + 'c)';
+    } else {
+      readout.textContent = c.micWaiting;
+    }
+  }
+
+  const list = document.getElementById('mic-captured-list');
+  if (list) {
+    if (!state.micSamplesHz.length) {
+      list.replaceChildren(mkEl('span', 'micro-muted', c.micEmptySamples));
+    } else {
+      const built = buildCapturedScaleFromSamples(state.micSamplesHz, state.micRefHz, 14);
+      const frag = document.createDocumentFragment();
+      built.clusters.forEach((cl, idx) => {
+        const chip = mkEl('button', 'micro-chip', '#' + idx + ' · ' + cl.cents.toFixed(1) + 'c (' + cl.medianHz.toFixed(1) + ' Hz)');
+        chip.type = 'button';
+        chip.dataset.micClusterIdx = String(idx);
+        chip.title = 'Click to remove';
+        chip.addEventListener('click', () => {
+          state.micSamplesHz = state.micSamplesHz.filter((hz) => {
+            const rawC = ((1200 * Math.log2(hz / state.micRefHz)) % 1200 + 1200) % 1200;
+            const normC = rawC > 1186 ? 0 : rawC;
+            return Math.abs(normC - cl.cents) > 14;
+          });
+          renderMicCapturePanel();
+        });
+        frag.append(chip);
+      });
+      list.replaceChildren(frag);
+    }
+  }
+}
+
+async function toggleMicCapture() {
+  const c = getMicroCopy(state.lang);
+  const note = document.getElementById('mic-status-note');
+  if (state.micActive) {
+    micCapturer.stop();
+    state.micActive = false;
+    state.micEngine = 'idle';
+    const bar = document.getElementById('mic-vu-bar');
+    if (bar) bar.style.width = '0%';
+    renderMicCapturePanel();
+    return;
+  }
+  try {
+    const res = await micCapturer.start({
+      a4Hz: state.a4Hz,
+      onStatus: (eng) => {
+        state.micEngine = eng;
+        renderMicCapturePanel();
+      },
+      onLevel: (rms) => {
+        const bar = document.getElementById('mic-vu-bar');
+        if (bar) bar.style.width = Math.min(100, Math.round(rms * 420)) + '%';
+      },
+      onReading: (r) => {
+        state.micLastHz = r.freqHz;
+        state.micLastNote = r.noteName;
+        state.micLastCents = r.centsFrom12Tet;
+        state.micEngine = r.engine;
+        renderMicCapturePanel();
+      }
+    });
+    if (!res.ok) {
+      if (note) note.textContent = c.micErrorMsg;
+      return;
+    }
+    state.micActive = true;
+    state.micEngine = res.engine || 'analyser';
+    if (note) note.textContent = '';
+    renderMicCapturePanel();
+  } catch {
+    state.micActive = false;
+    if (note) note.textContent = c.micErrorMsg;
+    renderMicCapturePanel();
+  }
+}
+
+function renderAcousticsLab() {
+  const c = getMicroCopy(state.lang);
+  const dissSlot = document.getElementById('dissonance-curve-slot');
+  if (dissSlot) {
+    const scaleInfo = buildActiveScaleCents({
+      label: state.scalaLabel || state.temperamentId,
+      rootPc: state.rootPc,
+      a4Hz: state.a4Hz,
+      customScl: state.customScl,
+      tuningTable: state.tuningTable
+    });
+    const rootEntry = state.tuningTable[60 + state.rootPc] || state.tuningTable[60];
+    const curve = computeDissonanceCurve({
+      baseHz: rootEntry ? rootEntry.freqHz : 261.6256,
+      timbre: state.timbre,
+      stepCents: 5,
+      scaleDegreesCents: scaleInfo.degrees
+    });
+    renderDissonanceCurveView(dissSlot, curve, c);
+  }
+
+  const fifthsSlot = document.getElementById('circle-fifths-slot');
+  if (fifthsSlot) {
+    const analysis = analyzeCircleOfFifths(state.fifthsOffsets);
+    renderCircleOfFifthsView(
+      fifthsSlot,
+      { presetId: state.fifthsPresetId, analysis },
+      c,
+      {
+        onSelectPreset: (pid) => {
+          state.fifthsPresetId = pid;
+          state.fifthsOffsets = getCirclePresetOffsets(pid);
+          renderAcousticsLab();
+        },
+        onAdjustFifth: (idx, delta) => {
+          state.fifthsPresetId = 'custom';
+          state.fifthsOffsets = [...state.fifthsOffsets];
+          state.fifthsOffsets[idx] = Number(((Number(state.fifthsOffsets[idx]) || 0) + delta).toFixed(3));
+          renderAcousticsLab();
+        },
+        onSetFifthOffset: (idx, val) => {
+          state.fifthsPresetId = 'custom';
+          state.fifthsOffsets = [...state.fifthsOffsets];
+          state.fifthsOffsets[idx] = Number(val);
+          renderAcousticsLab();
+        },
+        onApplyToStage: () => applyCircleOfFifthsToStage()
+      }
+    );
+  }
+}
+
 function renderAll() {
   applyVisuals();
   const c = getMicroCopy(state.lang);
@@ -747,6 +944,13 @@ function renderAll() {
   setText('listen-see-heading', c.listenSeeHeading);
   setText('listen-see-hint', c.listenSeeHint);
   setText('btn-listen-see-stop', c.listenSeeStopBtn);
+  setText('acoustics-lab-heading', c.acousticsLabHeading);
+  setText('acoustics-lab-hint', c.acousticsLabHint);
+  setText('mic-capture-heading', c.micCaptureHeading);
+  setText('btn-mic-set-ref', c.micBtnSetRef);
+  setText('btn-mic-capture-note', c.micBtnCaptureNote);
+  setText('btn-mic-apply-scl', c.micBtnApplyScl);
+  setText('btn-mic-clear', c.micBtnClear);
   setText('lbl-footer', c.footer);
   setText('btn-pckey-toggle', state.pcKeyboardEnabled ? c.pcKeyOn : c.pcKeyOff);
   const btnPc = document.getElementById('btn-pckey-toggle');
@@ -871,6 +1075,8 @@ function renderAll() {
   renderStageKeyboard();
   renderOrientalPanel();
   renderMidiSelectors();
+  renderAcousticsLab();
+  renderMicCapturePanel();
   renderListenSeePanel();
   refreshOptics();
   updateHubLinks();
@@ -1111,6 +1317,30 @@ const commandPalette = new MicroCommandPalette({
         run: () => runListenSeeLesson(lesson)
       });
     }
+
+    for (const cp of CIRCLE_PRESETS) {
+      items.push({
+        id: 'fifths-' + cp.id,
+        group: c.fifthsTitle,
+        label: cp.label + ' -> ' + c.btnApplyFifths,
+        keywords: 'circle fifths wolf plomp levelt ' + cp.id,
+        hint: '5ths',
+        run: () => {
+          state.fifthsPresetId = cp.id;
+          state.fifthsOffsets = getCirclePresetOffsets(cp.id);
+          applyCircleOfFifthsToStage();
+        }
+      });
+    }
+
+    items.push({
+      id: 'act-mic-capture',
+      group: c.micCaptureHeading,
+      label: state.micActive ? c.micBtnStop : c.micBtnStart,
+      keywords: 'microphone pitch yin capture scl tuning',
+      hint: 'Mic',
+      run: () => { toggleMicCapture(); }
+    });
 
     return items;
   }
@@ -1467,6 +1697,52 @@ function bindEvents() {
     renderAll();
   });
 
+  document.getElementById('btn-mic-toggle')?.addEventListener('click', () => {
+    toggleMicCapture();
+  });
+
+  document.getElementById('btn-mic-set-ref')?.addEventListener('click', () => {
+    const candidate = state.micLastHz > 20
+      ? state.micLastHz
+      : (state.tuningTable[60 + state.rootPc]?.freqHz || 261.63);
+    state.micRefHz = Number(candidate.toFixed(2));
+    renderMicCapturePanel();
+  });
+
+  document.getElementById('btn-mic-capture-note')?.addEventListener('click', () => {
+    const hz = state.micLastHz > 20 ? state.micLastHz : 0;
+    if (hz > 20) {
+      state.micSamplesHz = [...state.micSamplesHz, hz];
+      renderMicCapturePanel();
+    }
+  });
+
+  document.getElementById('btn-mic-apply-scl')?.addEventListener('click', () => {
+    const c = getMicroCopy(state.lang);
+    const note = document.getElementById('mic-status-note');
+    const built = buildCapturedScaleFromSamples(state.micSamplesHz, state.micRefHz, 14);
+    if (built.degreesCents.length < 2) {
+      if (note) note.textContent = c.micNeedTwoMsg;
+      return;
+    }
+    const sclTxt = capturedScaleToScl(built, 'Mic Scale (' + built.degreesCents.length + '-deg)');
+    const parsed = parseScalaScl(sclTxt);
+    if (!parsed.ok) return;
+    state.customScl = parsed;
+    state.scalaLabel = 'Mic Scale (' + parsed.degreeCount + ')';
+    state.compareEqual12Tet = false;
+    recomputeTuningTable();
+    renderAll();
+    if (note) note.textContent = c.micAppliedMsg;
+  });
+
+  document.getElementById('btn-mic-clear')?.addEventListener('click', () => {
+    state.micSamplesHz = [];
+    const note = document.getElementById('mic-status-note');
+    if (note) note.textContent = '';
+    renderMicCapturePanel();
+  });
+
   const btnShare = document.getElementById('btn-share-session');
   btnShare?.addEventListener('click', async () => {
     const url = window.location.origin + window.location.pathname + encodeSessionHash(state);
@@ -1586,7 +1862,7 @@ function bindEvents() {
     }
   });
 
-  window.addEventListener('pagehide', () => synth.panicStop());
+  window.addEventListener('pagehide', () => { synth.panicStop(); micCapturer.stop(); });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) synth.panicStop();
   });

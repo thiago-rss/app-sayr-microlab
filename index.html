@@ -206,6 +206,38 @@
       </section>
     </div>
 
+    <section class="micro-panel" aria-labelledby="acoustics-lab-heading">
+      <div class="micro-section-head">
+        <div>
+          <h2 id="acoustics-lab-heading">Laboratório Acústico — Curva Plomp–Levelt &amp; Círculo de Quintas</h2>
+          <p id="acoustics-lab-hint" class="micro-muted">Visualize a aspereza sensorial do timbre ativo (0–1200c) e molde um temperamento histórico ajustando as 11 quintas.</p>
+        </div>
+      </div>
+      <div class="micro-acoustics-grid" dir="ltr">
+        <div id="dissonance-curve-slot" class="micro-dissonance-slot"></div>
+        <div id="circle-fifths-slot" class="micro-fifths-slot"></div>
+      </div>
+      <div class="micro-mic-box" dir="ltr">
+        <div class="diss-meta-row">
+          <strong id="mic-capture-heading">Captura de Afinação pelo Microfone (YIN -&gt; .scl)</strong>
+          <span id="mic-engine-badge" class="micro-badge">idle</span>
+        </div>
+        <div class="micro-action-strip">
+          <button type="button" id="btn-mic-toggle" class="micro-btn is-primary" aria-pressed="false">Ligar Microfone</button>
+          <button type="button" id="btn-mic-set-ref" class="micro-btn">Definir Tônica (Ref)</button>
+          <button type="button" id="btn-mic-capture-note" class="micro-btn is-accent">Capturar Grau</button>
+          <button type="button" id="btn-mic-apply-scl" class="micro-btn">Gerar &amp; Aplicar .scl</button>
+          <button type="button" id="btn-mic-clear" class="micro-btn">Limpar</button>
+        </div>
+        <div class="micro-mic-live-row">
+          <span id="mic-live-readout" class="micro-stage-readout">Microfone desligado</span>
+          <div class="micro-vu-track" aria-hidden="true"><div id="mic-vu-bar" class="micro-vu-bar"></div></div>
+        </div>
+        <div id="mic-captured-list" class="micro-chip-row"></div>
+        <p id="mic-status-note" class="micro-muted"></p>
+      </div>
+    </section>
+
     <section class="micro-panel" aria-labelledby="listen-see-heading">
       <div class="micro-section-head">
         <div>
@@ -219,7 +251,7 @@
     </section>
 
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v0.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v0.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>
