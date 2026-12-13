@@ -434,6 +434,19 @@ try {
   assert.equal(wave12.diagItemsCount, 4, 'Diagnostico deve exibir 4 cartoes de telemetria local');
   console.log('  ✓ Fase 8 v1.2.0: N-EDO/Razões -> .scl, Drone Modal e Diagnóstico (4 cartões) validados');
 
+
+  // Fase 9 v1.3.0: Presets de Razoes & Caderno de Sessao
+  const wave13 = await evalJs(`(() => {
+    document.getElementById('btn-ratio-just5')?.click();
+    const sessionLogChips = document.querySelectorAll('#session-log-slot .micro-badge').length;
+    const ratiosVal = document.getElementById('inp-ratios-scl')?.value || '';
+    return { sessionLogChips, ratiosVal };
+  })()`);
+
+  assert.ok(wave13.sessionLogChips >= 1, 'Caderno de Sessao deve registrar eventos');
+  assert.ok(wave13.ratiosVal.includes('5/4'), 'Preset Justa 5-Limit deve preencher 5/4');
+  console.log('  ✓ Fase 9 v1.3.0: Presets de Razões e Caderno de Sessão (' + wave13.sessionLogChips + ' registros) validados');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

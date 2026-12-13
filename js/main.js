@@ -81,7 +81,8 @@ import {
 } from './theory/teacherAndSheets.js';
 import { renderPrintableSheetView } from './ui/printableSheetView.js';
 import { buildStudentSessionReport } from './theory/studentSessionReport.js';
-import { buildCustomEdoSclText, buildRatiosSclText } from './theory/edoAndRatiosGenerator.js';
+import { RATIO_PRESETS, buildCustomEdoSclText, buildRatiosSclText } from './theory/edoAndRatiosGenerator.js';
+import { SessionPracticeLog } from './theory/sessionPracticeLog.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { isAudioWorkletCapable } from './audio/workletPitchBridge.js';
 import { renderStudioDiagnosticsView } from './ui/studioDiagnosticsView.js';
@@ -172,6 +173,8 @@ const bleBridge = new BleMidiBridge();
 const micCapturer = new MicTuningCapturer();
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
+const sessionLog = new SessionPracticeLog(30);
+sessionLog.record('init', 'Sayr MicroLab v1.3.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -1081,6 +1084,22 @@ function getDroneTargetHz() {
   return { rHz, fHz };
 }
 
+
+function renderSessionPracticeLog() {
+  const c = getMicroCopy(state.lang);
+  const slot = document.getElementById('session-log-slot');
+  if (!slot) return;
+  if (!sessionLog.entries.length) {
+    slot.replaceChildren(mkEl('span', 'micro-muted', c.sessionLogEmpty));
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  for (const item of sessionLog.entries.slice(0, 8)) {
+    frag.append(mkEl('span', 'micro-badge', item.ts + ' · ' + item.kind + ': ' + item.detail));
+  }
+  slot.replaceChildren(frag);
+}
+
 function renderParityAndDiagnostics() {
   const c = getMicroCopy(state.lang);
   const btnDrone = document.getElementById('btn-toggle-drone');
@@ -1272,6 +1291,11 @@ function renderAll() {
   setText('lbl-ratios-input', c.lblRatiosInput);
   setText('btn-apply-ratios', c.btnApplyRatios);
   setText('diag-heading', c.diagHeading);
+  setText('btn-ratio-just5', c.ratioPresetJust5);
+  setText('btn-ratio-harm8', c.ratioPresetHarm8);
+  setText('btn-ratio-pyth', c.ratioPresetPyth);
+  setText('session-log-heading', c.sessionLogHeading);
+  setText('btn-clear-session-log', c.btnClearSessionLog);
   const asgInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-assignment-title'));
   if (asgInp) asgInp.placeholder = c.inpAssignmentPlaceholder;
   const stuInp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-student-name'));
@@ -1446,6 +1470,7 @@ function renderAll() {
   renderAcousticsLab();
   renderTeacherAndSheetSection();
   renderParityAndDiagnostics();
+  renderSessionPracticeLog();
   renderMicCapturePanel();
   if (state.dronePlaying) { const df = getDroneTargetHz(); modalDrone.updateFrequencies(df.rHz, df.fHz); }
   renderListenSeePanel();
@@ -2052,6 +2077,30 @@ function bindEvents() {
       recomputeTuningTable();
       renderAll();
     }
+  });
+
+  const applyRatioPreset = (presetKey) => {
+    const inp = /** @type {HTMLInputElement | null} */ (document.getElementById('inp-ratios-scl'));
+    const txt = RATIO_PRESETS[presetKey] || RATIO_PRESETS.just_major_5limit;
+    if (inp) inp.value = txt;
+    const parsed = parseScalaScl(buildRatiosSclText(txt, presetKey));
+    if (parsed.ok) {
+      state.customScl = parsed;
+      state.scalaLabel = presetKey;
+      state.compareEqual12Tet = false;
+      sessionLog.record('ratios', presetKey);
+      recomputeTuningTable();
+      renderAll();
+    }
+  };
+
+  document.getElementById('btn-ratio-just5')?.addEventListener('click', () => applyRatioPreset('just_major_5limit'));
+  document.getElementById('btn-ratio-harm8')?.addEventListener('click', () => applyRatioPreset('harmonic_series_8'));
+  document.getElementById('btn-ratio-pyth')?.addEventListener('click', () => applyRatioPreset('pythagorean_diatonic'));
+
+  document.getElementById('btn-clear-session-log')?.addEventListener('click', () => {
+    sessionLog.clear();
+    renderSessionPracticeLog();
   });
 
   document.getElementById('btn-apply-ratios')?.addEventListener('click', () => {

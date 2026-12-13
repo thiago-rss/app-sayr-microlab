@@ -26,6 +26,7 @@ const jsFiles = [
   'js/theory/teacherAndSheets.js',
   'js/theory/studentSessionReport.js',
   'js/theory/edoAndRatiosGenerator.js',
+  'js/theory/sessionPracticeLog.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -44,7 +45,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.2.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.3.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -354,6 +355,21 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   drone.stop();
   assert.equal(drone.playing, false);
   console.log('  ✓ Fase 8 v1.2.0 (Gerador N-EDO/Razões -> .scl e Drone Modal) validada');
+}
+
+
+// 17. Caderno de Sessao e Presets de Razoes (v1.3.0)
+{
+  const logMod = await import(new URL('../js/theory/sessionPracticeLog.js', import.meta.url).href);
+  const sLog = new logMod.SessionPracticeLog(5);
+  sLog.record('a', 'one');
+  sLog.record('b', 'two');
+  sLog.record('c', 'three');
+  assert.equal(sLog.entries.length, 3);
+  assert.equal(sLog.entries[0].kind, 'c');
+  sLog.clear();
+  assert.equal(sLog.entries.length, 0);
+  console.log('  ✓ Fase 9 v1.3.0 (Caderno de Sessão e presets de razões) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');
