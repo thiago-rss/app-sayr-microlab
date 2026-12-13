@@ -7,6 +7,13 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    compAll: 'Todos',
+    compStageScales: 'Palco & Escalas',
+    compAcoustics: 'Acústica & A/B',
+    compPracticeSrs: 'Treino & SRS',
+    compGuidesTeacher: 'Guias & Professor',
+    compLiveMidi: 'Ao Vivo & MIDI',
+    compScalaStudio: 'Scala & Estúdio',
     btnTapTempo: 'Tap Tempo',
     btnSpeedTrainerOff: 'Speed Trainer: OFF',
     btnSpeedTrainerOn: 'Speed Trainer: ATIVO',
@@ -257,9 +264,16 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.10.1 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v2.0.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    compAll: 'All',
+    compStageScales: 'Stage & Scales',
+    compAcoustics: 'Acoustics & A/B',
+    compPracticeSrs: 'Drill & SRS',
+    compGuidesTeacher: 'Guides & Teacher',
+    compLiveMidi: 'Live & MIDI',
+    compScalaStudio: 'Scala & Studio',
     btnTapTempo: 'Tap Tempo',
     btnSpeedTrainerOff: 'Speed Trainer: OFF',
     btnSpeedTrainerOn: 'Speed Trainer: ON',
@@ -510,9 +524,16 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.10.1 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v2.0.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    compAll: 'Todos',
+    compStageScales: 'Escenario y Escalas',
+    compAcoustics: 'Acústica y A/B',
+    compPracticeSrs: 'Práctica y SRS',
+    compGuidesTeacher: 'Guías y Profesor',
+    compLiveMidi: 'En Vivo y MIDI',
+    compScalaStudio: 'Scala y Estudio',
     btnTapTempo: 'Tap Tempo',
     btnSpeedTrainerOff: 'Speed Trainer: OFF',
     btnSpeedTrainerOn: 'Speed Trainer: ACTIVO',
@@ -763,9 +784,16 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.10.1 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v2.0.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    compAll: 'Tous',
+    compStageScales: 'Scène & Gammes',
+    compAcoustics: 'Acoustique & A/B',
+    compPracticeSrs: 'Exercice & SRS',
+    compGuidesTeacher: 'Guides & Professeur',
+    compLiveMidi: 'Live & MIDI',
+    compScalaStudio: 'Scala & Studio',
     btnTapTempo: 'Tap Tempo',
     btnSpeedTrainerOff: 'Speed Trainer : OFF',
     btnSpeedTrainerOn: 'Speed Trainer : ACTIF',
@@ -1016,9 +1044,16 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.10.1 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v2.0.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    compAll: 'الكل',
+    compStageScales: 'المنصة والسلالم',
+    compAcoustics: 'الصوتيات وA/B',
+    compPracticeSrs: 'التدريب وSRS',
+    compGuidesTeacher: 'الأدلة والمعلم',
+    compLiveMidi: 'مباشر وMIDI',
+    compScalaStudio: 'سكالا والاستوديو',
     btnTapTempo: 'نقر الإيقاع (Tap)',
     btnSpeedTrainerOff: 'مدرب السرعة: متوقف',
     btnSpeedTrainerOn: 'مدرب السرعة: نشط',
@@ -1269,9 +1304,16 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.10.1 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v2.0.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    compAll: 'Tümü',
+    compStageScales: 'Sahne & Diziler',
+    compAcoustics: 'Akustik & A/B',
+    compPracticeSrs: 'Çalışma & SRS',
+    compGuidesTeacher: 'Rehber & Öğretmen',
+    compLiveMidi: 'Canlı & MIDI',
+    compScalaStudio: 'Scala & Stüdyo',
     btnTapTempo: 'Tap Tempo',
     btnSpeedTrainerOff: 'Hız Eğitmeni: KAPALI',
     btnSpeedTrainerOn: 'Hız Eğitmeni: AÇIK',
@@ -1522,7 +1564,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.10.1 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v2.0.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

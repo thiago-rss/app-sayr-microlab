@@ -95,6 +95,7 @@ import { renderEarSrsView } from './ui/earSrsView.js';
 import { HandsFreePedalMapper } from './theory/handsFreePedal.js';
 import { TapTempoTracker, SpeedTrainerController } from './theory/rhythmSpeedTools.js';
 import { renderHandsFreePedalView } from './ui/handsFreePedalView.js';
+import { ATELIER_COMPARTMENTS, loadSavedCompartment, saveCompartmentId, applyAtelierCompartment } from './ui/atelierCompartments.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { loadSavedSignalChainState, saveSignalChainState } from './audio/audioSignalChain.js';
@@ -152,6 +153,7 @@ const state = {
   compareRefId: 'equal_12tet',
   colorblindMode: false,
   earSrsMode: true,
+  atelierCompartment: loadSavedCompartment(),
   progId: 'baroque_cadence',
   progBpm: 72,
   progPlaying: false,
@@ -203,7 +205,7 @@ let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.10.1 ready');
+sessionLog.record('init', 'Sayr MicroLab v2.0.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -1296,7 +1298,7 @@ function renderParityAndDiagnostics() {
         ? state.customScl.description
         : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
     renderStudioDiagnosticsView(diagSlot, {
-      moduleCount: 48,
+      moduleCount: 49,
       masterPresetId: state.masterFxPresetId,
       micProfileId: state.micProfileId,
       systemLabel: sysLabel,
@@ -1359,6 +1361,40 @@ function applyStageSnapshot(snap) {
   renderAll();
 }
 
+
+
+function renderAtelierDock() {
+  const c = getMicroCopy(state.lang);
+  const labels = {
+    all: c.compAll,
+    stage_scales: c.compStageScales,
+    acoustics_compare: c.compAcoustics,
+    practice_srs: c.compPracticeSrs,
+    guides_teacher: c.compGuidesTeacher,
+    live_midi: c.compLiveMidi,
+    scala_studio: c.compScalaStudio
+  };
+  const dock = document.getElementById('atelier-dock-bar');
+  if (dock) {
+    const frag = document.createDocumentFragment();
+    for (const comp of ATELIER_COMPARTMENTS) {
+      const active = state.atelierCompartment === comp.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'atelier-dock-btn' + (active ? ' is-active' : '');
+      btn.dataset.atelierComp = comp.id;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.textContent = labels[comp.id] || comp.id;
+      btn.addEventListener('click', () => {
+        state.atelierCompartment = saveCompartmentId(comp.id);
+        renderAtelierDock();
+      });
+      frag.append(btn);
+    }
+    dock.replaceChildren(frag);
+  }
+  applyAtelierCompartment(document, state.atelierCompartment);
+}
 
 function renderHandsFreePedalPanel() {
   const c = getMicroCopy(state.lang);
@@ -1496,6 +1532,7 @@ function renderAcousticsLab() {
   renderSystemComparatorPanel();
   renderStageSetlistPanel();
   renderHandsFreePedalPanel();
+  renderAtelierDock();
         },
         onAdjustFifth: (idx, delta) => {
           state.fifthsPresetId = 'custom';
@@ -3106,6 +3143,16 @@ function bindEvents() {
           sessionLog.record('PedalKey', bound.actionId + ':' + bound.binding.keyCode);
           renderHandsFreePedalPanel();
           renderSessionPracticeLog();
+          return;
+        }
+      }
+      if (ev.altKey && !ev.ctrlKey && !ev.metaKey && /^Digit[1-6]$/.test(ev.code)) {
+        const idx = Number(ev.code.replace('Digit', ''));
+        const targetComp = ATELIER_COMPARTMENTS[idx];
+        if (targetComp) {
+          ev.preventDefault();
+          state.atelierCompartment = saveCompartmentId(targetComp.id);
+          renderAtelierDock();
           return;
         }
       }

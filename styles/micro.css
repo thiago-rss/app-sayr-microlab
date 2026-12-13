@@ -667,6 +667,7 @@ html, body {
 }
 
 /* Fase 2 Onda 2A — Modo Zen, Paleta de Comandos & Grade Isomorfica */
+body.is-zen .atelier-dock-bar,
 body.is-zen .micro-control-bar,
 body.is-zen #theme-drawer,
 body.is-zen .micro-footer,
@@ -1661,4 +1662,37 @@ body.is-zen .zen-stage-hud {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px dashed var(--micro-border);
+}
+
+/* v2.0.0 Atelier Edition — Dock de Compartimentos & Destaque do Palco */
+.atelier-dock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--micro-radius);
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface);
+}
+
+.atelier-dock-btn {
+  padding: 6px 12px;
+  border-radius: var(--micro-btn-radius);
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface-2);
+  color: var(--micro-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.atelier-dock-btn.is-active {
+  background: var(--micro-accent);
+  color: var(--micro-accent-fg);
+  border-color: var(--micro-accent);
+}
+
+.atelier-comp-hidden {
+  display: none !important;
 }

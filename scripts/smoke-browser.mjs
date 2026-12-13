@@ -639,6 +639,20 @@ try {
   assert.equal(wave110.learnedF7 && wave110.learnTriggered, true, 'Modo Learn do Pedal deve capturar F7 via teclado/BT');
   console.log('  ✓ Fase 16 v1.10.0: Mapeador de Pedal (6 ações + Learn F7) e Tap Tempo / Speed Trainer validados');
 
+
+  // v2.0.0 Atelier Edition: Dock de Compartimentos alternaveis
+  const wave200 = await evalJs(`(() => {
+    const dockBtns = document.querySelectorAll('#atelier-dock-bar .atelier-dock-btn').length;
+    document.querySelector('[data-atelier-comp="acoustics_compare"]')?.click();
+    const beatHidden = document.querySelector('section[aria-labelledby="beating-heading"]')?.classList.contains('atelier-comp-hidden');
+    const progHidden = document.querySelector('section[aria-labelledby="prog-heading"]')?.classList.contains('atelier-comp-hidden');
+    document.querySelector('[data-atelier-comp="stage_scales"]')?.click();
+    return { dockBtns, beatShown: !beatHidden, progHidden };
+  })()`);
+  assert.equal(wave200.dockBtns, 7, 'Dock Atelier deve exibir 7 compartimentos (incl. Todos)');
+  assert.equal(wave200.beatShown && wave200.progHidden, true, 'Alternar compartimento deve mostrar Acustica e ocultar Progressoes');
+  console.log('  ✓ v2.0.0 Atelier Edition: Dock de Compartimentos (' + wave200.dockBtns + ' abas) validado');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));

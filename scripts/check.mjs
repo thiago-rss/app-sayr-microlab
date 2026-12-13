@@ -55,11 +55,12 @@ const jsFiles = [
   'js/ui/phraseTrailView.js',
   'js/ui/earSrsView.js',
   'js/ui/handsFreePedalView.js',
+  'js/ui/atelierCompartments.js',
   'js/ui/studioHelpModalView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.10.1 — Integrity Check ===');
+console.log('=== Sayr MicroLab v2.0.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -534,7 +535,7 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
 }
 
 
-// 24. Fase 16 v1.10.1: Mapeador de Pedal Maos-Livres (MIDI CC/PC + BT/Teclado) + Tap Tempo & Speed Trainer
+// 24. Fase 16 v2.0.0: Mapeador de Pedal Maos-Livres (MIDI CC/PC + BT/Teclado) + Tap Tempo & Speed Trainer
 {
   const pedalMod = await import(new URL('../js/theory/handsFreePedal.js', import.meta.url).href);
   const spdMod = await import(new URL('../js/theory/rhythmSpeedTools.js', import.meta.url).href);
@@ -560,7 +561,7 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
   assert.equal(st.advanceCycle(80), 86);
   assert.equal(st.advanceCycle(86), 90);
   assert.equal(st.advanceCycle(90), 90);
-  console.log('  ✓ Fase 16 v1.10.1 (Pedal MIDI CC/PC + BT/Teclado + Tap Tempo & Speed Trainer) validada');
+  console.log('  ✓ Fase 16 v2.0.0 (Pedal MIDI CC/PC + BT/Teclado + Tap Tempo & Speed Trainer) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');
