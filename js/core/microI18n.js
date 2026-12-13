@@ -7,6 +7,17 @@ export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
 export const MICRO_I18N = Object.freeze({
   pt: {
+    trailHeading: 'Rastro Vivo (4 Nós) & Diagnóstico por Grau',
+    btnTrailClear: 'Limpar Rastro',
+    btnTrailExportJson: 'Exportar JSON',
+    btnTrailExportCsv: 'Exportar CSV',
+    trailEmpty: 'Aguardando notas do palco ou microfone...',
+    trailSamplesLbl: 'Amostras',
+    trailAvgErrLbl: 'Média |c|',
+    trailNoStats: 'Sem histórico por grau ainda.',
+    tendLocked: 'Cravada',
+    tendSharp: 'Alta +',
+    tendFlat: 'Baixa -',
     btnStudioGuide: 'Manual (?)',
     setlistHeading: 'Setlist de Palco (Snapshots · PageDown / PageUp)',
     setlistHint: 'Salve o estado atual para aula ou recital e navegue sem mãos via pedal Bluetooth (PageDown / PageUp / Alt+Setas).',
@@ -219,9 +230,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
+    trailHeading: 'Live Phrase Trail (4 Nodes) & Degree Diagnostics',
+    btnTrailClear: 'Clear Trail',
+    btnTrailExportJson: 'Export JSON',
+    btnTrailExportCsv: 'Export CSV',
+    trailEmpty: 'Waiting for stage or microphone notes...',
+    trailSamplesLbl: 'Samples',
+    trailAvgErrLbl: 'Mean |c|',
+    trailNoStats: 'No degree history yet.',
+    tendLocked: 'Locked',
+    tendSharp: 'Sharp +',
+    tendFlat: 'Flat -',
     btnStudioGuide: 'Guide (?)',
     setlistHeading: 'Stage Setlist (Snapshots · PageDown / PageUp)',
     setlistHint: 'Capture the current studio setup for class or recital and step hands-free with Bluetooth pedals (PageDown / PageUp / Alt+Arrows).',
@@ -434,9 +456,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
+    trailHeading: 'Rastro Vivo (4 Nodos) y Diagnóstico por Grado',
+    btnTrailClear: 'Limpiar Rastro',
+    btnTrailExportJson: 'Exportar JSON',
+    btnTrailExportCsv: 'Exportar CSV',
+    trailEmpty: 'Esperando notas del escenario o micrófono...',
+    trailSamplesLbl: 'Muestras',
+    trailAvgErrLbl: 'Media |c|',
+    trailNoStats: 'Sin historial por grado aún.',
+    tendLocked: 'Clavada',
+    tendSharp: 'Alta +',
+    tendFlat: 'Baja -',
     btnStudioGuide: 'Manual (?)',
     setlistHeading: 'Setlist de Escenario (Snapshots · PageDown / PageUp)',
     setlistHint: 'Guarda la configuración actual para clase o concierto y navega sin manos con pedal Bluetooth (PageDown / PageUp / Alt+Flechas).',
@@ -649,9 +682,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
+    trailHeading: 'Trace Vive (4 Nœuds) & Diagnostic par Degré',
+    btnTrailClear: 'Effacer Trace',
+    btnTrailExportJson: 'Exporter JSON',
+    btnTrailExportCsv: 'Exporter CSV',
+    trailEmpty: 'En attente de notes scène ou micro...',
+    trailSamplesLbl: 'Échantillons',
+    trailAvgErrLbl: 'Moyenne |c|',
+    trailNoStats: 'Aucun historique par degré.',
+    tendLocked: 'Juste',
+    tendSharp: 'Haute +',
+    tendFlat: 'Basse -',
     btnStudioGuide: 'Manuel (?)',
     setlistHeading: 'Setlist de Scène (Snapshots · PageDown / PageUp)',
     setlistHint: 'Capturez la configuration active pour un cours ou un concert et naviguez à la pédale Bluetooth (PageDown / PageUp / Alt+Flèches).',
@@ -864,9 +908,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
+    trailHeading: 'أثر العزف الحي (4 عقد) وتشخيص الدرجات',
+    btnTrailClear: 'مسح الأثر',
+    btnTrailExportJson: 'تصدير JSON',
+    btnTrailExportCsv: 'تصدير CSV',
+    trailEmpty: 'بانتظار عزف المسرح أو الميكروفون...',
+    trailSamplesLbl: 'عينات',
+    trailAvgErrLbl: 'متوسط |سنت|',
+    trailNoStats: 'لا يوجد سجل للدرجات بعد.',
+    tendLocked: 'مضبوطة',
+    tendSharp: 'مرتفعة +',
+    tendFlat: 'منخفضة -',
     btnStudioGuide: 'الدليل (?)',
     setlistHeading: 'قائمة المسرح (لقطات · PageDown / PageUp)',
     setlistHint: 'احفظ الإعداد الحالي للدرس أو الحفل وتنقل عبر دواسة بلوتوث (PageDown / PageUp / Alt+الأسهم).',
@@ -1079,9 +1134,20 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
+    trailHeading: 'Canlı İfade İzi (4 Düğüm) ve Derece Tanısı',
+    btnTrailClear: 'İzi Temizle',
+    btnTrailExportJson: 'JSON Dışa Aktar',
+    btnTrailExportCsv: 'CSV Dışa Aktar',
+    trailEmpty: 'Sahne veya mikrofon notaları bekleniyor...',
+    trailSamplesLbl: 'Örnek',
+    trailAvgErrLbl: 'Ort. |s|',
+    trailNoStats: 'Henüz derece geçmişi yok.',
+    tendLocked: 'Tam',
+    tendSharp: 'Tiz +',
+    tendFlat: 'Pes -',
     btnStudioGuide: 'Kılavuz (?)',
     setlistHeading: 'Sahne Setlisti (Anlık Görüntüler · PageDown / PageUp)',
     setlistHint: 'Aktif kurulumu ders veya konser için kaydedin ve Bluetooth pedal (PageDown / PageUp / Alt+Oklar) ile gezinin.',
@@ -1294,7 +1360,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v1.7.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v1.8.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

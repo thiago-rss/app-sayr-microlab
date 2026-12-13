@@ -1557,3 +1557,38 @@ body.is-zen .zen-stage-hud {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 11px;
 }
+
+/* Fase 14 v1.8.0 — Rastro Vivo (4 Nos) & Diagnostico de Precisao por Grau */
+.trail-nodes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.trail-node-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: calc(var(--micro-radius) - 4px);
+  border: 1px solid var(--micro-border);
+  background: var(--micro-surface-2);
+  font-size: 12px;
+}
+
+.trail-node-chip.is-mic {
+  border-color: var(--micro-accent);
+}
+
+.trail-deg-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-colorblind="1"] .trail-deg-badge.is-sharp {
+  border-style: double;
+}
+
+:root[data-colorblind="1"] .trail-deg-badge.is-flat {
+  border-style: dashed;
+}

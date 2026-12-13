@@ -88,6 +88,8 @@ import { renderSystemComparatorView } from './ui/systemComparatorView.js';
 import { StageSetlistStore } from './theory/stageSetlist.js';
 import { renderStageSetlistView } from './ui/stageSetlistView.js';
 import { StudioHelpModalController } from './ui/studioHelpModalView.js';
+import { PhraseTrailTracker } from './theory/phraseTrailDiagnostics.js';
+import { renderPhraseTrailAndDiagnostics } from './ui/phraseTrailView.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
 import { loadSavedSignalChainState, saveSignalChainState } from './audio/audioSignalChain.js';
@@ -185,12 +187,13 @@ const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
 const micCapturer = new MicTuningCapturer();
 const stageSetlist = new StageSetlistStore();
+const phraseTrail = new PhraseTrailTracker(4, 4500);
 /** @type {StudioHelpModalController | null} */
 let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v1.7.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v1.8.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -348,6 +351,7 @@ function applyVoiceOn(midi, stepIndex, freqHz, velocity, readoutTxt) {
   if (typeof stepIndex === 'number') state.activeStepIndices.add(stepIndex);
   const shapedVel = applyVelocityCurve(velocity, state.velocityCurve);
   synth.noteOn(midi, freqHz, shapedVel);
+  phraseTrail.pushEvent({ source: 'stage', freqHz });
   velocity = shapedVel;
   if (state.mpeThruEnabled && midiMpeBridge.connected && midiMpeBridge.selectedOutputId) {
     midiMpeBridge.sendNoteFreq(freqHz, { durationSec: 0.9, velocity, refA4Hz: state.a4Hz });
@@ -1005,6 +1009,27 @@ function renderMicCapturePanel() {
   if (selProf && selProf.value !== state.micProfileId) selProf.value = state.micProfileId;
   const selPres = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-mic-preset'));
   if (selPres && selPres.value !== state.micPresetId) selPres.value = state.micPresetId;
+
+  const trailHead = document.getElementById('trail-heading');
+  if (trailHead) trailHead.textContent = c.trailHeading;
+  const btnTrClear = document.getElementById('btn-trail-clear');
+  if (btnTrClear) btnTrClear.textContent = c.btnTrailClear;
+  const btnTrJson = document.getElementById('btn-trail-export-json');
+  if (btnTrJson) btnTrJson.textContent = c.btnTrailExportJson;
+  const btnTrCsv = document.getElementById('btn-trail-export-csv');
+  if (btnTrCsv) btnTrCsv.textContent = c.btnTrailExportCsv;
+
+  const trailSlot = document.getElementById('phrase-trail-slot');
+  const diagSlot = document.getElementById('phrase-diag-slot');
+  if (trailSlot && diagSlot) {
+    phraseTrail.prune();
+    renderPhraseTrailAndDiagnostics(
+      trailSlot,
+      diagSlot,
+      { nodes: phraseTrail.nodes, summary: phraseTrail.summarizeByDegree() },
+      c
+    );
+  }
   const btnToggle = document.getElementById('btn-mic-toggle');
   if (btnToggle) {
     btnToggle.textContent = state.micActive ? c.micBtnStop : c.micBtnStart;
@@ -1086,6 +1111,12 @@ async function toggleMicCapture() {
         state.micLastNote = r.noteName;
         state.micLastCents = r.centsFrom12Tet;
         state.micEngine = r.engine;
+        phraseTrail.pushEvent({
+          source: 'mic',
+          noteName: r.noteName,
+          freqHz: r.freqHz,
+          centsOffset: r.centsFrom12Tet
+        });
         renderMicCapturePanel();
       }
     });
@@ -1171,7 +1202,7 @@ function renderParityAndDiagnostics() {
         ? state.customScl.description
         : (state.lang === 'pt' ? temp.namePt : temp.nameEn);
     renderStudioDiagnosticsView(diagSlot, {
-      moduleCount: 41,
+      moduleCount: 43,
       masterPresetId: state.masterFxPresetId,
       micProfileId: state.micProfileId,
       systemLabel: sysLabel,
@@ -2411,6 +2442,19 @@ function bindEvents() {
 
   document.getElementById('btn-studio-guide')?.addEventListener('click', () => {
     helpModal?.open('manual');
+  });
+
+  document.getElementById('btn-trail-clear')?.addEventListener('click', () => {
+    phraseTrail.clear();
+    renderMicCapturePanel();
+  });
+
+  document.getElementById('btn-trail-export-json')?.addEventListener('click', () => {
+    triggerFileDownload('microlab-phrase-diagnostics.json', phraseTrail.exportJson(), 'application/json');
+  });
+
+  document.getElementById('btn-trail-export-csv')?.addEventListener('click', () => {
+    triggerFileDownload('microlab-phrase-diagnostics.csv', phraseTrail.exportCsv(), 'text/csv');
   });
 
   document.getElementById('btn-setlist-capture')?.addEventListener('click', () => {

@@ -31,6 +31,7 @@ const jsFiles = [
   'js/theory/sessionPracticeLog.js',
   'js/theory/systemComparator.js',
   'js/theory/stageSetlist.js',
+  'js/theory/phraseTrailDiagnostics.js',
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/midiMpeBridge.js',
@@ -48,11 +49,12 @@ const jsFiles = [
   'js/ui/studioDiagnosticsView.js',
   'js/ui/systemComparatorView.js',
   'js/ui/stageSetlistView.js',
+  'js/ui/phraseTrailView.js',
   'js/ui/studioHelpModalView.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v1.7.0 — Integrity Check ===');
+console.log('=== Sayr MicroLab v1.8.0 — Integrity Check ===');
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
   assert.ok(fs.existsSync(full), 'Arquivo ausente: ' + rel);
@@ -472,6 +474,25 @@ console.log('  ✓ Exportadores (.scl/.kbm/.mid/.sayrpack anti-pollution) e Guia
     assert.equal(doc.tour.length, 4, 'Onboarding deve ter 4 passos em ' + lang);
   }
   console.log('  ✓ Fase 13 v1.7.0 (Setlist de Palco + Manual 8 Cap. + Atalhos + Onboarding nos 6 idiomas) validada');
+}
+
+
+// 22. Fase 14 v1.8.0: Rastro Vivo de Fraseado (4 Nos com TTL) + Diagnostico por Grau
+{
+  const ptMod = await import(new URL('../js/theory/phraseTrailDiagnostics.js', import.meta.url).href);
+  const tracker = new ptMod.PhraseTrailTracker(4, 2000);
+  tracker.pushEvent({ source: 'stage', freqHz: 440, centsOffset: 0, nowMs: 1000 });
+  tracker.pushEvent({ source: 'mic', noteName: 'A', freqHz: 443, centsOffset: 11.8, nowMs: 1200 });
+  tracker.pushEvent({ source: 'stage', freqHz: 261.63, centsOffset: 0, nowMs: 1400 });
+  tracker.pushEvent({ source: 'stage', freqHz: 329.63, centsOffset: -13.7, nowMs: 1600 });
+  tracker.pushEvent({ source: 'stage', freqHz: 392.0, centsOffset: 2.0, nowMs: 1800 });
+  assert.equal(tracker.nodes.length, 4, 'Deve manter no maximo 4 nos ativos');
+  tracker.prune(3500);
+  assert.ok(tracker.nodes.length < 4, 'Deve expirar nos antigos apos TTL');
+  const sum = tracker.summarizeByDegree();
+  assert.ok(sum.totalSamples === 5 && sum.degrees.length >= 2);
+  assert.ok(tracker.exportCsv().startsWith('Note,Samples,AvgAbsCents,Tendency'));
+  console.log('  ✓ Fase 14 v1.8.0 (Rastro Vivo 4 nós com TTL e Diagnóstico por Grau) validada');
 }
 
 console.log('\n✅ Todos os testes de integridade do Sayr MicroLab passaram!');

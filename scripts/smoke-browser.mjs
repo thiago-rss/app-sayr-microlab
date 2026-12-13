@@ -559,6 +559,29 @@ try {
   assert.equal(wave17.tourAdvanced, true, 'Tutorial Guiado deve avancar para o passo 2/4');
   console.log('  ✓ Fase 13 v1.7.0: Setlist de Palco (' + wave17.setlistRows + ' snapshots + PageDown + HUD Zen), Manual (8 cap.), Atalhos e Onboarding validados');
 
+
+  // Fase 14 v1.8.0: Rastro Vivo de Fraseado (4 Nos) + Diagnostico por Grau
+  const wave18 = await evalJs(`(() => {
+    const keys = document.querySelectorAll('#keyboard-stage .micro-key-white, #keyboard-stage .micro-key-black, #keyboard-stage .key-iso');
+    for (let i = 0; i < Math.min(5, keys.length); i += 1) {
+      keys[i].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 10 + i }));
+    }
+    const chips = document.querySelectorAll('#phrase-trail-slot .trail-node-chip').length;
+    const diagTxt = document.getElementById('phrase-diag-slot')?.textContent || '';
+    document.getElementById('btn-trail-clear')?.click();
+    const afterClearChips = document.querySelectorAll('#phrase-trail-slot .trail-node-chip').length;
+    return {
+      chips,
+      hasSamples: diagTxt.includes('5'),
+      afterClearChips
+    };
+  })()`);
+
+  assert.equal(wave18.chips, 4, 'Rastro Vivo deve limitar a 4 nos ativos');
+  assert.equal(wave18.hasSamples, true, 'Diagnostico por grau deve contabilizar as 5 amostras');
+  assert.equal(wave18.afterClearChips, 0, 'Botao Limpar Rastro deve zerar os nos visiveis');
+  console.log('  ✓ Fase 14 v1.8.0: Rastro Vivo (4 nós) e Diagnóstico por Grau validados no DOM');
+
   // Mobile 390×844 sem overflow horizontal
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await new Promise((r) => setTimeout(r, 300));
