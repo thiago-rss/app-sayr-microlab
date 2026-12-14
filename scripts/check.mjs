@@ -15,9 +15,12 @@ const jsFiles = [
   'js/core/themeGraphics.js',
   'js/core/v4I18n.js',
   'js/core/svgIcons.js',
+  'js/core/qwertyProfiles.js',
+  'js/core/qwertyMapper.js',
   'js/core/sisterStudioLinks.js',
   'js/security/securityGuard.js',
   'js/theory/scalaKbm.js',
+  'js/theory/temperamentCatalogV4.js',
   'js/theory/modalityCatalog.js',
   'js/theory/harmonicField.js',
   'js/theory/acousticsEngineV4.js',
@@ -36,6 +39,7 @@ const jsFiles = [
   'js/audio/worklets/yinPitchWorklet.js',
   'js/ui/audioCalibrationPanel.js',
   'js/views/concertKeyboardView.js',
+  'js/views/qwertyLegendView.js',
   'js/views/headerAndPopoversView.js',
   'js/views/commandCapsuleView.js',
   'js/views/bottomDockAndDossierView.js',
@@ -45,7 +49,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v4.4.1 (Marco 3 Completo) — Integrity Check ===');
+console.log('=== Sayr MicroLab v4.6.0 (Marco 3 Completo) — Integrity Check ===');
 
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
@@ -125,4 +129,29 @@ assert.equal(dec.rootPc, 2);
 assert.equal(dec.a4Hz, 432);
 console.log('  ✓ Motores Marco 1–3 (Teoria, Acustica, Estudo SRS, Exporters .scl/.kbm/.mid/.sayrpack anti-XSS & #s=...) validados');
 
-console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v4.4.1 passaram!');
+const qw = await import('file://' + path.join(ROOT, 'js/core/qwertyMapper.js'));
+assert.equal(qw.QWERTY_LAYOUTS.length, 4, 'Devem existir 4 modos de mapeamento QWERTY');
+const mPiano = qw.buildActiveQwertyMap({ qwertyLayout: 'piano_2row', startMidi: 48, a4Hz: 440, tuningTable: tblMeantone }, 'piano12');
+assert.equal(mPiano.byCode.size, 24, 'Piano 2 fileiras deve mapear 24 teclas');
+const mLin24 = qw.buildActiveQwertyMap({ qwertyLayout: 'auto', startMidi: 48, a4Hz: 440, tuningTable: tblMeantone }, 'tet24');
+assert.equal(mLin24.effectiveLayout, 'linear_4row', 'Auto em 24-TET deve resolver para linear_4row');
+assert.equal(mLin24.byCode.size, 36, 'Continuo 4 fileiras deve mapear 36 passos microtonais');
+const mIso = qw.buildActiveQwertyMap({ qwertyLayout: 'harmonic_isomorphic', startMidi: 48, a4Hz: 440, tuningTable: tblMeantone }, 'piano12');
+assert.equal(mIso.byCode.size, 36, 'Isomorfico deve mapear 36 teclas');
+console.log('  ✓ Motor QWERTY v4.6.0 (Auto, Piano 24t, Continuo 36p e Isomorfico em 12/24/32-TET) validado');
+
+const tCat = await import('file://' + path.join(ROOT, 'js/theory/temperamentCatalogV4.js'));
+const qp = await import('file://' + path.join(ROOT, 'js/core/qwertyProfiles.js'));
+assert.ok(tCat.MICROLAB_TEMPERAMENTS.some((t) => t.id === 'edo_32tet'), 'Catalogo deve oferecer temperamento 32-TET');
+assert.equal(qw.resolveEffectiveKeyboardModel({ keyboardModel: 'auto', temperamentId: 'edo_32tet' }), 'tet32', 'Auto + 32-TET deve resolver teclado para tet32');
+assert.equal(qw.resolveEffectiveQwertyLayout({ qwertyLayout: 'auto', keyboardModel: 'auto', temperamentId: 'edo_32tet' }), 'linear_4row', 'Auto + 32-TET deve resolver QWERTY para linear_4row');
+const customP = qp.createCustomProfile({ name: 'Meu Perfil', model: 'tet24', baseBindings: { KeyA: 7, KeyS: 14 } });
+const customMap = qw.buildActiveQwertyMap({ qwertyLayout: 'custom:' + customP.id, customQwertyProfiles: [customP], startMidi: 48, a4Hz: 440, tuningTable: tblMeantone }, 'tet24');
+assert.equal(customMap.byCode.get('KeyA')?.payload?.stepIndex, 7, 'Perfil customizado deve mapear KeyA -> step 7 em 24-TET');
+assert.equal(customMap.labelByStepKey.get('24:14'), 'S', 'Perfil customizado deve projetar dica S na tecla 24:14');
+const impBad = qp.importCustomProfileJson('{"__proto__":{"polluted":true},"name":"X","bindings":{"KeyZ":0}}');
+assert.equal(impBad.ok, true);
+assert.equal(({}).polluted, undefined, 'Importacao de perfil QWERTY deve bloquear prototype pollution');
+console.log('  ✓ v4.6.0 (Temperamento 32-TET, Auto-Sync 24/32-TET & Perfis Customizados QWERTY anti-XSS) validado');
+
+console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v4.6.0 passaram!');

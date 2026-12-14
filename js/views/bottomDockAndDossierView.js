@@ -5,7 +5,8 @@
  */
 import { createSvgIcon } from '../core/svgIcons.js';
 import { getCopy } from '../core/v4I18n.js';
-import { NOTE_NAMES_12, findNearestJustRatio, getTemperamentById } from '../theory/scalaKbm.js';
+import { NOTE_NAMES_12, findNearestJustRatio } from '../theory/scalaKbm.js';
+import { getTemperamentMeta } from '../theory/temperamentCatalogV4.js';
 import { INTERVAL_LABELS_12, getModalityScaleById, getModalityChordById, resolveHighlightPcs } from '../theory/modalityCatalog.js';
 import { buildHarmonicField } from '../theory/harmonicField.js';
 import { getWolfInfo } from '../state/store.js';
@@ -49,7 +50,7 @@ export function mountBottomDock({ getState, setState, actions }) {
     const baseMidi = Math.max(36, Math.min(72, state.startMidi + root));
     const scale = getModalityScaleById(state.modalityScaleId);
     const chord = getModalityChordById(state.modalityChordId);
-    const temp = getTemperamentById(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
+    const temp = getTemperamentMeta(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
     const wolf = getWolfInfo();
 
     const isChord = state.modalityTab === 'chords';
@@ -227,7 +228,7 @@ export function mountBottomDock({ getState, setState, actions }) {
       tabsWrap.append(b);
     }
 
-    const temp = getTemperamentById(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
+    const temp = getTemperamentMeta(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
     const sc = getModalityScaleById(state.modalityScaleId);
     const rootName = NOTE_NAMES_12[state.rootPc] || 'C';
     const summaryText = (isPt ? temp.namePt : temp.nameEn).split('(')[0].replace('1/4-Coma', '1/4').trim()
@@ -276,6 +277,12 @@ export function mountBottomDock({ getState, setState, actions }) {
     susBtn.type = 'button';
     susBtn.addEventListener('click', () => actions.toggleSustain());
 
+    const qwLegBtn = el('button', 'clarity-pill' + (state.showQwertyLegend ? ' is-active' : ''), 'QWERTY');
+    qwLegBtn.id = 'btn-clarity-qwerty';
+    qwLegBtn.type = 'button';
+    qwLegBtn.setAttribute('aria-pressed', String(Boolean(state.showQwertyLegend)));
+    qwLegBtn.addEventListener('click', () => setState({ showQwertyLegend: !state.showQwertyLegend }));
+
     // Tools dropup
     const toolsWrap = el('div', 'dock-tools-wrap');
     toolsWrap.id = 'dock-tools-wrap';
@@ -317,7 +324,7 @@ export function mountBottomDock({ getState, setState, actions }) {
     cmdBtn.type = 'button';
     cmdBtn.addEventListener('click', (ev) => { ev.stopPropagation(); setState({ openPopover: 'palette' }, { skipSave: true }); });
 
-    cFrag.append(abBtn, susBtn, toolsWrap, cmdBtn);
+    cFrag.append(abBtn, susBtn, qwLegBtn, toolsWrap, cmdBtn);
     clarity.replaceChildren(cFrag);
 
     // Sheet Body (only built when expanded for zero wasted work)

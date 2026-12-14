@@ -448,13 +448,136 @@ try {
   assert.ok(abstractKb.rxFluid >= 6 && abstractKb.rxMonolith === 0, 'Arquitetura fluid (rx=' + abstractKb.rxFluid + ') e monolith (rx=' + abstractKb.rxMonolith + ') devem mutar a geometria real das teclas SVG');
   console.log('  ✓ Suite 9 (Piano Abstrato v4.4.0): Dark/Light nativo, 2 asas (' + abstractKb.motifDark + ' -> ' + abstractKb.motifLight + '), regua inferior (' + abstractKb.rulerCount + ' marcas) e mutacao SVG fluid/monolith validados');
 
+  // 10. Mapeamento QWERTY Configuravel + Legenda Interativa do Mapeamento Ativo
+  await reloadClean(1366, 840, false);
+  const qwertyCheck = await evalJs(`(() => {
+    const hiddenInitially = Boolean(document.getElementById('qwerty-legend-dock')?.hidden);
+    document.getElementById('btn-clarity-qwerty')?.click();
+    const visibleAfterClick = !document.getElementById('qwerty-legend-dock')?.hidden;
+    const pianoKeycaps = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap').length;
+
+    // Pressionar Z deve acender o keycap correspondente com 0px de shift do teclado
+    const kbTopBefore = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyZ', bubbles: true }));
+    const zCapActive = Boolean(document.querySelector('#qwerty-legend-rows .qwerty-keycap[data-qw-code="KeyZ"]')?.classList.contains('is-active'));
+    const kbTopDuring = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyZ', bubbles: true }));
+
+    // Trocar mapeamento na legenda para linear_4row (36 keycaps) e depois isomorfico
+    const sel = document.getElementById('sel-qwerty-legend-layout');
+    if (sel) { sel.value = 'linear_4row'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    const linearKeycaps = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap').length;
+    if (sel) { sel.value = 'harmonic_isomorphic'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    const isoName = (document.getElementById('qwerty-active-layout-name')?.textContent || '').trim();
+
+    // Em Auto + 24-TET deve exibir 36 keycaps de quartos de tom
+    if (sel) { sel.value = 'auto'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
+    document.querySelector('[data-quick-kb-model="tet24"]')?.click();
+    const hasQwSelectInPopover = Boolean(document.getElementById('sel-qwerty-layout') && document.getElementById('btn-toggle-qwerty-legend'));
+    const tet24Keycaps = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap').length;
+    const tet24QuarterCaps = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap.is-quarter').length;
+    document.getElementById('btn-hide-qwerty-legend')?.click();
+    const hiddenAfterClose = Boolean(document.getElementById('qwerty-legend-dock')?.hidden);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    return {
+      hiddenInitially, visibleAfterClick, pianoKeycaps, zCapActive,
+      shiftPx: Math.abs(kbTopDuring - kbTopBefore),
+      linearKeycaps, isoName, hasQwSelectInPopover, tet24Keycaps, tet24QuarterCaps, hiddenAfterClose
+    };
+  })()`);
+
+  assert.equal(qwertyCheck.hiddenInitially, true, 'Legenda QWERTY nasce oculta no cold boot');
+  assert.equal(qwertyCheck.visibleAfterClick, true, 'Botao QWERTY na barra de Clareza deve exibir a legenda');
+  assert.equal(qwertyCheck.pianoKeycaps, 24, 'Layout Piano 2 fileiras deve renderizar 24 keycaps');
+  assert.equal(qwertyCheck.zCapActive, true, 'Pressionar KeyZ deve acender o keycap Z na legenda');
+  assert.ok(qwertyCheck.shiftPx < 0.5, 'Tocar com legenda QWERTY aberta nao deve deslocar o piano');
+  assert.equal(qwertyCheck.linearKeycaps, 36, 'Layout Continuo 4 fileiras deve renderizar 36 keycaps');
+  assert.ok(qwertyCheck.isoName.toLowerCase().includes('iso'), 'Legenda deve exibir nome do mapeamento isomorfico');
+  assert.equal(qwertyCheck.hasQwSelectInPopover, true, 'Popover Teclado deve oferecer seletor de mapeamento e toggle da legenda');
+  assert.equal(qwertyCheck.tet24Keycaps, 36, 'Auto em 24-TET deve ativar 36 keycaps continuos');
+  assert.equal(qwertyCheck.tet24QuarterCaps, 18, '24-TET continuo deve destacar 18 keycaps de quarto de tom');
+  assert.equal(qwertyCheck.hiddenAfterClose, true, 'Botao Ocultar deve fechar a legenda QWERTY');
+  console.log('  ✓ Suite 10 (QWERTY v4.5.0): Piano (24), Continuo (36), Isomorfico, Auto 24-TET (18 quartos de tom), destaque ao vivo e 0px shift validados');
+
+  // 11. Temperamento 32-TET + Auto-Ajuste 24/32-TET + Perfis Personalizados QWERTY (Editor & Learn)
+  await reloadClean(1366, 840, false);
+  const v460Check = await evalJs(`(() => {
+    document.getElementById('btn-clarity-qwerty')?.click();
+
+    // 1) Abrir Tuning e selecionar 32-TET -> teclado deve ir para tet32 (64) e QWERTY para linear_4row (36)
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="tuning"]')?.click();
+    const selT = document.getElementById('sel-temperament');
+    const has32Option = Boolean(selT && Array.from(selT.options).some((o) => o.value === 'edo_32tet'));
+    if (selT) { selT.value = 'edo_32tet'; selT.dispatchEvent(new Event('change', { bubbles: true })); }
+    const model32 = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
+    const keys32 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const qwCaps32 = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap').length;
+
+    // 2) Selecionar 24-TET -> teclado deve ir para tet24 (48) e QWERTY para linear_4row (36, 18 quartos de tom)
+    if (selT) { selT.value = 'arabic_24tet'; selT.dispatchEvent(new Event('change', { bubbles: true })); }
+    const model24 = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
+    const keys24 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const qwQuarters24 = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap.is-quarter').length;
+
+    // 3) Voltar para Meantone -> teclado volta para piano12 (24) e QWERTY volta para piano_2row (24)
+    if (selT) { selT.value = 'meantone_quarter'; selT.dispatchEvent(new Event('change', { bubbles: true })); }
+    const model12 = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
+    const qwCaps12 = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap').length;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    // 4) Criar perfil personalizado QWERTY, renomear, remapear KeyA via dropdown e via Learn clicando no piano
+    document.getElementById('btn-qwerty-customize')?.click();
+    const editorOpen = Boolean(document.getElementById('qwerty-editor-bar'));
+    const inpName = document.getElementById('inp-qwerty-profile-name');
+    if (inpName) { inpName.value = 'Meu Perfil Micro'; inpName.dispatchEvent(new Event('change', { bubbles: true })); }
+    const activeCustomName = (document.getElementById('qwerty-active-layout-name')?.textContent || '').trim();
+
+    document.querySelector('#qwerty-legend-rows .qwerty-keycap[data-qw-code="KeyA"]')?.click();
+    const selStep = document.getElementById('sel-qwerty-edit-step');
+    if (selStep) { selStep.value = '7'; selStep.dispatchEvent(new Event('change', { bubbles: true })); }
+    const keyANoteAfterSelect = (document.querySelector('#qwerty-legend-rows .qwerty-keycap[data-qw-code="KeyA"] .qw-cap-note')?.textContent || '').trim();
+
+    // Learn clicando na tecla MIDI 52 (E3, step 4) do piano
+    document.querySelector('#keyboard-stage rect[data-midi="52"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const keyANoteAfterLearn = (document.querySelector('#qwerty-legend-rows .qwerty-keycap[data-qw-code="KeyA"] .qw-cap-note')?.textContent || '').trim();
+
+    // Excluir perfil customizado e confirmar retorno ao padrao
+    document.getElementById('btn-qwerty-delete-profile')?.click();
+    const editorClosedAfterDelete = !document.getElementById('qwerty-editor-bar');
+
+    return {
+      has32Option, model32, keys32, qwCaps32,
+      model24, keys24, qwQuarters24,
+      model12, qwCaps12,
+      editorOpen, activeCustomName, keyANoteAfterSelect, keyANoteAfterLearn, editorClosedAfterDelete
+    };
+  })()`);
+
+  assert.equal(v460Check.has32Option, true, 'Menu Temperamento deve conter 32-TET');
+  assert.equal(v460Check.model32, 'tet32', 'Selecionar 32-TET deve ajustar teclado para tet32');
+  assert.equal(v460Check.keys32, 64, 'Teclado 32-TET deve renderizar 64 teclas');
+  assert.equal(v460Check.qwCaps32, 36, 'Selecionar 32-TET deve ajustar QWERTY para 36 passos continuos');
+  assert.equal(v460Check.model24, 'tet24', 'Selecionar 24-TET deve ajustar teclado para tet24');
+  assert.equal(v460Check.keys24, 48, 'Teclado 24-TET deve renderizar 48 teclas');
+  assert.equal(v460Check.qwQuarters24, 18, 'Selecionar 24-TET deve ajustar QWERTY com 18 quartos de tom');
+  assert.equal(v460Check.model12, 'piano12', 'Voltar para Meantone deve restaurar teclado piano12');
+  assert.equal(v460Check.qwCaps12, 24, 'Voltar para Meantone deve restaurar QWERTY piano 24 teclas');
+  assert.equal(v460Check.editorOpen, true, 'Botao Personalizar deve abrir editor de perfil QWERTY');
+  assert.equal(v460Check.activeCustomName, 'Meu Perfil Micro', 'Renomear perfil deve atualizar o titulo da legenda');
+  assert.ok(v460Check.keyANoteAfterSelect.startsWith('G'), 'KeyA mapeada para step 7 deve mostrar nota G, atual=' + v460Check.keyANoteAfterSelect);
+  assert.ok(v460Check.keyANoteAfterLearn.startsWith('E'), 'Learn clicando em E3 no piano deve mapear KeyA para E, atual=' + v460Check.keyANoteAfterLearn);
+  assert.equal(v460Check.editorClosedAfterDelete, true, 'Excluir perfil customizado deve fechar editor e restaurar Auto');
+  console.log('  ✓ Suite 11 (v4.6.0): 32-TET no menu, Auto-Sync 24/32-TET e Perfis Personalizados QWERTY (Editar + Learn no Piano + Excluir) validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.4.1 (Piano Abstrato + Legenda 0px Shift) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.6.0 (32-TET + Auto-Sync + Perfis QWERTY Customizados) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');

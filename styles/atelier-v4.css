@@ -1354,3 +1354,230 @@ html[data-shape="faceted"] .stage-leg-swatch { border-radius: 1px; transform: ro
   .stage-legend-items { justify-content: center; gap: 8px 12px; }
   .stage-legend-bar .stage-live-readout { max-width: 100%; justify-content: center; }
 }
+
+/* ==========================================================================
+ * v4.5.0 — Legenda Interativa do Mapeamento QWERTY (16 Temas x 4 Arquiteturas)
+ * ========================================================================== */
+.qwerty-legend-dock {
+  width: 100%;
+  max-width: 1040px;
+  margin: 4px auto 0;
+  padding: 10px 14px 12px;
+  border-radius: var(--radius-card);
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--specular);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qwerty-leg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qwerty-leg-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.qwerty-leg-badge {
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent-gold);
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+}
+.qwerty-leg-name {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.qwerty-leg-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qwerty-leg-select {
+  padding: 4px 10px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-elevated) 84%, transparent);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+}
+.qwerty-leg-shortcuts {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+.qwerty-leg-close {
+  padding: 4px 10px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qwerty-leg-close:hover { color: var(--text-primary); border-color: var(--accent-gold); }
+
+.qwerty-leg-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.qwerty-leg-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.qwerty-leg-row.is-upper-black,
+.qwerty-leg-row.is-lower-black {
+  opacity: 0.96;
+}
+
+.qwerty-keycap {
+  min-width: 54px;
+  padding: 5px 7px;
+  border-radius: calc(var(--radius-card) * 0.45);
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-elevated) 72%, transparent);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  cursor: pointer;
+  transition: transform 90ms ease, border-color 110ms ease, background-color 110ms ease;
+}
+html[data-shape="monolith"] .qwerty-keycap { border-radius: 2px; }
+html[data-shape="faceted"] .qwerty-keycap { border-radius: 4px; }
+.qwerty-keycap:hover { border-color: var(--accent-gold); transform: translateY(-1px); }
+.qwerty-keycap.is-in-scale { border-color: var(--border-soft); }
+.qwerty-keycap.is-root {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, #8f2228 28%, var(--bg-elevated));
+}
+.qwerty-keycap.is-chord {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 18%, var(--bg-elevated));
+}
+.qwerty-keycap.is-quarter {
+  border-color: color-mix(in srgb, var(--accent-micro) 58%, var(--hairline));
+  background: color-mix(in srgb, var(--accent-micro) 14%, var(--bg-elevated));
+}
+.qwerty-keycap.is-active {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  transform: translateY(1px);
+}
+.qwerty-keycap.is-active .qw-cap-key,
+.qwerty-keycap.is-active .qw-cap-note {
+  color: var(--accent-fg);
+}
+
+.qw-cap-key {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.qw-cap-note {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  line-height: 1.1;
+}
+
+@media (max-width: 768px) {
+  .qwerty-leg-shortcuts { display: none; }
+  .qwerty-keycap { min-width: 44px; padding: 4px 5px; }
+}
+
+/* ==========================================================================
+ * v4.6.0 — Editor de Perfis Personalizados QWERTY (16 Temas x 4 Arquiteturas)
+ * ========================================================================== */
+.qwerty-leg-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--bg-elevated) 75%, transparent);
+  color: var(--text-primary);
+  font-size: 0.71rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qwerty-leg-btn:hover, .qwerty-leg-btn.is-active {
+  border-color: var(--accent-gold);
+  background: color-mix(in srgb, var(--accent-gold) 18%, var(--bg-elevated));
+}
+.qwerty-leg-btn.is-danger { color: var(--status-danger); border-color: color-mix(in srgb, var(--status-danger) 42%, var(--hairline)); }
+
+.qwerty-editor-bar {
+  padding: 9px 11px;
+  border-radius: calc(var(--radius-card) * 0.7);
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.qwerty-ed-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.qwerty-ed-input {
+  min-width: 170px;
+  flex: 1;
+  max-width: 260px;
+  padding: 4px 10px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.qwerty-ed-tag {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-soft);
+  background: color-mix(in srgb, var(--accent-gold) 12%, transparent);
+}
+.qwerty-ed-hint {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-inline-start: auto;
+}
+.qwerty-keycap.is-unbound {
+  opacity: 0.48;
+  border-style: dashed;
+}
+.qwerty-keycap.is-edit-selected {
+  opacity: 1;
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-gold) 45%, transparent);
+}

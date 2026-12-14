@@ -7,23 +7,22 @@
 import { getThemeById } from '../core/themes.js';
 import { createThemeMotifGroup } from '../core/themeGraphics.js';
 import { getModalityScaleById, getModalityChordById, resolveHighlightPcs, INTERVAL_LABELS_12 } from '../theory/modalityCatalog.js';
+import {
+  QUARTER_NAMES_24,
+  buildActiveQwertyMap,
+  buildMicroStepPayload,
+  resolveEffectiveKeyboardModel
+} from '../core/qwertyMapper.js';
+
+export { resolveEffectiveKeyboardModel, buildMicroStepPayload };
+
+export function getQwertyPayloadForCode(code, state) {
+  const map = buildActiveQwertyMap(state, resolveEffectiveKeyboardModel(state));
+  return map.byCode.get(code)?.payload || null;
+}
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
-
-const QUARTER_NAMES_24 = Object.freeze([
-  'C', 'C½#', 'C#', 'D½b', 'D', 'D½#', 'Eb', 'E½b', 'E', 'E½#', 'F', 'F½#',
-  'F#', 'G½b', 'G', 'G½#', 'Ab', 'A½b', 'A', 'A½#', 'Bb', 'B½b', 'B', 'B½#'
-]);
-
-const QWERTY_24_CODES = Object.freeze([
-  ['KeyZ', 'Z'], ['KeyS', 'S'], ['KeyX', 'X'], ['KeyD', 'D'],
-  ['KeyC', 'C'], ['KeyV', 'V'], ['KeyG', 'G'], ['KeyB', 'B'],
-  ['KeyH', 'H'], ['KeyN', 'N'], ['KeyJ', 'J'], ['KeyM', 'M'],
-  ['KeyQ', 'Q'], ['Digit2', '2'], ['KeyW', 'W'], ['Digit3', '3'],
-  ['KeyE', 'E'], ['KeyR', 'R'], ['Digit5', '5'], ['KeyT', 'T'],
-  ['Digit6', '6'], ['KeyY', 'Y'], ['Digit7', '7'], ['KeyU', 'U']
-]);
 
 function parseHexRgb(hex) {
   const s = String(hex || '').trim().replace(/^#/, '');
@@ -116,73 +115,6 @@ function resolveAbstractPalette(state) {
     rubyStops: [['0%', '#b02e34'], ['55%', '#7e1a21'], ['100%', '#4c0d12']],
     obsStops: [['0%', mixHex(elev, text, 0.06)], ['60%', mixHex(bg, '#050403', 0.38)], ['100%', '#080605']],
     actStops: [['0%', mixHex(gold, '#ffffff', 0.24)], ['55%', gold], ['100%', mixHex(gold, '#4e2e06', 0.32)]]
-  };
-}
-
-export function resolveEffectiveKeyboardModel(state) {
-  const pref = state?.keyboardModel || 'auto';
-  if (pref === 'piano12' || pref === 'tet24' || pref === 'tet32') return pref;
-  if (state?.compareEqual12Tet) return 'piano12';
-  const sclDeg = Number(state?.customScl?.degreeCount || 0);
-  const edoN = Number(state?.customEdoN || 0);
-  if (sclDeg === 32 || edoN === 32) return 'tet32';
-  if (sclDeg === 24 || edoN === 24 || state?.temperamentId === 'arabic_24tet') return 'tet24';
-  const sc = getModalityScaleById(state?.modalityScaleId);
-  if (sc && sc.family === 'maqam' && sc.orientalCents && Object.keys(sc.orientalCents).length > 0) return 'tet24';
-  return 'piano12';
-}
-
-export function getQwertyPayloadForCode(code, state) {
-  const idx = QWERTY_24_CODES.findIndex((x) => x[0] === code);
-  if (idx < 0) return null;
-  const startMidi = Number(state.startMidi) || 48;
-  const model = resolveEffectiveKeyboardModel(state);
-  if (model === 'piano12') {
-    const midi = Math.max(24, Math.min(108, startMidi + idx));
-    const entry = state.tuningTable?.[midi];
-    if (!entry || !entry.mapped) return null;
-    return {
-      model: 'piano12',
-      midi,
-      voiceKey: midi,
-      stepKey: '',
-      freqHz: entry.freqHz,
-      noteName: entry.noteName,
-      centsFrom12Tet: entry.centsFrom12Tet
-    };
-  }
-  const stepsPerOct = model === 'tet32' ? 32 : 24;
-  return buildMicroStepPayload(idx, stepsPerOct, state);
-}
-
-export function buildMicroStepPayload(stepIdx, stepsPerOct, state) {
-  const startMidi = Number(state.startMidi) || 48;
-  const a4Hz = Number(state.a4Hz) || 440;
-  const ft = Number(state.fineTuneCents) || 0;
-  const stepCents = 1200 / stepsPerOct;
-  const centsFromStart = stepIdx * stepCents;
-  const startHz = a4Hz * Math.pow(2, (startMidi - 69) / 12) * Math.pow(2, ft / 1200);
-  const freqHz = Number((startHz * Math.pow(2, centsFromStart / 1200)).toFixed(4));
-  const exactMidi = startMidi + centsFromStart / 100;
-  const nearestMidi = Math.max(0, Math.min(127, Math.round(exactMidi)));
-  const eqNearestHz = a4Hz * Math.pow(2, (nearestMidi - 69) / 12);
-  const centsFrom12Tet = Number((1200 * Math.log2(freqHz / eqNearestHz)).toFixed(1));
-  const voiceKey = Number(exactMidi.toFixed(3));
-  const octNum = Math.floor(nearestMidi / 12) - 1;
-  const modStep = ((stepIdx % stepsPerOct) + stepsPerOct) % stepsPerOct;
-  const noteName = stepsPerOct === 24
-    ? (QUARTER_NAMES_24[modStep] + octNum)
-    : ('32#' + modStep);
-  return {
-    model: stepsPerOct === 32 ? 'tet32' : 'tet24',
-    midi: nearestMidi,
-    voiceKey,
-    stepKey: stepsPerOct + ':' + stepIdx,
-    stepIndex: stepIdx,
-    modStep,
-    freqHz,
-    noteName,
-    centsFrom12Tet
   };
 }
 
@@ -430,8 +362,8 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
     11: 312, 13: 360, 15: 396, 17: 444, 19: 480, 21: 528, 23: 588
   };
 
-  const hintByStep = new Map();
-  if (state.pcKeyboardEnabled) QWERTY_24_CODES.forEach(([, lbl], i) => hintByStep.set(i, lbl));
+  const qMap = state.pcKeyboardEnabled ? buildActiveQwertyMap(state, 'tet24') : null;
+  const hintFor24 = (sk) => (qMap ? (qMap.labelByStepKey.get(sk) || '') : '');
 
   for (let oct = 0; oct < octaves; oct += 1) {
     WHITE_Q_IN_OCT.forEach((qInOct, wIdxInOct) => {
@@ -475,7 +407,7 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
         sub.textContent = labelMode === 'hz' ? String(Math.round(payload.freqHz)) : fmtCents(payload.centsFrom12Tet);
         svg.append(sub);
       }
-      const hTxt = hintByStep.get(stepIdx);
+      const hTxt = hintFor24(payload.stepKey);
       if (hTxt) {
         const h = mkSvg('text', { x: cx, y: keyY + 205, class: 'kb-lbl-hint' });
         h.textContent = hTxt;
@@ -542,6 +474,12 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
       svg.append(rect);
       svg.append(mkSvg('rect', { x: x + 2.5, y: keyY + 2.5, width: qW - 5, height: qH - 13, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbQuarterTop)', stroke: pal.micro, 'stroke-opacity': '0.32', 'stroke-width': '0.7', 'pointer-events': 'none' }));
 
+      const qHint = hintFor24(payload.stepKey);
+      if (qHint) {
+        const qh = mkSvg('text', { x: cx, y: keyY + 15, class: 'kb-lbl-hint is-black' });
+        qh.textContent = qHint;
+        svg.append(qh);
+      }
       if (isRoot || isIn) {
         appendAbstractMedallion(svg, { cx, cy: keyY + 55, r: 8.6, isRoot, isChord, isMicro: true, isBlack: true, txt: '½', pal, arch });
       } else if (labelMode !== 'clean') {
@@ -561,6 +499,8 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
 function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp }) {
   const octaves = Math.max(1, Math.min(2, Math.round((Number(state.keyCount) || 24) / 12)));
   const totalCols = octaves * 16;
+  const qMap32 = state.pcKeyboardEnabled ? buildActiveQwertyMap(state, 'tet32') : null;
+  const hintFor32 = (sk) => (qMap32 ? (qMap32.labelByStepKey.get(sk) || '') : '');
   const labelMode = state.keyLabelMode || 'note_cents';
   const rootStep32 = Math.round(((Number(state.rootPc) || 0) % 12) * (32 / 12)) % 32;
 
@@ -623,6 +563,12 @@ function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
       sub.textContent = labelMode === 'hz' ? String(Math.round(payload.freqHz)) : (Math.round(mod32 * 37.5) + 'c');
       svg.append(sub);
     }
+    const h32L = hintFor32(payload.stepKey);
+    if (h32L) {
+      const hh = mkSvg('text', { x: cx, y: keyY + 206, class: 'kb-lbl-hint' });
+      hh.textContent = h32L;
+      svg.append(hh);
+    }
     if (col % 2 === 0) {
       const rTick = mkSvg('text', { x: cx, y: totalH - 6, class: 'kb-ruler-tick' + (isRoot ? ' is-root' : '') });
       rTick.textContent = '#' + mod32;
@@ -649,6 +595,12 @@ function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
     svg.append(rect);
     svg.append(mkSvg('rect', { x: x + 3, y: keyY + 3, width: upW - 6, height: upH - 16, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbBlkTopGrad)', stroke: pal.micro, 'stroke-opacity': '0.24', 'stroke-width': '0.7', 'pointer-events': 'none' }));
 
+    const h32U = hintFor32(payload.stepKey);
+    if (h32U) {
+      const hu = mkSvg('text', { x: cx, y: keyY + 16, class: 'kb-lbl-hint is-black' });
+      hu.textContent = h32U;
+      svg.append(hu);
+    }
     if (isRoot) {
       appendAbstractMedallion(svg, { cx, cy: keyY + 72, r: octaves === 1 ? 12 : 9, isRoot: true, isChord: false, isMicro: false, isBlack: true, txt: String(mod32), pal, arch });
     } else if (labelMode !== 'clean') {
@@ -694,8 +646,8 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
     if (sc.steps12.length < 12) scalePcs = resolveHighlightPcs(rootPc, sc.steps12);
   }
 
-  const hintByMidi = new Map();
-  if (state.pcKeyboardEnabled) QWERTY_24_CODES.forEach(([, lbl], off) => hintByMidi.set(startMidi + off, lbl));
+  const qMap12 = state.pcKeyboardEnabled ? buildActiveQwertyMap(state, 'piano12') : null;
+  const hintByMidi = qMap12 ? qMap12.labelByMidi : new Map();
 
   const whites = [], blacks = [];
   let whiteIdx = 0;

@@ -4,7 +4,9 @@
  */
 import { THEMES, ARCHITECTURES, applyStudioThemeToDom, getThemeById, loadSavedThemePalette, saveThemePalette } from '../core/themes.js';
 import { VALID_LANGS } from '../core/v4I18n.js';
-import { HISTORICAL_TEMPERAMENTS, buildMidiTuningTable, getTemperamentById } from '../theory/scalaKbm.js';
+import { buildMidiTuningTable, getTemperamentById } from '../theory/scalaKbm.js';
+import { MICROLAB_TEMPERAMENTS } from '../theory/temperamentCatalogV4.js';
+import { isCustomLayoutId, loadCustomQwertyProfiles } from '../core/qwertyProfiles.js';
 import { getModalityScaleById, buildOrientalOffsetsForScale } from '../theory/modalityCatalog.js';
 import { decodeSessionHashV4 } from '../theory/exportersV4.js';
 
@@ -33,7 +35,9 @@ function savePrefs(st) {
       rootPc: st.rootPc,
       a4Hz: st.a4Hz,
       timbre: st.timbre,
-      keyboardModel: st.keyboardModel
+      keyboardModel: st.keyboardModel,
+      qwertyLayout: st.qwertyLayout,
+      showQwertyLegend: st.showQwertyLegend
     }));
   } catch {}
 }
@@ -44,7 +48,10 @@ const merged = { ...saved, ...hashPatch };
 const initThemeId = THEMES.some((t) => t.id === merged.themeId) ? merged.themeId : (loadSavedThemePalette('dark') || 'damascus_oud');
 const initArchId = ARCHITECTURES.some((a) => a.id === merged.archId) ? merged.archId : 'fluid';
 const initLang = VALID_LANGS.includes(merged.lang) ? merged.lang : 'pt';
-const initTemp = HISTORICAL_TEMPERAMENTS.some((t) => t.id === merged.temperamentId) ? merged.temperamentId : 'meantone_quarter';
+const initTemp = MICROLAB_TEMPERAMENTS.some((t) => t.id === merged.temperamentId) ? merged.temperamentId : 'meantone_quarter';
+const initProfiles = loadCustomQwertyProfiles();
+const validSavedQw = ['auto', 'piano_2row', 'linear_4row', 'harmonic_isomorphic'].includes(merged.qwertyLayout)
+  || (isCustomLayoutId(merged.qwertyLayout) && initProfiles.some((p) => ('custom:' + p.id) === merged.qwertyLayout));
 
 /** @type {any} */
 const state = {
@@ -73,6 +80,11 @@ const state = {
   keyboardModel: ['auto', 'piano12', 'tet24', 'tet32'].includes(merged.keyboardModel) ? merged.keyboardModel : 'auto',
   keyLabelMode: 'note_cents',
   pcKeyboardEnabled: true,
+  qwertyLayout: validSavedQw ? merged.qwertyLayout : 'auto',
+  showQwertyLegend: Boolean(merged.showQwertyLegend),
+  customQwertyProfiles: initProfiles,
+  qwertyEditorOpen: false,
+  selectedQwertyEditCode: 'KeyZ',
 
   timbre: saved.timbre || 'grand_piano',
   masterVolume: 0.85,
@@ -130,8 +142,8 @@ export function recomputeTuningTable() {
   let tbl;
   if (!state.compareEqual12Tet && state.customScl && state.customScl.ok) {
     tbl = buildMidiTuningTable({ scl: state.customScl, a4Hz: state.a4Hz, rootPc: state.rootPc });
-  } else if (!state.compareEqual12Tet && Number(state.customEdoN) >= 5 && Number(state.customEdoN) <= 72) {
-    const edo = Number(state.customEdoN);
+  } else if (!state.compareEqual12Tet && ((Number(state.customEdoN) >= 5 && Number(state.customEdoN) <= 72) || state.temperamentId === 'edo_32tet')) {
+    const edo = (Number(state.customEdoN) >= 5 && Number(state.customEdoN) <= 72) ? Number(state.customEdoN) : 32;
     const baseEq = buildMidiTuningTable({ temperamentId: 'equal_12tet', a4Hz: state.a4Hz, rootPc: state.rootPc });
     const refMidi = 60 + state.rootPc;
     const refHz = baseEq[refMidi]?.freqHz || 261.6256;
@@ -257,6 +269,13 @@ export function setState(patch, opts = {}) {
     state.customEdoN = 0;
     state.customScl = null;
     state.customSclLabel = '';
+    // Auto-ajuste imediato do teclado e do padrao QWERTY para 24-TET, 32-TET ou retorno a 12-TET
+    if (!patch.keyboardModel) {
+      state.keyboardModel = 'auto';
+    }
+    if (!patch.qwertyLayout && !isCustomLayoutId(state.qwertyLayout)) {
+      state.qwertyLayout = 'auto';
+    }
   }
   if (patch.temperamentId || patch.rootPc !== undefined || patch.a4Hz !== undefined || patch.fineTuneCents !== undefined || patch.compareEqual12Tet !== undefined || patch.modalityScaleId || patch.customCircleOffsets !== undefined || patch.customEdoN !== undefined || patch.customScl !== undefined || patch.orientalOffsets) {
     recomputeTuningTable();

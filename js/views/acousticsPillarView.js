@@ -3,7 +3,8 @@
  * acousticsPillarView.js — Pilar 2: Astrolabio 360 & Laboratorio Acustico (Sayr MicroLab v4.1.0)
  * 4 sub-abas focadas · 100% DOM API (zero innerHTML, zero emojis)
  */
-import { HISTORICAL_TEMPERAMENTS, NOTE_NAMES_12, getTemperamentById } from '../theory/scalaKbm.js';
+import { HISTORICAL_TEMPERAMENTS, NOTE_NAMES_12 } from '../theory/scalaKbm.js';
+import { getTemperamentMeta } from '../theory/temperamentCatalogV4.js';
 import { getModalityScaleById } from '../theory/modalityCatalog.js';
 import {
   CIRCLE_FIFTHS_PRESETS,
@@ -344,7 +345,7 @@ export function renderAcousticsPillar({ state, setState, actions }) {
     layout.append(left, right);
     frag.append(layout);
   } else if (sub === 'comparator') {
-    const tempA = getTemperamentById(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
+    const tempA = getTemperamentMeta(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
     const labelA = state.customCircleLabel || (isPt ? tempA.namePt : tempA.nameEn);
     const comp = compareTwoSystems({
       labelA,

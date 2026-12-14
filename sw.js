@@ -1,5 +1,5 @@
-// sw-rev: 2026-12-14-v4.4.1-marco3-complete-theory-hub
-const CACHE_NAME = 'sayr-microlab-v4.4.1';
+// sw-rev: 2026-12-14-v4.6.0-marco3-complete-theory-hub
+const CACHE_NAME = 'sayr-microlab-v4.6.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,9 +12,12 @@ const CORE_ASSETS = [
   './js/core/themeGraphics.js',
   './js/core/v4I18n.js',
   './js/core/svgIcons.js',
+  './js/core/qwertyProfiles.js',
+  './js/core/qwertyMapper.js',
   './js/core/sisterStudioLinks.js',
   './js/security/securityGuard.js',
   './js/theory/scalaKbm.js',
+  './js/theory/temperamentCatalogV4.js',
   './js/theory/modalityCatalog.js',
   './js/theory/harmonicField.js',
   './js/theory/acousticsEngineV4.js',
@@ -33,6 +36,7 @@ const CORE_ASSETS = [
   './js/audio/worklets/yinPitchWorklet.js',
   './js/ui/audioCalibrationPanel.js',
   './js/views/concertKeyboardView.js',
+  './js/views/qwertyLegendView.js',
   './js/views/headerAndPopoversView.js',
   './js/views/commandCapsuleView.js',
   './js/views/bottomDockAndDossierView.js',

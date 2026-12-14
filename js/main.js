@@ -19,6 +19,20 @@ import { renderConcertKeyboard, syncActiveKeyboardKeys, getQwertyPayloadForCode 
 import { mountHeaderAndPopovers } from './views/headerAndPopoversView.js';
 import { mountCommandCapsule } from './views/commandCapsuleView.js';
 import { mountBottomDock } from './views/bottomDockAndDossierView.js';
+import { renderQwertyLegendDock, syncActiveQwertyKeycaps } from './views/qwertyLegendView.js';
+import { buildActiveQwertyMap, buildStepPayloadForModel, resolveEffectiveKeyboardModel } from './core/qwertyMapper.js';
+import {
+  VALID_PHYSICAL_CODES,
+  createCustomProfile,
+  deleteCustomProfile,
+  exportCustomProfileJson,
+  getCustomProfileIdFromLayout,
+  importCustomProfileJson,
+  isCustomLayoutId,
+  renameCustomProfile,
+  saveCustomQwertyProfiles,
+  setProfileKeyBinding
+} from './core/qwertyProfiles.js';
 
 const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
@@ -117,6 +131,7 @@ function playPayloadDown(payload, vel = 0.8) {
     try { midiMpeBridge.sendNoteFreq(freqHz, { durationSec: 0.9, velocity: vel, refA4Hz: st.a4Hz }); } catch {}
   }
   syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
+  syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), st.activeMidis, st.activeStepKeys);
   const c = Math.round(Number(payload.centsFrom12Tet) || 0);
   const cTxt = c === 0 ? '0c' : (c > 0 ? '+' : '') + c + 'c';
   updateReadout((payload.noteName || '') + '  ·  ' + freqHz.toFixed(2) + ' Hz  ·  ' + cTxt);
@@ -135,6 +150,7 @@ function playPayloadUp(payload) {
       st.activeMidis.delete(payload.midi);
     }
     syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
+  syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), st.activeMidis, st.activeStepKeys);
     if (st.activeMidis.size === 0 && st.activeStepKeys.size === 0) updateReadout('');
   }
 }
@@ -263,7 +279,92 @@ const actions = {
   },
   applyEdo(n) {
     const edo = Math.max(5, Math.min(72, Math.round(Number(n) || 12)));
-    setState({ compareEqual12Tet: false, customCircleOffsets: null, customCircleLabel: '', customScl: null, customSclLabel: '', customEdoN: edo }, { skipSave: true });
+    const st = getState();
+    const patch = {
+      compareEqual12Tet: false,
+      customCircleOffsets: null,
+      customCircleLabel: '',
+      customScl: null,
+      customSclLabel: '',
+      customEdoN: edo
+    };
+    if (edo === 24 || edo === 32) {
+      patch.keyboardModel = 'auto';
+      if (!isCustomLayoutId(st.qwertyLayout)) patch.qwertyLayout = 'auto';
+    }
+    setState(patch, { skipSave: true });
+  },
+  openQwertyCustomizer() {
+    const st = getState();
+    if (isCustomLayoutId(st.qwertyLayout)) {
+      setState({ showQwertyLegend: true, qwertyEditorOpen: true }, { skipSave: true });
+    } else {
+      actions.createCustomQwertyProfile();
+    }
+  },
+  createCustomQwertyProfile() {
+    const st = getState();
+    const model = resolveEffectiveKeyboardModel(st);
+    const curMap = buildActiveQwertyMap(st, model);
+    const count = (st.customQwertyProfiles || []).length + 1;
+    const isPt = st.lang === 'pt';
+    const baseName = (isPt ? 'Perfil ' : 'Profile ') + count + ' (' + (model === 'tet32' ? '32-TET' : model === 'tet24' ? '24-TET' : '12-TET') + ')';
+    const prof = createCustomProfile({ name: baseName, model, baseBindings: curMap.bindingsSnapshot });
+    if (!prof) return;
+    const nextList = saveCustomQwertyProfiles([prof, ...(st.customQwertyProfiles || [])]);
+    setState({
+      customQwertyProfiles: nextList,
+      qwertyLayout: 'custom:' + prof.id,
+      showQwertyLegend: true,
+      qwertyEditorOpen: true,
+      selectedQwertyEditCode: 'KeyZ'
+    });
+  },
+  updateCustomQwertyKey(profileId, code, stepOffset) {
+    const st = getState();
+    const nextList = saveCustomQwertyProfiles(setProfileKeyBinding(st.customQwertyProfiles || [], profileId, code, stepOffset));
+    setState({ customQwertyProfiles: nextList });
+    if (stepOffset !== null && stepOffset !== undefined) {
+      const model = resolveEffectiveKeyboardModel(getState());
+      const p = buildStepPayloadForModel(Number(stepOffset), model, getState());
+      if (p) {
+        playPayloadDown(p, 0.78);
+        setTimeout(() => playPayloadUp(p), 300);
+      }
+    }
+  },
+  renameCustomQwertyProfile(profileId, newName) {
+    const st = getState();
+    const nextList = saveCustomQwertyProfiles(renameCustomProfile(st.customQwertyProfiles || [], profileId, newName));
+    setState({ customQwertyProfiles: nextList });
+  },
+  deleteCustomQwertyProfile(profileId) {
+    const st = getState();
+    const nextList = saveCustomQwertyProfiles(deleteCustomProfile(st.customQwertyProfiles || [], profileId));
+    setState({
+      customQwertyProfiles: nextList,
+      qwertyLayout: 'auto',
+      qwertyEditorOpen: false
+    });
+  },
+  exportCustomQwertyProfile(profileId) {
+    const prof = (getState().customQwertyProfiles || []).find((p) => p.id === profileId);
+    if (!prof) return;
+    const json = exportCustomProfileJson(prof);
+    const slug = prof.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'qwerty-profile';
+    actions.downloadText('sayr-' + slug + '.json', json, 'application/json;charset=utf-8');
+  },
+  importCustomQwertyProfile(rawText) {
+    const res = importCustomProfileJson(rawText);
+    if (!res.ok || !res.profile) return;
+    const st = getState();
+    const nextList = saveCustomQwertyProfiles([res.profile, ...(st.customQwertyProfiles || [])]);
+    setState({
+      customQwertyProfiles: nextList,
+      qwertyLayout: 'custom:' + res.profile.id,
+      showQwertyLegend: true,
+      qwertyEditorOpen: true
+    });
   },
   applyCustomScl(parsedScl, label = 'Custom .scl') {
     setState({ compareEqual12Tet: false, customCircleOffsets: null, customCircleLabel: '', customEdoN: 0, customScl: parsedScl, customSclLabel: label }, { skipSave: true });
@@ -351,6 +452,7 @@ const actions = {
     getState().activeStepKeys.clear();
     getState().activeMicroNotes.clear();
     syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), getState().activeMidis, getState().activeStepKeys);
+      syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), getState().activeMidis, getState().activeStepKeys);
     updateReadout('');
     setState({ activeLessonId: '' }, { skipSave: true });
   },
@@ -414,6 +516,7 @@ const actions = {
       getState().activeStepKeys.clear();
       getState().activeMicroNotes.clear();
       syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), getState().activeMidis, getState().activeStepKeys);
+      syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), getState().activeMidis, getState().activeStepKeys);
       updateReadout('');
     }
     setState({ sustain: next });
@@ -479,6 +582,24 @@ function init() {
     renderConcertKeyboard(document.getElementById('keyboard-stage'), {
       state: st,
       wolfPcs: wolf.pcs,
+      onNoteDown: (payload) => {
+        const cur = getState();
+        if (cur.qwertyEditorOpen && cur.selectedQwertyEditCode && isCustomLayoutId(cur.qwertyLayout)) {
+          const pid = getCustomProfileIdFromLayout(cur.qwertyLayout);
+          const stepOff = payload.model === 'piano12'
+            ? Math.max(0, Number(payload.midi) - Number(cur.startMidi || 48))
+            : Number(payload.stepIndex || 0);
+          actions.updateCustomQwertyKey(pid, cur.selectedQwertyEditCode, stepOff);
+          return;
+        }
+        playPayloadDown(payload, 0.82);
+      },
+      onNoteUp: (payload) => playPayloadUp(payload)
+    });
+    renderQwertyLegendDock(document.getElementById('qwerty-legend-dock'), {
+      state: st,
+      setState,
+      actions,
       onNoteDown: (payload) => playPayloadDown(payload, 0.82),
       onNoteUp: (payload) => playPayloadUp(payload)
     });
@@ -495,6 +616,12 @@ function init() {
     const st = getState();
     if (!st.pcKeyboardEnabled || ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLTextAreaElement) return;
+    if (ev.code === 'BracketLeft') { setState({ startMidi: Math.max(24, st.startMidi - 12) }); return; }
+    if (ev.code === 'BracketRight') { setState({ startMidi: Math.min(72, st.startMidi + 12) }); return; }
+    if (ev.code === 'Backslash') { setState({ compareEqual12Tet: !st.compareEqual12Tet }); return; }
+    if (st.qwertyEditorOpen && VALID_PHYSICAL_CODES.has(ev.code)) {
+      setState({ selectedQwertyEditCode: ev.code }, { skipSave: true });
+    }
     if (heldPayloads.has(ev.code)) return;
     const payload = getQwertyPayloadForCode(ev.code, st);
     if (payload) {

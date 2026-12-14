@@ -5,11 +5,13 @@
  */
 import { createSvgIcon } from '../core/svgIcons.js';
 import { getCopy } from '../core/v4I18n.js';
-import { HISTORICAL_TEMPERAMENTS, NOTE_NAMES_12, getTemperamentById } from '../theory/scalaKbm.js';
+import { NOTE_NAMES_12 } from '../theory/scalaKbm.js';
+import { MICROLAB_TEMPERAMENTS, getTemperamentMeta } from '../theory/temperamentCatalogV4.js';
 import { MODALITY_SCALES, MODALITY_CHORDS, getModalityScaleById, getModalityChordById } from '../theory/modalityCatalog.js';
 import { PIANO_TIMBRES } from '../audio/pianoSynthEngine.js';
 import { RHYTHM_PATTERNS } from '../audio/rhythmEngine.js';
-import { resolveEffectiveKeyboardModel } from './concertKeyboardView.js';
+import { resolveEffectiveKeyboardModel } from '../core/qwertyMapper.js';
+import { populateQwertyLayoutSelect } from './qwertyLegendView.js';
 
 const TIMBRE_LABELS = {
   grand_piano: 'Grand Piano',
@@ -97,7 +99,7 @@ export function mountCommandCapsule({ getState, setState, actions }) {
       f1.append(el('span', 'cap-label', isPt ? 'Temperamento / Sistema' : 'Temperament / System'));
       const selT = /** @type {HTMLSelectElement} */ (el('select', 'cap-select'));
       selT.id = 'sel-temperament';
-      for (const t of HISTORICAL_TEMPERAMENTS) {
+      for (const t of MICROLAB_TEMPERAMENTS) {
         const opt = el('option', '', isPt ? t.namePt : t.nameEn);
         opt.value = t.id;
         if (t.id === state.temperamentId) opt.selected = true;
@@ -109,7 +111,7 @@ export function mountCommandCapsule({ getState, setState, actions }) {
 
       // Quick chips
       const qRow = el('div', 'cap-chip-row');
-      for (const [id, lbl] of [['equal_12tet', '12-TET'], ['meantone_quarter', 'Meantone 1/4'], ['werckmeister_iii', 'Werckmeister III'], ['just_5limit', 'Justa 5-Limit'], ['pythagorean', 'Pitagorico']]) {
+      for (const [id, lbl] of [['equal_12tet', '12-TET'], ['meantone_quarter', 'Meantone 1/4'], ['werckmeister_iii', 'Werckmeister III'], ['just_5limit', 'Justa 5-Limit'], ['pythagorean', 'Pitagorico'], ['arabic_24tet', '24-TET'], ['edo_32tet', '32-TET']]) {
         const b = el('button', 'cap-chip' + (state.temperamentId === id && !state.compareEqual12Tet ? ' is-active' : ''), lbl);
         b.type = 'button';
         b.addEventListener('click', () => setState({ temperamentId: id, compareEqual12Tet: false }));
@@ -362,8 +364,31 @@ export function mountCommandCapsule({ getState, setState, actions }) {
       const bPc = el('button', 'cap-chip' + (state.pcKeyboardEnabled ? ' is-active' : ''), 'QWERTY: ' + (state.pcKeyboardEnabled ? 'ON' : 'OFF'));
       bPc.type = 'button';
       bPc.addEventListener('click', () => setState({ pcKeyboardEnabled: !state.pcKeyboardEnabled }));
-      act.append(bDown, bOct, bUp, bHl, bPc);
+      const bLeg = el('button', 'cap-chip' + (state.showQwertyLegend ? ' is-active' : ''), (isPt ? 'Legenda QWERTY: ' : 'QWERTY Legend: ') + (state.showQwertyLegend ? 'ON' : 'OFF'));
+      bLeg.id = 'btn-toggle-qwerty-legend';
+      bLeg.type = 'button';
+      bLeg.setAttribute('aria-pressed', String(Boolean(state.showQwertyLegend)));
+      bLeg.addEventListener('click', () => setState({ showQwertyLegend: !state.showQwertyLegend }));
+      act.append(bDown, bOct, bUp, bHl, bPc, bLeg);
       frag.append(act);
+
+      const qwBox = el('div', 'cap-subbox');
+      const qwField = el('label', 'cap-field');
+      qwField.append(el('span', 'cap-label', isPt ? 'Mapeamento do Teclado QWERTY' : 'QWERTY Keyboard Mapping'));
+      const selQw = /** @type {HTMLSelectElement} */ (el('select', 'cap-select'));
+      selQw.id = 'sel-qwerty-layout';
+      populateQwertyLayoutSelect(selQw, state);
+      selQw.addEventListener('change', () => setState({ qwertyLayout: selQw.value }));
+      qwField.append(selQw);
+      const bEditProf = el('button', 'cap-chip', isPt ? 'Personalizar Layout QWERTY...' : 'Customize QWERTY Layout...');
+      bEditProf.id = 'btn-cap-customize-qwerty';
+      bEditProf.type = 'button';
+      bEditProf.addEventListener('click', () => {
+        setState({ openPopover: null, showQwertyLegend: true }, { skipSave: true });
+        actions.openQwertyCustomizer();
+      });
+      qwBox.append(qwField, bEditProf);
+      frag.append(qwBox);
     } else if (grp === 'sound') {
       const grid = el('div', 'cap-grid-2');
 
@@ -463,7 +488,7 @@ export function mountCommandCapsule({ getState, setState, actions }) {
     render(state) {
       const c = getCopy(state.lang);
       const isPt = state.lang === 'pt';
-      const temp = getTemperamentById(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
+      const temp = getTemperamentMeta(state.compareEqual12Tet ? 'equal_12tet' : state.temperamentId);
       const shortSys = (isPt ? temp.namePt : temp.nameEn).split('(')[0].replace('1/4-Coma', '1/4').trim();
       const rootName = NOTE_NAMES_12[state.rootPc] || 'C';
       const ft = Math.round(Number(state.fineTuneCents) || 0);

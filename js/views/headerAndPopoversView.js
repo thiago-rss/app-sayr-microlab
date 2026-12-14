@@ -8,7 +8,7 @@ import { createThemeBrandMedallionSvg, createThemeMotifBadgeSvg } from '../core/
 import { createSvgIcon } from '../core/svgIcons.js';
 import { VALID_LANGS, getCopy } from '../core/v4I18n.js';
 import { buildSisterStudioUrl } from '../core/sisterStudioLinks.js';
-import { HISTORICAL_TEMPERAMENTS } from '../theory/scalaKbm.js';
+import { MICROLAB_TEMPERAMENTS } from '../theory/temperamentCatalogV4.js';
 import { MODALITY_SCALES } from '../theory/modalityCatalog.js';
 
 function el(tag, cls, text) {
@@ -93,7 +93,7 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       { label: isPt ? 'Alternar A/B (12-TET)' : 'Toggle A/B (12-TET)', tag: 'Tuning', fn: () => setState({ compareEqual12Tet: !getState().compareEqual12Tet }) },
       { label: isPt ? 'Expandir Dossie & Campo Harmonico' : 'Open Dossier & Harmonic Field', tag: 'Theory', fn: () => setState({ activePillar: 'dossier', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Abrir Astrolabio & Acustica' : 'Open Astrolabe & Acoustics', tag: 'Acoustics', fn: () => setState({ activePillar: 'acoustics', dockExpanded: true }, { skipSave: true }) },
-      ...HISTORICAL_TEMPERAMENTS.map((t) => ({
+      ...MICROLAB_TEMPERAMENTS.map((t) => ({
         label: (isPt ? t.namePt : t.nameEn),
         tag: 'Temperament',
         fn: () => setState({ temperamentId: t.id, compareEqual12Tet: false })
