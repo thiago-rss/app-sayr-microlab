@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: pages-app-sayr-microlab
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build_and_deploy:
