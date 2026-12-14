@@ -1,68 +1,44 @@
-const CACHE_NAME = 'sayr-microlab-v3.3.0';
-
+// sw-rev: 2026-12-14-v4.2.0-marco3-complete-theory-hub
+const CACHE_NAME = 'sayr-microlab-v4.2.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/icon.svg',
-  './styles/micro.css',
-  './styles/atelier.css',
+  './styles/atelier-v4.css',
   './js/main.js',
+  './js/state/store.js',
   './js/core/themes.js',
-  './js/core/microI18n.js',
-  './js/core/urlState.js',
-  './js/core/computerKeyboard.js',
-  './js/core/sayrSyncBridge.js',
+  './js/core/themeGraphics.js',
+  './js/core/v4I18n.js',
+  './js/core/svgIcons.js',
   './js/core/sisterStudioLinks.js',
-  './js/core/microManualContent.js',
   './js/security/securityGuard.js',
   './js/theory/scalaKbm.js',
-  './js/theory/microExporters.js',
+  './js/theory/modalityCatalog.js',
+  './js/theory/harmonicField.js',
+  './js/theory/acousticsEngineV4.js',
+  './js/theory/earSrsEngineV4.js',
   './js/theory/listenSeeLessons.js',
-  './js/theory/dissonanceAndFifths.js',
-  './js/theory/progressionPlayer.js',
   './js/theory/microEarTrainer.js',
-  './js/theory/hardwarePro.js',
-  './js/theory/teacherAndSheets.js',
-  './js/theory/studentSessionReport.js',
-  './js/theory/edoAndRatiosGenerator.js',
-  './js/theory/sessionPracticeLog.js',
-  './js/theory/systemComparator.js',
-  './js/theory/stageSetlist.js',
-  './js/theory/phraseTrailDiagnostics.js',
-  './js/theory/earSpacedReview.js',
-  './js/theory/handsFreePedal.js',
-  './js/theory/rhythmSpeedTools.js',
+  './js/theory/progressionPlayer.js',
+  './js/theory/exportersV4.js',
   './js/audio/audioSignalChain.js',
   './js/audio/instrumentAudioRegistry.js',
+  './js/audio/pianoSynthEngine.js',
+  './js/audio/rhythmEngine.js',
   './js/audio/midiMpeBridge.js',
   './js/audio/bleMidiBridge.js',
   './js/audio/workletPitchBridge.js',
   './js/audio/worklets/yinPitchWorklet.js',
-  './js/audio/pianoSynthEngine.js',
-  './js/audio/micTuningCapture.js',
-  './js/audio/modalDroneEngine.js',
-  './js/ui/keyboardRenderer.js',
-  './js/ui/opticsView.js',
-  './js/ui/commandPalette.js',
-  './js/ui/acousticsLabView.js',
-  './js/ui/printableSheetView.js',
-  './js/ui/studioDiagnosticsView.js',
-  './js/ui/systemComparatorView.js',
-  './js/ui/stageSetlistView.js',
-  './js/ui/phraseTrailView.js',
-  './js/ui/earSrsView.js',
-  './js/ui/handsFreePedalView.js',
-  './js/ui/atelierCompartments.js',
-  './js/ui/atelierIcons.js',
-  './js/ui/capsuleView.js',
-  './js/ui/bottomDockView.js',
-  './js/ui/systemDossierView.js',
   './js/ui/audioCalibrationPanel.js',
-  './js/audio/rhythmEngine.js',
-  './js/theory/modalityCatalog.js',
-  './js/core/themeGraphics.js',
-  './js/ui/studioHelpModalView.js'
+  './js/views/concertKeyboardView.js',
+  './js/views/headerAndPopoversView.js',
+  './js/views/commandCapsuleView.js',
+  './js/views/bottomDockAndDossierView.js',
+  './js/views/acousticsPillarView.js',
+  './js/views/studyPillarView.js',
+  './js/views/toolsPillarView.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -79,6 +55,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
 });
-// sw-rev: 2026-12-14-v3.3.0-suite-reorg-isolated-e2e

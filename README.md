@@ -1,33 +1,18 @@
-# Sayr MicroLab (v3.3.0)
+# Sayr MicroLab v4.2.0 — Sayr Audio Labs
 
-**Microtonal Piano, Historical Temperaments, Hands-Free Pedal Mapper (MIDI CC/PC + Bluetooth/Keyboard), Tap Tempo & Speed Trainer, Spaced-Repetition (SRS) Microtonal Ear Trainer, 10-Lesson Listen & See Guide, Live Phrase Trail (4 Nodes) & Degree Diagnostics, Stage Setlist & In-App Manual/Shortcuts/Onboarding, System Comparator A vs. B (Cents & 53-TET Holdrian Commas), Plomp–Levelt Acoustics Lab, Editable Circle of Fifths, Microphone-to-Scala Capture (AudioWorklet + 11 Acoustic Profiles + Auto Noise Calibration), Master FX Rack, A/B Progression Loop Player, Live BroadcastChannel Sync, Teacher & Student .sayrpack Workflow, N-EDO/Ratios .scl Generator, Session Practice Log, Sister Studio #s=... Bridges, Modal Drone, Diagnostics, Printable Sheets & USB/BLE MIDI Studio** — parte da suíte **Sayr Audio Labs**.
+Centro de Teoria Musical, Temperamentos Históricos, Harmonia Modal e Microtonalidade da suíte **Sayr Audio Labs** — construído em arquitetura **Zero-Build ESM**, **100% offline PWA**, **CSP estrita** e **paridade estética Atelier Organic** com o *Oud Visualizer* e o *Sayr FretLab*.
 
-## Principais Recursos
+## Arquitetura & Pilares (v4.2.0)
 
-- **Pedal Mãos-Livres & Ritmo (v3.3.0):** Mapeador de Pedal configurável (**MIDI CC**, **Program Change** e **Bluetooth/Teclado** com modo *Learn* para 6 ações de palco), mais **Tap Tempo** e **Speed Trainer** progressivo no *Progression Player*.
-- **Revisão Espaçada (SRS) & 10 Lições *Ouvir & Ver* (v1.9.0):** motor SRS persistido (SM-2) acoplado ao Treinador Auditivo Microtonal com fila de intervalos pendentes, re-enfileiramento imediato de erros e taxa de retenção; expansão do Guia **Ouvir & Ver** para **10 lições interativas × 6 idiomas**.
-- **Rastro Vivo & Diagnóstico por Grau (v1.8.0):** rastro de fraseado de até 4 nós com expiração por TTL alimentado pelo palco e pelo microfone YIN, com diagnóstico de precisão por grau e exportação `.json`/`.csv`.
-- **Palco & Documentação In-App (v1.7.0):** Setlist de Palco com snapshots persistidos, exportação/importação `.json`, HUD no Modo Zen, Manual (8 capítulos), Atalhos (`?`) e Tutorial Guiado (4 passos) nos 6 idiomas.
-- **Comparador Microtonal A vs. B & Acessibilidade (v1.6.0):** comparação grau a grau com `Δ¢`, komas Holdrianos `53-TET`, exportação `.csv` e Modo Formas & Daltonismo (`data-colorblind`).
-- **Motor Universal de Áudio & Calibração (v1.5.0):** Rack Master FX real, 11 perfis acústicos, condicionadores de captura, Auto-Calibração de Ruído e botão Reativar Áudio / Panic Stop.
-- **Arquitetura & Segurança:** Zero-Build, 100% offline via PWA (`sw.js`), CSP estrita, zero `innerHTML`/`eval`, 16 paletas WCAG × 4 arquiteturas visuais e localização completa em **6 idiomas** (PT, EN, ES, FR, AR-RTL, TR).
+- **Palco de Luthieria Digital:** teclado panorâmico em marfim e ébano biselado (100% opaco) com medalhões lapidados rubi/obsidiana/ouro, chaves de região de oitava, Split Play Capsule e cápsula de comando serifada de 4 segmentos.
+- **16 Temas WCAG AA/AAA × 16 Motivos × 4 Arquiteturas (`data-shape`):** sincronizado via `sayr-core` com suporte completo a **6 idiomas (PT/EN/ES/FR/AR-RTL/TR)**.
+- **Pilar 1 — Sobre a Escala & Harmonia:** Dossiê grau-a-grau clicável (cents, barra de desvio vs. 12-TET, Hz, razão justa) + **Campo Harmônico Interativo** com análise real da 3ª e 5ª no temperamento ativo.
+- **Pilar 2 — Astrolábio & Acústica:** Astrolábio 360°, Matriz de Batimentos (Hz), Curva Plomp–Levelt, Círculo de Quintas Editável e Comparador A vs. B (Komas 53-TET + CSV).
+- **Pilar 3 — Estudo & Prática:** Guia *Ouvir & Ver* (10 lições × 6 idiomas), Treinador Auditivo Microtonal com Revisão Espaçada (SRS) e Progressões A/B em Loop.
+- **Ferramentas sob Demanda:** Maqam 24-TET (alavancas ao vivo + bancos), Scala `.scl`/`.kbm` & EDO Lab, MIDI/MPE/MTS + `audioCalibrationPanel.js` canônico, Exportadores (`.scl`, `.kbm`, `.mid`, `.sayrpack`, `#s=...`) e Prancha Imprimível.
 
-## Execução Local & Testes
+## Validação Local
 
 ```bash
-# Servir localmente em http://localhost:8084
-npm run serve
-
-# Testes de integridade (49 módulos ESM, CSP, i18n e motores)
-npm run test:integrity
-
-# Smoke test E2E em navegador headless (Desktop + Mobile + RTL + Fases 2 a 16)
-npm run test:smoke
-
-# Suíte completa
 npm run test:all
 ```
-
-## Licença
-
-MIT — consulte o arquivo `LICENSE`.
