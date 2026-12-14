@@ -101,6 +101,7 @@ await send('Page.enable');
 await send('Runtime.enable');
 
 async function reloadClean(width = 1366, height = 840, mobile = false) {
+  await evalJs('try { localStorage.clear(); sessionStorage.clear(); } catch {}');
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
   await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/' });
   for (let i = 0; i < 30; i += 1) {
@@ -108,7 +109,6 @@ async function reloadClean(width = 1366, height = 840, mobile = false) {
     const ready = await evalJs('Boolean(document.querySelector("#keyboard-stage svg rect[data-midi]"))');
     if (ready) break;
   }
-  await evalJs('try { localStorage.clear(); } catch {}');
 }
 
 try {
@@ -124,10 +124,21 @@ try {
     const keys = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
     const medallions = document.querySelectorAll('#keyboard-stage .kb-medallion').length;
     const blackOp = getComputedStyle(document.querySelector('#keyboard-stage rect.kb-key-black')).opacity;
-    const regions = document.querySelectorAll('#stage-region-brackets [data-region-midi]').length;
+    const noPivots = !document.getElementById('stage-region-brackets');
+    const legendItems = document.querySelectorAll('#stage-legend-items .stage-leg-item').length;
+    const idleReadout = (document.getElementById('stage-live-readout')?.textContent || '').trim();
+    const kbTopBefore = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyZ', bubbles: true }));
+    const kbTopDuring = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    const liveActive = Boolean(document.getElementById('stage-live-readout')?.classList.contains('is-live'));
+    const liveReadout = (document.getElementById('stage-live-readout')?.textContent || '').trim();
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyZ', bubbles: true }));
+    const kbTopAfter = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    const maxShiftPx = Math.max(Math.abs(kbTopDuring - kbTopBefore), Math.abs(kbTopAfter - kbTopBefore));
+
     const dockCollapsed = Boolean(document.getElementById('atelier-studio-deck')?.classList.contains('is-collapsed'));
     const motif = document.querySelector('#micro-medallion-slot svg[data-motif]')?.getAttribute('data-motif') || '';
-    return { headerH, cmdH, kickerSvgs, stageBg, stageRatio, keys, medallions, blackOp, regions, dockCollapsed, motif };
+    return { headerH, cmdH, kickerSvgs, stageBg, stageRatio, keys, medallions, blackOp, noPivots, legendItems, idleReadout, liveActive, liveReadout, maxShiftPx, dockCollapsed, motif };
   })()`);
 
   assert.ok(boot.headerH <= 84, 'Cabecalho deve ser aberto e leve, atual=' + Math.round(boot.headerH));
@@ -138,10 +149,15 @@ try {
   assert.equal(boot.keys, 24, 'Palco deve abrir em 2 oitavas (24 teclas)');
   assert.ok(boot.medallions >= 14, 'Teclado deve renderizar medalhoes lapidados nos graus da escala');
   assert.equal(boot.blackOp, '1', 'Teclas pretas em ebano devem ter opacidade 100%');
-  assert.equal(boot.regions, 3, '3 chaves de regiao devem flutuar acima do teclado');
+  assert.equal(boot.noPivots, true, 'Pivos de regiao acima do teclado devem ter sido substituidos pela legenda');
+  assert.ok(boot.legendItems >= 3, 'Barra de legenda deve exibir Tonica, Escala/Acorde e Microtom');
+  assert.ok(boot.idleReadout.length > 0, 'Referencia da escala/acorde deve aparecer em repouso na barra');
+  assert.equal(boot.liveActive, true, 'Acionar tecla deve ativar destaque live na referencia');
+  assert.ok(boot.liveReadout.includes('Hz'), 'Referencia live deve exibir frequencia em Hz: ' + boot.liveReadout);
+  assert.ok(boot.maxShiftPx < 0.5, 'Piano nao pode saltar verticalmente ao tocar (shift=' + boot.maxShiftPx.toFixed(2) + 'px)');
   assert.equal(boot.dockCollapsed, true, 'Dock inferior deve nascer recolhido por padrao');
   assert.ok(boot.motif.length > 0, 'Medalhao deve exibir motivo canonico');
-  console.log('  ✓ Suite 1 (Cold Boot v4.0.0): Palco livre (' + Math.round(boot.stageRatio * 100) + '% largura), ' + boot.medallions + ' medalhoes, ebano 100% opaco e Dock recolhido validados');
+  console.log('  ✓ Suite 1 (Cold Boot v4.4.1): Palco livre (' + Math.round(boot.stageRatio * 100) + '%), Legenda + Referencia Viva, 0.0px layout shift ao tocar e Dock recolhido validados');
 
   // 2. Temas (16), Claro/Escuro, 4 Arquiteturas, Menu 4 Zonas e Arabe RTL
   const themesCheck = await evalJs(`(() => {
@@ -401,13 +417,44 @@ try {
   assert.equal(microKbCheck.autoModelForArabic, 'tet24', 'Modo Auto deve ativar 24-TET automaticamente para arabic_24tet');
   console.log('  ✓ Suite 8 (Tonica & 24/32-TET): Tonica em Modalidade (' + microKbCheck.modLabelAfterD + '), 24-TET (48 teclas), 32-TET (64 teclas) e Auto validados');
 
+  // 9. Piano Abstrato Arquitetonico (16 Temas x 16 Motivos x 4 Arquiteturas no proprio SVG)
+  await reloadClean(1366, 840, false);
+  const abstractKb = await evalJs(`(() => {
+    const svgDark = document.querySelector('#keyboard-stage svg.is-abstract');
+    const schemeDark = svgDark?.getAttribute('data-kb-scheme');
+    const motifDark = svgDark?.getAttribute('data-kb-motif');
+    const wingsCount = document.querySelectorAll('#keyboard-stage .kb-wing-motif g[data-motif]').length;
+    const rulerCount = document.querySelectorAll('#keyboard-stage .kb-ruler-tick').length;
+    const rxFluid = Number(document.querySelector('#keyboard-stage rect.kb-key-white')?.getAttribute('rx') || -1);
+
+    document.getElementById('btn-toggle-themes')?.click();
+    document.querySelector('#theme-grid [data-theme-id="fez_ivory"]')?.click();
+    document.querySelector('#arch-row [data-arch="monolith"]')?.click();
+    const svgLight = document.querySelector('#keyboard-stage svg.is-abstract');
+    const schemeLight = svgLight?.getAttribute('data-kb-scheme');
+    const motifLight = svgLight?.getAttribute('data-kb-motif');
+    const rxMonolith = Number(document.querySelector('#keyboard-stage rect.kb-key-white')?.getAttribute('rx') || -1);
+    document.querySelector('#arch-row [data-arch="fluid"]')?.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    return { schemeDark, motifDark, wingsCount, rulerCount, rxFluid, schemeLight, motifLight, rxMonolith };
+  })()`);
+  assert.equal(abstractKb.schemeDark, 'dark', 'Piano abstrato deve abrir em esquema dark no tema escuro');
+  assert.equal(abstractKb.schemeLight, 'light', 'Piano abstrato deve mutar para esquema light no tema claro');
+  assert.notEqual(abstractKb.motifDark, abstractKb.motifLight, 'Asas do piano devem trocar o motivo SVG conforme o tema');
+  assert.equal(abstractKb.motifLight, 'fez_zellige', 'Motivo do piano em Fez Ivory deve ser fez_zellige');
+  assert.equal(abstractKb.wingsCount, 2, 'Piano abstrato deve renderizar as 2 asas laterais com motivo do tema');
+  assert.ok(abstractKb.rulerCount >= 14, 'Regua acustica inferior deve marcar os graus das teclas');
+  assert.ok(abstractKb.rxFluid >= 6 && abstractKb.rxMonolith === 0, 'Arquitetura fluid (rx=' + abstractKb.rxFluid + ') e monolith (rx=' + abstractKb.rxMonolith + ') devem mutar a geometria real das teclas SVG');
+  console.log('  ✓ Suite 9 (Piano Abstrato v4.4.0): Dark/Light nativo, 2 asas (' + abstractKb.motifDark + ' -> ' + abstractKb.motifLight + '), regua inferior (' + abstractKb.rulerCount + ' marcas) e mutacao SVG fluid/monolith validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.3.0 (Tonica + 24/32-TET) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.4.1 (Piano Abstrato + Legenda 0px Shift) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');

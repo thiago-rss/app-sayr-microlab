@@ -1191,3 +1191,166 @@ html[data-shape="faceted"] .studio-deck.is-collapsed { border-radius: 6px; }
 @media (max-width: 600px) {
   .cap-root-pills { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+/* ==========================================================================
+ * v4.4.0 — Piano Abstrato Arquitetonico (Paridade Sayr Audio Labs 16 Temas)
+ * ========================================================================== */
+.concert-kb-svg.is-abstract {
+  max-width: 1320px;
+  max-height: 382px;
+}
+
+.concert-kb-svg.is-abstract .kb-key-white {
+  fill: url(#kbNatGrad);
+  cursor: pointer;
+  opacity: 1;
+  transition: filter 120ms ease;
+}
+.concert-kb-svg.is-abstract .kb-key-white:hover { filter: brightness(1.08); }
+.concert-kb-svg.is-abstract .kb-key-white.is-root { fill: url(#kbNatRootGrad); }
+.concert-kb-svg.is-abstract .kb-key-white.is-active { fill: url(#kbActive); }
+
+.concert-kb-svg.is-abstract .kb-key-black {
+  fill: url(#kbBlkGrad);
+  cursor: pointer;
+  opacity: 1;
+  transition: filter 120ms ease;
+}
+.concert-kb-svg.is-abstract .kb-key-black:hover { filter: brightness(1.18); }
+.concert-kb-svg.is-abstract .kb-key-black.is-active { fill: url(#kbActive); }
+
+.concert-kb-svg.is-abstract .kb-key-quarter {
+  fill: url(#kbQuarterGrad);
+  cursor: pointer;
+  opacity: 1;
+}
+.concert-kb-svg.is-abstract .kb-key-quarter.is-active { fill: url(#kbActive); }
+
+.concert-kb-svg.is-abstract .kb-lbl-main.is-med { fill: #fbf6eb; }
+.concert-kb-svg.is-abstract .kb-lbl-main.is-med.is-serif { font-family: var(--font-display); font-size: 13px; font-weight: 700; }
+.concert-kb-svg.is-abstract .kb-lbl-main.is-med.is-chord-ink { fill: #140f0a; }
+.concert-kb-svg.is-abstract .kb-lbl-main.is-quiet { fill: var(--text-muted); opacity: 0.62; font-weight: 600; }
+.concert-kb-svg.is-abstract .kb-lbl-main.is-quiet.is-black { fill: rgba(246, 236, 218, 0.56); opacity: 1; }
+
+.concert-kb-svg.is-abstract .kb-lbl-sub { fill: var(--text-muted); font-size: 9.5px; font-family: var(--font-mono); text-anchor: middle; pointer-events: none; }
+.concert-kb-svg.is-abstract .kb-lbl-sub.is-inflected { fill: var(--accent-gold); font-weight: 700; }
+.concert-kb-svg.is-abstract .kb-lbl-sub.is-black { fill: rgba(242, 224, 188, 0.80); font-size: 8.5px; }
+
+.concert-kb-svg.is-abstract .kb-lbl-hint { fill: var(--text-muted); opacity: 0.44; font-size: 8.5px; font-family: var(--font-mono); text-anchor: middle; pointer-events: none; }
+.concert-kb-svg.is-abstract .kb-lbl-hint.is-black { fill: rgba(246, 234, 210, 0.48); opacity: 1; }
+
+.concert-kb-svg.is-abstract .kb-lbl-quarter { fill: #f7efe2; font-size: 8.2px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.concert-kb-svg.is-abstract .kb-lbl-quarter-sub { fill: var(--accent-micro); font-size: 7.6px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+
+.kb-ruler-tick {
+  fill: var(--text-muted);
+  opacity: 0.45;
+  font-size: 9.5px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  text-anchor: middle;
+  pointer-events: none;
+}
+.kb-ruler-tick.is-in { fill: var(--text-primary); opacity: 0.78; }
+.kb-ruler-tick.is-root { fill: var(--accent-gold); opacity: 1; font-weight: 700; }
+
+/* ==========================================================================
+ * v4.4.1 — Barra de Legenda & Referencia Viva Acima do Teclado (0px Layout Shift)
+ * ========================================================================== */
+.stage-legend-bar {
+  width: 100%;
+  max-width: 1180px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stage-legend-items {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+}
+
+.stage-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.stage-leg-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid var(--accent-gold);
+}
+html[data-shape="monolith"] .stage-leg-swatch { border-radius: 1px; }
+html[data-shape="faceted"] .stage-leg-swatch { border-radius: 1px; transform: rotate(45deg) scale(0.84); }
+
+.stage-leg-swatch.is-root { background: #8f2228; border-color: var(--accent-gold); }
+.stage-leg-swatch.is-scale { background: var(--bg-elevated); border-color: var(--accent-gold); }
+.stage-leg-swatch.is-chord { background: var(--accent-gold); border-color: #fdf6e3; }
+.stage-leg-swatch.is-micro { background: var(--accent-micro); border-color: var(--accent-micro); }
+
+.stage-leg-wolf {
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--status-warn);
+  background: color-mix(in srgb, var(--status-warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-warn) 38%, transparent);
+  white-space: nowrap;
+}
+
+.stage-legend-bar .stage-live-readout {
+  min-height: 26px;
+  max-width: 440px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.stage-legend-bar .stage-live-readout.is-live {
+  color: var(--accent-gold);
+  border-color: var(--border-soft);
+  background: color-mix(in srgb, var(--accent-gold) 12%, var(--bg-elevated));
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .stage-legend-bar {
+    flex-direction: column;
+    align-items: center;
+    border-radius: var(--radius-card);
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .stage-legend-items { justify-content: center; gap: 8px 12px; }
+  .stage-legend-bar .stage-live-readout { max-width: 100%; justify-content: center; }
+}

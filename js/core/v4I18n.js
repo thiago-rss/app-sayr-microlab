@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * v4I18n.js — Dicionario canonico 6 idiomas (PT/EN/ES/FR/AR/TR) do Sayr MicroLab v4.3.0
+ * v4I18n.js — Dicionario canonico 6 idiomas (PT/EN/ES/FR/AR/TR) do Sayr MicroLab v4.4.1
  */
 export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
@@ -26,9 +26,10 @@ export const V4_I18N = Object.freeze({
     cCents: 'Cents',
     cHz: 'Hz',
     tools: 'Ferramentas',
-    regBass: 'I · Graves (C2-B3)',
-    regMid: 'II · Centro (C3-B4)',
-    regTreble: 'III · Agudos (C4-B5)',
+    legRoot: 'Tonica',
+    legScale: 'Escala',
+    legChord: 'Acorde',
+    legMicro: 'Microtom',
     wolfPrefix: 'Quinta do Lobo',
     wolfNone: 'Ausente',
     darkThemes: 'Atmosferas Escuras (8)',
@@ -40,7 +41,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Campo Harmonico da Escala',
     degreeTableTitle: 'Dossie Grau a Grau (clicavel)',
-    footer: 'Sayr MicroLab v4.3.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.4.1 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
   }),
   en: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -63,9 +64,10 @@ export const V4_I18N = Object.freeze({
     cCents: 'Cents',
     cHz: 'Hz',
     tools: 'Tools',
-    regBass: 'I · Bass (C2-B3)',
-    regMid: 'II · Center (C3-B4)',
-    regTreble: 'III · Treble (C4-B5)',
+    legRoot: 'Tonic',
+    legScale: 'Scale',
+    legChord: 'Chord',
+    legMicro: 'Microtone',
     wolfPrefix: 'Wolf Fifth',
     wolfNone: 'None',
     darkThemes: 'Dark Atmospheres (8)',
@@ -77,7 +79,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Scale Harmonic Field',
     degreeTableTitle: 'Degree-by-Degree Dossier (clickable)',
-    footer: 'Sayr MicroLab v4.3.0 · Music Theory Hub · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.4.1 · Music Theory Hub · Sayr Audio Labs · Zero-Build Offline'
   }),
   es: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -100,9 +102,10 @@ export const V4_I18N = Object.freeze({
     cCents: 'Cents',
     cHz: 'Hz',
     tools: 'Herramientas',
-    regBass: 'I · Graves (C2-B3)',
-    regMid: 'II · Centro (C3-B4)',
-    regTreble: 'III · Agudos (C4-B5)',
+    legRoot: 'Tonica',
+    legScale: 'Escala',
+    legChord: 'Acorde',
+    legMicro: 'Microtono',
     wolfPrefix: 'Quinta del Lobo',
     wolfNone: 'Ausente',
     darkThemes: 'Atmosferas Oscuras (8)',
@@ -114,7 +117,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Campo Armonico de la Escala',
     degreeTableTitle: 'Dossier Grado a Grado (clicable)',
-    footer: 'Sayr MicroLab v4.3.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.4.1 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
   }),
   fr: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -137,9 +140,10 @@ export const V4_I18N = Object.freeze({
     cCents: 'Cents',
     cHz: 'Hz',
     tools: 'Outils',
-    regBass: 'I · Graves (C2-B3)',
-    regMid: 'II · Centre (C3-B4)',
-    regTreble: 'III · Aigus (C4-B5)',
+    legRoot: 'Tonique',
+    legScale: 'Gamme',
+    legChord: 'Accord',
+    legMicro: 'Microton',
     wolfPrefix: 'Quinte du Loup',
     wolfNone: 'Aucune',
     darkThemes: 'Atmospheres Sombres (8)',
@@ -151,7 +155,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Champ Harmonique de la Gamme',
     degreeTableTitle: 'Dossier Degre par Degre (cliquable)',
-    footer: 'Sayr MicroLab v4.3.0 · Centre de Theorie Musicale · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.4.1 · Centre de Theorie Musicale · Sayr Audio Labs · Zero-Build Offline'
   }),
   ar: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -174,9 +178,10 @@ export const V4_I18N = Object.freeze({
     cCents: 'سنت',
     cHz: 'هرتز',
     tools: 'ادوات',
-    regBass: 'I · قرار (C2-B3)',
-    regMid: 'II · وسط (C3-B4)',
-    regTreble: 'III · جواب (C4-B5)',
+    legRoot: 'القرار',
+    legScale: 'السلم',
+    legChord: 'التآلف',
+    legMicro: 'ربع تون',
     wolfPrefix: 'خامسة الذئب',
     wolfNone: 'غير موجودة',
     darkThemes: 'سمات داكنة (8)',
@@ -188,7 +193,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'بوابة Sayr Audio Labs',
     harmonicFieldTitle: 'الحقل التآلفي للسلم',
     degreeTableTitle: 'جدول الدرجات التفاعلي',
-    footer: 'Sayr MicroLab v4.3.0 · مركز النظرية الموسيقية · Sayr Audio Labs'
+    footer: 'Sayr MicroLab v4.4.1 · مركز النظرية الموسيقية · Sayr Audio Labs'
   }),
   tr: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -211,9 +216,10 @@ export const V4_I18N = Object.freeze({
     cCents: 'Sent',
     cHz: 'Hz',
     tools: 'Araclar',
-    regBass: 'I · Pes (C2-B3)',
-    regMid: 'II · Orta (C3-B4)',
-    regTreble: 'III · Tiz (C4-B5)',
+    legRoot: 'Karar',
+    legScale: 'Dizi',
+    legChord: 'Akor',
+    legMicro: 'Mikroton',
     wolfPrefix: 'Kurt Beslisi',
     wolfNone: 'Yok',
     darkThemes: 'Koyu Atmosferler (8)',
@@ -225,7 +231,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Dizi Armonik Alani',
     degreeTableTitle: 'Derece Dosyasi (tiklanabilir)',
-    footer: 'Sayr MicroLab v4.3.0 · Muzik Teorisi Merkezi · Sayr Audio Labs'
+    footer: 'Sayr MicroLab v4.4.1 · Muzik Teorisi Merkezi · Sayr Audio Labs'
   })
 });
 

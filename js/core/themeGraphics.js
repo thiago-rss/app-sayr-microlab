@@ -151,3 +151,15 @@ export function createThemeMotifBadgeSvg(motifId) {
   appendMotifShapes(svg, motifId || 'sadaf_octagram');
   return svg;
 }
+
+export function createThemeMotifGroup(motifId, attrs = {}) {
+  const g = svgEl('g', {
+    fill: 'none',
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'data-motif': motifId || 'sadaf_octagram',
+    ...attrs
+  });
+  appendMotifShapes(g, motifId || 'sadaf_octagram');
+  return g;
+}

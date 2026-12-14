@@ -1,8 +1,8 @@
-# Sayr MicroLab v4.3.0 — Sayr Audio Labs
+# Sayr MicroLab v4.4.1 — Sayr Audio Labs
 
 Centro de Teoria Musical, Temperamentos Históricos, Harmonia Modal e Microtonalidade da suíte **Sayr Audio Labs** — construído em arquitetura **Zero-Build ESM**, **100% offline PWA**, **CSP estrita** e **paridade estética Atelier Organic** com o *Oud Visualizer* e o *Sayr FretLab*.
 
-## Arquitetura & Pilares (v4.3.0)
+## Arquitetura & Pilares (v4.4.1)
 
 - **Palco de Luthieria Digital:** teclado panorâmico em marfim e ébano biselado (100% opaco) com medalhões lapidados rubi/obsidiana/ouro, chaves de região de oitava, Split Play Capsule e cápsula de comando serifada de 4 segmentos.
 - **16 Temas WCAG AA/AAA × 16 Motivos × 4 Arquiteturas (`data-shape`):** sincronizado via `sayr-core` com suporte completo a **6 idiomas (PT/EN/ES/FR/AR-RTL/TR)**.

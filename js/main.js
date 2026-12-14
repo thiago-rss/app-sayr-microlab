@@ -8,7 +8,8 @@ import { getCopy } from './core/v4I18n.js';
 import { createSvgIcon } from './core/svgIcons.js';
 import { PianoSynthEngine } from './audio/pianoSynthEngine.js';
 import { MicroRhythmEngine } from './audio/rhythmEngine.js';
-import { buildScalePlaybackMidis, buildChordPlaybackMidis } from './theory/modalityCatalog.js';
+import { NOTE_NAMES_12 } from './theory/scalaKbm.js';
+import { INTERVAL_LABELS_12, buildScalePlaybackMidis, buildChordPlaybackMidis, getModalityScaleById, getModalityChordById } from './theory/modalityCatalog.js';
 import { ProgressionLoopPlayer, resolveStepMidis } from './theory/progressionPlayer.js';
 import { decodeSessionHashV4 } from './theory/exportersV4.js';
 import { midiMpeBridge } from './audio/midiMpeBridge.js';
@@ -64,14 +65,32 @@ function loadEditorialFontsAsync() {
   } catch {}
 }
 
+function buildIdleStageReference(st) {
+  const isPt = st.lang === 'pt';
+  const rootName = NOTE_NAMES_12[st.rootPc] || 'C';
+  if (st.harmonicChordLabel) {
+    return st.harmonicChordLabel;
+  }
+  if (st.modalityTab === 'chords') {
+    const ch = getModalityChordById(st.modalityChordId);
+    return rootName + ch.symbol + '  ·  ' + ch.formula;
+  }
+  const sc = getModalityScaleById(st.modalityScaleId);
+  const name = (isPt ? sc.namePt : sc.nameEn).split('(')[0].trim();
+  const formula = sc.steps12.length >= 12
+    ? (isPt ? '12 graus cromaticos' : '12 chromatic degrees')
+    : sc.steps12.map((s) => INTERVAL_LABELS_12[s % 12] || String(s)).join(' - ');
+  return rootName + ' ' + name + '  ·  ' + formula;
+}
+
 function updateReadout(txt) {
   const node = document.getElementById('stage-live-readout');
   if (!node) return;
   if (!txt) {
-    node.hidden = true;
-    node.textContent = '';
+    node.classList.remove('is-live');
+    node.textContent = buildIdleStageReference(getState());
   } else {
-    node.hidden = false;
+    node.classList.add('is-live');
     node.textContent = txt;
   }
 }
@@ -152,40 +171,45 @@ function auditionMidisChord(midis, arp = false) {
   }
 }
 
-function renderStageRegions(state) {
-  const slot = document.getElementById('stage-region-brackets');
+function renderStageLegendBar(state, wolf) {
+  const slot = document.getElementById('stage-legend-items');
   if (!slot) return;
   const c = getCopy(state.lang);
-  const regs = [
-    { midi: 36, label: c.regBass },
-    { midi: 48, label: c.regMid },
-    { midi: 60, label: c.regTreble }
-  ];
+  const isChordMode = Boolean(state.harmonicChordPcs && state.harmonicChordPcs.size > 0)
+    || (Boolean(state.scaleHighlightOn) && state.modalityTab === 'chords');
+
+  const mkItem = (kind, label) => {
+    const item = document.createElement('span');
+    item.className = 'stage-leg-item is-' + kind;
+    const sw = document.createElement('span');
+    sw.className = 'stage-leg-swatch is-' + kind;
+    sw.setAttribute('aria-hidden', 'true');
+    const txt = document.createElement('span');
+    txt.textContent = label;
+    item.append(sw, txt);
+    return item;
+  };
+
   const frag = document.createDocumentFragment();
-  regs.forEach((r, idx) => {
-    const active = Math.abs(state.startMidi - r.midi) < 6;
-    const grp = document.createElement('div');
-    grp.className = 'stage-region-group' + (active ? ' is-active' : '');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'stage-region-pill' + (active ? ' is-active' : '');
-    btn.dataset.regionMidi = String(r.midi);
-    btn.setAttribute('aria-pressed', String(active));
-    btn.textContent = r.label;
-    btn.addEventListener('click', () => setState({ startMidi: r.midi }));
-    grp.append(btn);
-    if (idx === 0) {
-      const playDot = document.createElement('button');
-      playDot.type = 'button';
-      playDot.className = 'stage-region-play';
-      playDot.setAttribute('aria-label', c.playScale);
-      playDot.append(createSvgIcon('play', 10, 'sayr-ico'));
-      playDot.addEventListener('click', () => actions.playActiveScale());
-      grp.append(playDot);
-    }
-    frag.append(grp);
-  });
+  frag.append(
+    mkItem('root', c.legRoot),
+    isChordMode ? mkItem('chord', c.legChord) : mkItem('scale', c.legScale),
+    mkItem('micro', c.legMicro)
+  );
+
+  if (wolf && wolf.label) {
+    const wBadge = document.createElement('span');
+    wBadge.id = 'stage-wolf-badge';
+    wBadge.className = 'stage-leg-wolf';
+    wBadge.textContent = c.wolfPrefix + ': ' + wolf.label;
+    frag.append(wBadge);
+  }
+
   slot.replaceChildren(frag);
+
+  if (state.activeMidis.size === 0 && state.activeStepKeys.size === 0) {
+    updateReadout('');
+  }
 }
 
 let capsuleCtrl = null;
@@ -446,17 +470,12 @@ function init() {
   const renderAll = (st) => {
     const c = getCopy(st.lang);
     const wolf = getWolfInfo();
-    const wolfEl = document.getElementById('stage-wolf-banner');
-    if (wolfEl) {
-      wolfEl.hidden = !wolf.label;
-      wolfEl.textContent = wolf.label ? (c.wolfPrefix + ': ' + wolf.label) : '';
-    }
     const foot = document.getElementById('lbl-footer');
     if (foot) foot.textContent = c.footer;
 
     renderHeader(st);
     capsuleCtrl.render(st);
-    renderStageRegions(st);
+    renderStageLegendBar(st, wolf);
     renderConcertKeyboard(document.getElementById('keyboard-stage'), {
       state: st,
       wolfPcs: wolf.pcs,

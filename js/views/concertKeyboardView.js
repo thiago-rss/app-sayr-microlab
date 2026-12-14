@@ -1,8 +1,11 @@
 // @ts-check
 /**
- * concertKeyboardView.js — Teclado de Concerto em Luthieria Digital (12-TET · 24-TET · 32-TET)
- * Sayr MicroLab v4.3.0 · 100% DOM API (zero innerHTML, zero emojis, ebano 100% opaco)
+ * concertKeyboardView.js — Piano Abstrato Arquitetonico (12-TET · 24-TET · 32-TET)
+ * Sayr MicroLab v4.4.0 · Paridade Estetica Abstrata Sayr Audio Labs (16 Temas x 16 Motivos x 4 Arquiteturas)
+ * 100% DOM API (zero innerHTML, zero emojis, zero madeira/feltro literal)
  */
+import { getThemeById } from '../core/themes.js';
+import { createThemeMotifGroup } from '../core/themeGraphics.js';
 import { getModalityScaleById, getModalityChordById, resolveHighlightPcs, INTERVAL_LABELS_12 } from '../theory/modalityCatalog.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -21,6 +24,100 @@ const QWERTY_24_CODES = Object.freeze([
   ['KeyE', 'E'], ['KeyR', 'R'], ['Digit5', '5'], ['KeyT', 'T'],
   ['Digit6', '6'], ['KeyY', 'Y'], ['Digit7', '7'], ['KeyU', 'U']
 ]);
+
+function parseHexRgb(hex) {
+  const s = String(hex || '').trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{6}$/.test(s)) {
+    return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+  }
+  if (/^[0-9a-fA-F]{3}$/.test(s)) {
+    return [parseInt(s[0] + s[0], 16), parseInt(s[1] + s[1], 16), parseInt(s[2] + s[2], 16)];
+  }
+  return null;
+}
+
+function mixHex(hexA, hexB, t) {
+  const a = parseHexRgb(hexA);
+  const b = parseHexRgb(hexB);
+  if (!a || !b) return hexA || hexB || '#1b1612';
+  const k = Math.max(0, Math.min(1, Number(t) || 0));
+  const ch = (i) => Math.round(a[i] + (b[i] - a[i]) * k).toString(16).padStart(2, '0');
+  return '#' + ch(0) + ch(1) + ch(2);
+}
+
+function getArchitectureSpec(archId) {
+  switch (archId) {
+    case 'monolith':
+      return { keyRx: 0, blackRx: 0, railRx: 2, medShape: 'square', serifMed: false, borderW: 1.35 };
+    case 'faceted':
+      return { keyRx: 2, blackRx: 1.5, railRx: 5, medShape: 'diamond', serifMed: false, borderW: 1.15 };
+    case 'editorial':
+      return { keyRx: 4, blackRx: 3, railRx: 8, medShape: 'octagon', serifMed: true, borderW: 1.05 };
+    case 'fluid':
+    default:
+      return { keyRx: 7, blackRx: 4.5, railRx: 14, medShape: 'circle', serifMed: false, borderW: 1.0 };
+  }
+}
+
+function resolveAbstractPalette(state) {
+  const th = getThemeById(state?.themeId || 'damascus_oud');
+  const isLight = (th.scheme || th.mode) === 'light';
+  const bg = th.bgPrimary || (isLight ? '#f2ede4' : '#110d0a');
+  const panel = th.bgPanel || (isLight ? '#f9f6f0' : '#1b1612');
+  const elev = th.bgElevated || (isLight ? '#ffffff' : '#241e19');
+  const text = th.textPrimary || (isLight ? '#1f1a14' : '#f4ece0');
+  const gold = th.accentGold || (isLight ? '#7c4d0e' : '#dfb86c');
+  const micro = th.accentMicro || '#7bb8de';
+  const compare = th.accentCompare || '#c8a3de';
+
+  if (isLight) {
+    return {
+      th,
+      isLight: true,
+      scheme: 'light',
+      motifId: th.motifId || 'fez_zellige',
+      gold,
+      micro,
+      compare,
+      railStops: [['0%', mixHex(bg, text, 0.10)], ['55%', mixHex(bg, text, 0.05)], ['100%', mixHex(bg, text, 0.14)]],
+      bandAccent: mixHex(gold, bg, 0.35),
+      natStops: [['0%', mixHex(elev, '#ffffff', 0.35)], ['68%', elev], ['94%', panel], ['100%', mixHex(panel, text, 0.08)]],
+      natRootStops: [['0%', mixHex(elev, gold, 0.10)], ['72%', mixHex(panel, gold, 0.14)], ['100%', mixHex(panel, gold, 0.22)]],
+      natStroke: mixHex(text, bg, 0.72),
+      blkStops: [['0%', mixHex(text, bg, 0.12)], ['18%', mixHex(text, '#080605', 0.22)], ['88%', mixHex(text, '#040302', 0.42)], ['100%', '#090706']],
+      blkTopStops: [['0%', mixHex(text, gold, 0.14)], ['32%', mixHex(text, '#0b0907', 0.18)], ['100%', mixHex(text, '#050403', 0.36)]],
+      blkStroke: mixHex(text, '#000000', 0.45),
+      qStops: [['0%', mixHex(micro, text, 0.18)], ['22%', mixHex(micro, '#0d0d10', 0.38)], ['88%', mixHex(micro, '#07080a', 0.54)], ['100%', mixHex(micro, '#040506', 0.65)]],
+      qTopStops: [['0%', mixHex(micro, '#ffffff', 0.12)], ['35%', mixHex(micro, '#101218', 0.28)], ['100%', mixHex(micro, '#08090d', 0.46)]],
+      rubyStops: [['0%', '#a52d34'], ['55%', '#7c1c24'], ['100%', '#521016']],
+      obsStops: [['0%', mixHex(text, bg, 0.10)], ['65%', mixHex(text, '#0b0806', 0.26)], ['100%', '#120e0b']],
+      actStops: [['0%', mixHex(gold, '#ffffff', 0.28)], ['55%', gold], ['100%', mixHex(gold, '#3d2405', 0.28)]]
+    };
+  }
+
+  return {
+    th,
+    isLight: false,
+    scheme: 'dark',
+    motifId: th.motifId || 'sadaf_octagram',
+    gold,
+    micro,
+    compare,
+    railStops: [['0%', mixHex(panel, bg, 0.35)], ['50%', mixHex(bg, '#050403', 0.28)], ['100%', mixHex(bg, '#020202', 0.55)]],
+    bandAccent: mixHex(gold, bg, 0.48),
+    natStops: [['0%', mixHex(elev, text, 0.08)], ['64%', mixHex(elev, panel, 0.42)], ['94%', mixHex(panel, bg, 0.35)], ['100%', mixHex(bg, '#040302', 0.35)]],
+    natRootStops: [['0%', mixHex(elev, gold, 0.18)], ['68%', mixHex(panel, gold, 0.12)], ['100%', mixHex(bg, gold, 0.10)]],
+    natStroke: mixHex(gold, bg, 0.72),
+    blkStops: [['0%', mixHex(bg, text, 0.06)], ['18%', mixHex(bg, '#030202', 0.55)], ['88%', '#070605'], ['100%', '#020202']],
+    blkTopStops: [['0%', mixHex(panel, gold, 0.10)], ['28%', mixHex(bg, '#050403', 0.45)], ['100%', '#090706']],
+    blkStroke: mixHex(gold, '#000000', 0.62),
+    qStops: [['0%', mixHex(micro, bg, 0.42)], ['24%', mixHex(micro, bg, 0.62)], ['88%', mixHex(micro, '#050608', 0.76)], ['100%', '#060709']],
+    qTopStops: [['0%', mixHex(micro, '#ffffff', 0.06)], ['30%', mixHex(micro, bg, 0.52)], ['100%', mixHex(micro, '#06080b', 0.72)]],
+    rubyStops: [['0%', '#b02e34'], ['55%', '#7e1a21'], ['100%', '#4c0d12']],
+    obsStops: [['0%', mixHex(elev, text, 0.06)], ['60%', mixHex(bg, '#050403', 0.38)], ['100%', '#080605']],
+    actStops: [['0%', mixHex(gold, '#ffffff', 0.24)], ['55%', gold], ['100%', mixHex(gold, '#4e2e06', 0.32)]]
+  };
+}
 
 export function resolveEffectiveKeyboardModel(state) {
   const pref = state?.keyboardModel || 'auto';
@@ -100,47 +197,94 @@ function fmtCents(c) {
   return r === 0 ? '0c' : (r > 0 ? '+' : '') + r + 'c';
 }
 
-function buildSharedDefs() {
+function buildAbstractDefs(pal) {
   const defs = mkSvg('defs');
   const mkGrad = (id, stops, horiz = false) => {
     const g = mkSvg('linearGradient', { id, x1: 0, y1: 0, x2: horiz ? 1 : 0, y2: horiz ? 0 : 1 });
-    for (const [off, col] of stops) g.append(mkSvg('stop', { offset: off, 'stop-color': col }));
+    for (const [off, col, op] of stops) {
+      const st = mkSvg('stop', { offset: off, 'stop-color': col });
+      if (op !== undefined) st.setAttribute('stop-opacity', String(op));
+      g.append(st);
+    }
     return g;
   };
   defs.append(
-    mkGrad('kbIvory', [['0%', '#fcf8ef'], ['72%', '#f3ead9'], ['94%', '#e6d8bf'], ['100%', '#d5c2a1']]),
-    mkGrad('kbRootIvory', [['0%', '#fdf6e7'], ['74%', '#f4e6c7'], ['95%', '#e6ce9c'], ['100%', '#d3b374']]),
-    mkGrad('kbEbony', [['0%', '#2d2621'], ['14%', '#191512'], ['86%', '#100d0b'], ['100%', '#070605']]),
-    mkGrad('kbEbonyTop', [['0%', '#3d342d'], ['24%', '#241e1a'], ['100%', '#15120f']]),
-    mkGrad('kbQuarterGrad', [['0%', '#62472b'], ['20%', '#49331d'], ['86%', '#322212'], ['100%', '#20150a']]),
-    mkGrad('kbQuarterTop', [['0%', '#7a5937'], ['26%', '#5a4024'], ['100%', '#3c2a17']]),
-    mkGrad('kbWoodRail', [['0%', '#2d2118'], ['50%', '#1b140f'], ['100%', '#110c09']]),
-    mkGrad('kbCheek', [['0%', '#34251a'], ['50%', '#211811'], ['100%', '#130d09']], true),
-    mkGrad('kbFelt', [['0%', '#7c1a1e'], ['55%', '#5c1115'], ['100%', '#3b090c']]),
-    mkGrad('kbActive', [['0%', '#edd393'], ['60%', '#d6a954'], ['100%', '#b4822c']]),
-    mkGrad('kbRuby', [['0%', '#a82b30'], ['55%', '#7a191f'], ['100%', '#4d0f13']]),
-    mkGrad('kbObsidian', [['0%', '#2c241e'], ['60%', '#181411'], ['100%', '#0d0a08']])
+    mkGrad('kbNatGrad', pal.natStops),
+    mkGrad('kbNatRootGrad', pal.natRootStops),
+    mkGrad('kbBlkGrad', pal.blkStops),
+    mkGrad('kbBlkTopGrad', pal.blkTopStops),
+    mkGrad('kbQuarterGrad', pal.qStops),
+    mkGrad('kbQuarterTop', pal.qTopStops),
+    mkGrad('kbRailGrad', pal.railStops),
+    mkGrad('kbActive', pal.actStops),
+    mkGrad('kbRuby', pal.rubyStops),
+    mkGrad('kbObsidian', pal.obsStops),
+    mkGrad('kbWingFadeL', [['0%', pal.gold, 0.0], ['65%', pal.gold, 0.14], ['100%', pal.gold, 0.28]], true),
+    mkGrad('kbWingFadeR', [['0%', pal.gold, 0.28], ['35%', pal.gold, 0.14], ['100%', pal.gold, 0.0]], true),
+    mkGrad('kbAccentLine', [['0%', pal.gold, 0.12], ['50%', pal.gold, 0.72], ['100%', pal.gold, 0.12]], true)
   );
   return defs;
 }
 
-function appendConcertChassis(svg, totalW, keysW, cheekW, topGuideH, railH, feltH, wH) {
+function appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch }) {
+  const leftX = wingW;
+  const rightX = wingW + keysW;
+  const bodyY = topGuideH;
+  const bodyH = railH + bandH + wH + 8;
+  const midY = bodyY + bodyH / 2;
+
+  const wingG = mkSvg('g', { class: 'kb-wing-motif', 'pointer-events': 'none' });
+  wingG.append(
+    mkSvg('path', {
+      d: 'M ' + leftX + ' ' + (bodyY + 12) + ' C ' + (leftX - 34) + ' ' + (bodyY + 26) + ', ' + (leftX - 48) + ' ' + (midY - 40) + ', ' + (leftX - 50) + ' ' + midY + ' C ' + (leftX - 48) + ' ' + (midY + 40) + ', ' + (leftX - 34) + ' ' + (bodyY + bodyH - 26) + ', ' + leftX + ' ' + (bodyY + bodyH - 12),
+      fill: 'none', stroke: 'url(#kbWingFadeL)', 'stroke-width': '1.2'
+    }),
+    mkSvg('path', {
+      d: 'M ' + leftX + ' ' + (bodyY + 34) + ' Q ' + (leftX - 30) + ' ' + midY + ' ' + leftX + ' ' + (bodyY + bodyH - 34),
+      fill: 'none', stroke: pal.gold, 'stroke-opacity': '0.18', 'stroke-width': '1', 'stroke-dasharray': '3 5'
+    }),
+    mkSvg('path', {
+      d: 'M ' + rightX + ' ' + (bodyY + 12) + ' C ' + (rightX + 34) + ' ' + (bodyY + 26) + ', ' + (rightX + 48) + ' ' + (midY - 40) + ', ' + (rightX + 50) + ' ' + midY + ' C ' + (rightX + 48) + ' ' + (midY + 40) + ', ' + (rightX + 34) + ' ' + (bodyY + bodyH - 26) + ', ' + rightX + ' ' + (bodyY + bodyH - 12),
+      fill: 'none', stroke: 'url(#kbWingFadeR)', 'stroke-width': '1.2'
+    })
+  );
+
+  const motifScale = 0.62;
+  const mOffX = rightX + 6;
+  const mOffY = midY - 60 * motifScale;
+  wingG.append(createThemeMotifGroup(pal.motifId, {
+    transform: 'translate(' + mOffX.toFixed(1) + ' ' + mOffY.toFixed(1) + ') scale(' + motifScale + ')',
+    stroke: pal.gold,
+    'stroke-opacity': pal.isLight ? '0.32' : '0.26',
+    'stroke-width': '1.9'
+  }));
+  const mOffXL = leftX - 6 - 120 * motifScale;
+  wingG.append(createThemeMotifGroup(pal.motifId, {
+    transform: 'translate(' + mOffXL.toFixed(1) + ' ' + mOffY.toFixed(1) + ') scale(' + motifScale + ')',
+    stroke: pal.micro,
+    'stroke-opacity': pal.isLight ? '0.24' : '0.20',
+    'stroke-width': '1.6'
+  }));
+  svg.append(wingG);
+
   svg.append(
     mkSvg('line', {
-      x1: cheekW, y1: topGuideH - 8, x2: totalW - cheekW, y2: topGuideH - 8,
-      stroke: 'var(--accent-gold, #dfb86c)', 'stroke-opacity': '0.26', 'stroke-width': '1'
+      x1: leftX, y1: topGuideH - 9, x2: rightX, y2: topGuideH - 9,
+      stroke: 'url(#kbAccentLine)', 'stroke-width': '1'
     }),
     mkSvg('rect', {
-      x: 0, y: topGuideH, width: totalW, height: railH + feltH + wH + 8, rx: 10,
-      fill: 'url(#kbWoodRail)', stroke: 'var(--accent-gold, #dfb86c)', 'stroke-opacity': '0.28', 'stroke-width': '1.2'
+      x: leftX - 6, y: bodyY, width: keysW + 12, height: bodyH, rx: arch.railRx,
+      fill: 'url(#kbRailGrad)',
+      stroke: pal.gold, 'stroke-opacity': pal.isLight ? '0.36' : '0.30', 'stroke-width': arch.borderW
     }),
-    mkSvg('rect', { x: 2, y: topGuideH + 2, width: cheekW - 4, height: railH + feltH + wH + 4, rx: 7, fill: 'url(#kbCheek)' }),
-    mkSvg('rect', { x: totalW - cheekW + 2, y: topGuideH + 2, width: cheekW - 4, height: railH + feltH + wH + 4, rx: 7, fill: 'url(#kbCheek)' }),
     mkSvg('line', {
-      x1: cheekW - 2, y1: topGuideH + railH - 2, x2: totalW - cheekW + 2, y2: topGuideH + railH - 2,
-      stroke: 'var(--accent-gold, #dfb86c)', 'stroke-opacity': '0.52', 'stroke-width': '1.2'
+      x1: leftX + 2, y1: bodyY + railH - 3, x2: rightX - 2, y2: bodyY + railH - 3,
+      stroke: 'url(#kbAccentLine)', 'stroke-width': '1.3'
     }),
-    mkSvg('rect', { x: cheekW, y: topGuideH + railH, width: keysW, height: feltH, fill: 'url(#kbFelt)' })
+    mkSvg('rect', {
+      x: leftX, y: bodyY + railH, width: keysW, height: bandH,
+      fill: pal.bandAccent, opacity: pal.isLight ? '0.45' : '0.55'
+    })
   );
 }
 
@@ -155,32 +299,57 @@ function appendStar(svg, cx, cy, r, col, op = 0.9) {
   svg.append(mkSvg('polygon', { points: pts, fill: col, opacity: op }));
 }
 
-function appendMedallion(svg, { cx, cy, r, isRoot, isChord, isBlack, txt }) {
+function appendAbstractMedallion(svg, { cx, cy, r, isRoot, isChord, isMicro, isBlack, txt, pal, arch }) {
   const g = mkSvg('g', {
-    class: 'kb-medallion' + (isRoot ? ' is-root' : '') + (isChord ? ' is-chord' : '') + (isBlack ? ' is-black' : ''),
+    class: 'kb-medallion' + (isRoot ? ' is-root' : '') + (isChord ? ' is-chord' : '') + (isMicro ? ' is-micro' : '') + (isBlack ? ' is-black' : ''),
     'pointer-events': 'none'
   });
-  const gold = 'var(--accent-gold, #dfb86c)';
-  if (isRoot) {
-    g.append(mkSvg('circle', { cx, cy, r: r + 3.4, fill: 'none', stroke: gold, 'stroke-opacity': '0.44', 'stroke-width': '1', 'stroke-dasharray': '2.2 2.4' }));
-    const oct = [];
-    for (let i = 0; i < 8; i += 1) {
-      const ang = (Math.PI / 8) + (i * Math.PI / 4);
-      oct.push((cx + Math.cos(ang) * (r + 1)).toFixed(1) + ',' + (cy + Math.sin(ang) * (r + 1)).toFixed(1));
+
+  const strokeCol = isMicro ? pal.micro : pal.gold;
+  const fillUrl = isRoot ? 'url(#kbRuby)' : isChord ? 'url(#kbActive)' : 'url(#kbObsidian)';
+
+  const addShape = (radius, attrs) => {
+    if (arch.medShape === 'square') {
+      g.append(mkSvg('rect', { x: cx - radius, y: cy - radius, width: radius * 2, height: radius * 2, ...attrs }));
+    } else if (arch.medShape === 'diamond') {
+      const pts = [
+        cx + ',' + (cy - radius * 1.16),
+        (cx + radius * 1.16) + ',' + cy,
+        cx + ',' + (cy + radius * 1.16),
+        (cx - radius * 1.16) + ',' + cy
+      ].join(' ');
+      g.append(mkSvg('polygon', { points: pts, ...attrs }));
+    } else if (isRoot || arch.medShape === 'octagon') {
+      const oct = [];
+      for (let i = 0; i < 8; i += 1) {
+        const ang = (Math.PI / 8) + (i * Math.PI / 4);
+        oct.push((cx + Math.cos(ang) * (radius + 0.8)).toFixed(1) + ',' + (cy + Math.sin(ang) * (radius + 0.8)).toFixed(1));
+      }
+      g.append(mkSvg('polygon', { points: oct.join(' '), ...attrs }));
+    } else {
+      g.append(mkSvg('circle', { cx, cy, r: radius, ...attrs }));
     }
-    g.append(mkSvg('polygon', { points: oct.join(' '), fill: 'url(#kbRuby)', stroke: gold, 'stroke-width': '1.6' }));
-  } else if (isChord) {
-    g.append(mkSvg('circle', { cx, cy, r: r + 2.4, fill: 'none', stroke: gold, 'stroke-opacity': '0.52', 'stroke-width': '1' }));
-    g.append(mkSvg('circle', { cx, cy, r, fill: 'url(#kbActive)', stroke: '#fdf6e3', 'stroke-width': '1.3' }));
-  } else {
-    g.append(mkSvg('circle', { cx, cy, r: r + 2.4, fill: 'none', stroke: gold, 'stroke-opacity': '0.32', 'stroke-width': '0.9', 'stroke-dasharray': '2 2.4' }));
-    g.append(mkSvg('circle', { cx, cy, r, fill: 'url(#kbObsidian)', stroke: gold, 'stroke-width': '1.4' }));
-  }
+  };
+
+  addShape(r + 3.2, {
+    fill: 'none',
+    stroke: strokeCol,
+    'stroke-opacity': isRoot ? '0.52' : '0.32',
+    'stroke-width': '0.95',
+    'stroke-dasharray': isChord ? '' : '2.2 2.4'
+  });
+
+  addShape(r, {
+    fill: fillUrl,
+    stroke: isChord ? '#fdf6e3' : strokeCol,
+    'stroke-width': isRoot ? '1.6' : '1.35'
+  });
+
   if (txt) {
     const t = mkSvg('text', {
       x: cx,
       y: cy + (isBlack ? 3.2 : 4),
-      class: 'kb-lbl-main is-med' + (isChord ? ' is-chord-ink' : '') + (isBlack ? ' is-black' : '')
+      class: 'kb-lbl-main is-med' + (isChord ? ' is-chord-ink' : '') + (isBlack ? ' is-black' : '') + (arch.serifMed ? ' is-serif' : '')
     });
     t.textContent = txt;
     g.append(t);
@@ -227,151 +396,159 @@ function resolveScale24Steps(state) {
   return { isChord: false, rootQ, steps24: set };
 }
 
-function renderTet24ConcertKeyboard(container, { state, onNoteDown, onNoteUp }) {
+function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp }) {
   const octaves = Math.max(1, Math.min(2, Math.round((Number(state.keyCount) || 24) / 12)));
   const totalSteps = octaves * 24;
   const labelMode = state.keyLabelMode || 'note_cents';
   const { isChord, rootQ, steps24 } = resolveScale24Steps(state);
 
-  const cheekW = 24, topGuideH = 26, railH = 14, feltH = 6;
-  const keyY = topGuideH + railH + feltH;
-  const wW = 84, wH = 216, bW = 24, bH = 126, qW = 20, qH = 94;
+  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
+  const keyY = topGuideH + railH + bandH;
+  const wW = 84, wH = 212, bW = 24, bH = 124, qW = 20, qH = 92;
   const totalWhites = octaves * 7;
   const keysW = totalWhites * wW;
-  const totalW = keysW + cheekW * 2;
-  const totalH = keyY + wH + 10;
+  const totalW = keysW + wingW * 2;
+  const totalH = keyY + wH + 10 + rulerH;
 
   const svg = mkSvg('svg', {
     viewBox: '0 0 ' + totalW + ' ' + totalH,
-    class: 'concert-kb-svg is-tet24',
+    class: 'concert-kb-svg is-abstract is-tet24',
     'data-kb-model': 'tet24',
+    'data-kb-scheme': pal.scheme,
+    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-motif': pal.motifId,
     role: 'group',
-    'aria-label': '24-TET Quarter-Tone Concert Keyboard'
+    'aria-label': '24-TET Abstract Architectural Keyboard'
   });
-  svg.append(buildSharedDefs());
-  appendConcertChassis(svg, totalW, keysW, cheekW, topGuideH, railH, feltH, wH);
+  svg.append(buildAbstractDefs(pal));
+  appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch });
 
-  // Posicoes em relacao a oitava (em fracoes de 7 teclas brancas, wW = 84px)
-  const WHITE_Q_IN_OCT = [0, 4, 8, 10, 14, 18, 22]; // C, D, E, F, G, A, B
-  const BLACK_X_MAP = { 2: 1, 6: 2, 12: 4, 16: 5, 20: 6 }; // fronteira apos branca i
+  const WHITE_Q_IN_OCT = [0, 4, 8, 10, 14, 18, 22];
+  const BLACK_X_MAP = { 2: 1, 6: 2, 12: 4, 16: 5, 20: 6 };
   const QUARTER_CX_MAP = {
     1: 60, 3: 108, 5: 144, 7: 192, 9: 252,
     11: 312, 13: 360, 15: 396, 17: 444, 19: 480, 21: 528, 23: 588
   };
 
   const hintByStep = new Map();
-  if (state.pcKeyboardEnabled) {
-    QWERTY_24_CODES.forEach(([, lbl], i) => hintByStep.set(i, lbl));
-  }
+  if (state.pcKeyboardEnabled) QWERTY_24_CODES.forEach(([, lbl], i) => hintByStep.set(i, lbl));
 
-  // 1. Camada inferior: Brancas em marfim (7 por oitava)
   for (let oct = 0; oct < octaves; oct += 1) {
     WHITE_Q_IN_OCT.forEach((qInOct, wIdxInOct) => {
       const stepIdx = oct * 24 + qInOct;
       const payload = buildMicroStepPayload(stepIdx, 24, state);
-      const x = cheekW + (oct * 7 + wIdxInOct) * wW;
+      const x = wingW + (oct * 7 + wIdxInOct) * wW;
       const cx = x + wW / 2;
       const isRoot = qInOct === rootQ;
       const isIn = Boolean(steps24 && steps24.has(qInOct));
       const showMed = isRoot || isIn;
 
-      if (isRoot) appendStar(svg, cx, 12, 6.2, 'var(--accent-gold, #dfb86c)', 0.95);
-      else if (qInOct === 0) appendStar(svg, cx, 12, 4.2, 'var(--accent-gold, #dfb86c)', 0.45);
+      if (isRoot) appendStar(svg, cx, 12, 6, pal.gold, 0.96);
+      else if (qInOct === 0) appendStar(svg, cx, 12, 4, pal.gold, 0.48);
 
       const cls = ['kb-key-white'];
       if (isRoot) cls.push('is-root');
       if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-      const rect = mkSvg('rect', { x: x + 0.8, y: keyY, width: wW - 1.6, height: wH, rx: 4, class: cls.join(' ') });
+      const rect = mkSvg('rect', {
+        x: x + 1, y: keyY, width: wW - 2, height: wH, rx: arch.keyRx,
+        class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW
+      });
       rect.dataset.midi = String(payload.midi);
       rect.dataset.stepKey = payload.stepKey;
       bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
       svg.append(rect);
-      svg.append(mkSvg('rect', { x: x + 1, y: keyY, width: wW - 2, height: 5, fill: 'rgba(20,10,6,0.22)', 'pointer-events': 'none' }));
+
+      svg.append(mkSvg('line', {
+        x1: x + 4, y1: keyY + 1.5, x2: x + wW - 4, y2: keyY + 1.5,
+        stroke: pal.isLight ? '#ffffff' : pal.gold, 'stroke-opacity': pal.isLight ? '0.65' : '0.16', 'stroke-width': '1', 'pointer-events': 'none'
+      }));
 
       const txt = labelMode === 'clean' ? '' : (labelMode === 'interval' ? (Math.round(((qInOct - rootQ + 24) % 24) / 2 * 10) / 10 + '') : payload.noteName);
-      if (showMed) appendMedallion(svg, { cx, cy: keyY + 150, r: 16.5, isRoot, isChord, isBlack: false, txt });
+      if (showMed) appendAbstractMedallion(svg, { cx, cy: keyY + 148, r: 16, isRoot, isChord, isMicro: false, isBlack: false, txt, pal, arch });
       else if (txt) {
-        const t = mkSvg('text', { x: cx, y: keyY + 168, class: 'kb-lbl-main is-quiet' });
+        const t = mkSvg('text', { x: cx, y: keyY + 166, class: 'kb-lbl-main is-quiet' });
         t.textContent = txt;
         svg.append(t);
       }
       if (labelMode !== 'clean' && labelMode !== 'note') {
-        const sub = mkSvg('text', { x: cx, y: keyY + 193, class: 'kb-lbl-sub' });
+        const sub = mkSvg('text', { x: cx, y: keyY + 190, class: 'kb-lbl-sub' });
         sub.textContent = labelMode === 'hz' ? String(Math.round(payload.freqHz)) : fmtCents(payload.centsFrom12Tet);
         svg.append(sub);
       }
       const hTxt = hintByStep.get(stepIdx);
       if (hTxt) {
-        const h = mkSvg('text', { x: cx, y: keyY + 209, class: 'kb-lbl-hint' });
+        const h = mkSvg('text', { x: cx, y: keyY + 205, class: 'kb-lbl-hint' });
         h.textContent = hTxt;
         svg.append(h);
       }
+
+      const rTick = mkSvg('text', { x: cx, y: totalH - 6, class: 'kb-ruler-tick' + (isRoot ? ' is-root' : '') });
+      rTick.textContent = qInOct + 'q';
+      svg.append(rTick);
     });
   }
 
-  // 2. Camada media: Pretas cromaticas em ebano biselado (5 por oitava)
   for (let oct = 0; oct < octaves; oct += 1) {
     for (const [qStr, bIdx] of Object.entries(BLACK_X_MAP)) {
       const qInOct = Number(qStr);
       const stepIdx = oct * 24 + qInOct;
       const payload = buildMicroStepPayload(stepIdx, 24, state);
-      const cx = cheekW + (oct * 7 + bIdx) * wW;
+      const cx = wingW + (oct * 7 + bIdx) * wW;
       const x = cx - bW / 2;
       const isRoot = qInOct === rootQ;
       const isIn = Boolean(steps24 && steps24.has(qInOct));
 
-      svg.append(mkSvg('rect', { x: x + 2, y: keyY + 2, width: bW, height: bH + 2, rx: 3.5, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
+      svg.append(mkSvg('rect', { x: x + 2, y: keyY + 2, width: bW, height: bH + 2, rx: arch.blackRx, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
       const cls = ['kb-key-black'];
       if (isRoot) cls.push('is-root');
       if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-      const rect = mkSvg('rect', { x, y: keyY, width: bW, height: bH, rx: 3.5, class: cls.join(' ') });
+      const rect = mkSvg('rect', { x, y: keyY, width: bW, height: bH, rx: arch.blackRx, class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW });
       rect.dataset.midi = String(payload.midi);
       rect.dataset.stepKey = payload.stepKey;
       bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
       svg.append(rect);
-      svg.append(mkSvg('rect', { x: x + 3, y: keyY + 3, width: bW - 6, height: bH - 16, rx: 2, fill: 'url(#kbEbonyTop)', stroke: 'rgba(255,245,224,0.12)', 'stroke-width': '0.7', 'pointer-events': 'none' }));
+      svg.append(mkSvg('rect', { x: x + 3, y: keyY + 3, width: bW - 6, height: bH - 16, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbBlkTopGrad)', stroke: pal.gold, 'stroke-opacity': '0.18', 'stroke-width': '0.7', 'pointer-events': 'none' }));
 
       const txt = labelMode === 'clean' ? '' : QUARTER_NAMES_24[qInOct];
-      if (isRoot || isIn) appendMedallion(svg, { cx, cy: keyY + 96, r: 9.8, isRoot, isChord, isBlack: true, txt });
+      if (isRoot || isIn) appendAbstractMedallion(svg, { cx, cy: keyY + 95, r: 9.6, isRoot, isChord, isMicro: false, isBlack: true, txt, pal, arch });
       else if (txt) {
-        const t = mkSvg('text', { x: cx, y: keyY + 114, class: 'kb-lbl-main is-quiet is-black' });
+        const t = mkSvg('text', { x: cx, y: keyY + 112, class: 'kb-lbl-main is-quiet is-black' });
         t.textContent = txt;
         svg.append(t);
       }
     }
   }
 
-  // 3. Camada superior: 12 teclas de Quarto de Tom por oitava (bronze acetinado, zero sobreposicao)
   for (let oct = 0; oct < octaves; oct += 1) {
     for (const [qStr, cxRel] of Object.entries(QUARTER_CX_MAP)) {
       const qInOct = Number(qStr);
       const stepIdx = oct * 24 + qInOct;
       if (stepIdx >= totalSteps) continue;
       const payload = buildMicroStepPayload(stepIdx, 24, state);
-      const cx = cheekW + oct * 7 * wW + cxRel;
+      const cx = wingW + oct * 7 * wW + cxRel;
       const x = cx - qW / 2;
       const isRoot = qInOct === rootQ;
       const isIn = Boolean(steps24 && steps24.has(qInOct));
 
-      svg.append(mkSvg('rect', { x: x + 1.5, y: keyY + 2, width: qW, height: qH + 2, rx: 3, fill: 'rgba(0,0,0,0.32)', 'pointer-events': 'none' }));
+      svg.append(mkSvg('rect', { x: x + 1.5, y: keyY + 2, width: qW, height: qH + 2, rx: arch.blackRx, fill: 'rgba(0,0,0,0.30)', 'pointer-events': 'none' }));
       const cls = ['kb-key-quarter'];
       if (isRoot) cls.push('is-root');
       if (isIn) cls.push('is-in-scale');
       if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-      const rect = mkSvg('rect', { x, y: keyY, width: qW, height: qH, rx: 3, class: cls.join(' ') });
+      const rect = mkSvg('rect', { x, y: keyY, width: qW, height: qH, rx: arch.blackRx, class: cls.join(' '), stroke: pal.micro, 'stroke-opacity': '0.52', 'stroke-width': '0.9' });
       rect.dataset.midi = String(payload.midi);
       rect.dataset.stepKey = payload.stepKey;
       bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
       svg.append(rect);
-      svg.append(mkSvg('rect', { x: x + 2.5, y: keyY + 2.5, width: qW - 5, height: qH - 13, rx: 1.8, fill: 'url(#kbQuarterTop)', stroke: 'rgba(223,184,108,0.28)', 'stroke-width': '0.7', 'pointer-events': 'none' }));
+      svg.append(mkSvg('rect', { x: x + 2.5, y: keyY + 2.5, width: qW - 5, height: qH - 13, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbQuarterTop)', stroke: pal.micro, 'stroke-opacity': '0.32', 'stroke-width': '0.7', 'pointer-events': 'none' }));
 
       if (isRoot || isIn) {
-        appendMedallion(svg, { cx, cy: keyY + 56, r: 8.8, isRoot, isChord, isBlack: true, txt: '½' });
+        appendAbstractMedallion(svg, { cx, cy: keyY + 55, r: 8.6, isRoot, isChord, isMicro: true, isBlack: true, txt: '½', pal, arch });
       } else if (labelMode !== 'clean') {
-        const t = mkSvg('text', { x: cx, y: keyY + 72, class: 'kb-lbl-quarter' });
+        const t = mkSvg('text', { x: cx, y: keyY + 70, class: 'kb-lbl-quarter' });
         t.textContent = QUARTER_NAMES_24[qInOct].replace('½', '');
         svg.append(t);
-        const sub = mkSvg('text', { x: cx, y: keyY + 85, class: 'kb-lbl-quarter-sub' });
+        const sub = mkSvg('text', { x: cx, y: keyY + 83, class: 'kb-lbl-quarter-sub' });
         sub.textContent = '½';
         svg.append(sub);
       }
@@ -381,91 +558,99 @@ function renderTet24ConcertKeyboard(container, { state, onNoteDown, onNoteUp }) 
   container.replaceChildren(svg);
 }
 
-function renderTet32ConcertKeyboard(container, { state, onNoteDown, onNoteUp }) {
+function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp }) {
   const octaves = Math.max(1, Math.min(2, Math.round((Number(state.keyCount) || 24) / 12)));
-  const totalCols = octaves * 16; // 16 teclas inferiores (passos pares) + 16 superiores escalonadas (passos impares) por oitava
+  const totalCols = octaves * 16;
   const labelMode = state.keyLabelMode || 'note_cents';
   const rootStep32 = Math.round(((Number(state.rootPc) || 0) % 12) * (32 / 12)) % 32;
 
-  const cheekW = 24, topGuideH = 26, railH = 14, feltH = 6;
-  const keyY = topGuideH + railH + feltH;
-  const colW = octaves === 1 ? 74 : 38;
-  const wH = 216;
+  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
+  const keyY = topGuideH + railH + bandH;
+  const colW = octaves === 1 ? 72 : 37;
+  const wH = 212;
   const upW = Math.round(colW * 0.64);
-  const upH = 120;
+  const upH = 118;
   const keysW = totalCols * colW;
-  const totalW = keysW + cheekW * 2;
-  const totalH = keyY + wH + 10;
+  const totalW = keysW + wingW * 2;
+  const totalH = keyY + wH + 10 + rulerH;
 
   const svg = mkSvg('svg', {
     viewBox: '0 0 ' + totalW + ' ' + totalH,
-    class: 'concert-kb-svg is-tet32',
+    class: 'concert-kb-svg is-abstract is-tet32',
     'data-kb-model': 'tet32',
+    'data-kb-scheme': pal.scheme,
+    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-motif': pal.motifId,
     role: 'group',
-    'aria-label': '32-TET Microtonal Concert Keyboard'
+    'aria-label': '32-TET Abstract Architectural Keyboard'
   });
-  svg.append(buildSharedDefs());
-  appendConcertChassis(svg, totalW, keysW, cheekW, topGuideH, railH, feltH, wH);
+  svg.append(buildAbstractDefs(pal));
+  appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch });
 
-  // Fileira inferior: passos pares (0, 2, 4, ..., 30) em marfim
   for (let col = 0; col < totalCols; col += 1) {
     const stepIdx = col * 2;
     const mod32 = stepIdx % 32;
     const payload = buildMicroStepPayload(stepIdx, 32, state);
-    const x = cheekW + col * colW;
+    const x = wingW + col * colW;
     const cx = x + colW / 2;
     const isRoot = mod32 === rootStep32;
     const isLandmark = mod32 % 8 === 0;
 
-    if (isRoot) appendStar(svg, cx, 12, 6, 'var(--accent-gold, #dfb86c)', 0.95);
-    else if (isLandmark) appendStar(svg, cx, 12, 4, 'var(--accent-gold, #dfb86c)', 0.55);
+    if (isRoot) appendStar(svg, cx, 12, 6, pal.gold, 0.95);
+    else if (isLandmark) appendStar(svg, cx, 12, 4, pal.micro, 0.72);
 
     const cls = ['kb-key-white', 'kb-key-32-lower'];
     if (isRoot) cls.push('is-root');
     if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-    const rect = mkSvg('rect', { x: x + 0.7, y: keyY, width: colW - 1.4, height: wH, rx: 3.5, class: cls.join(' ') });
+    const rect = mkSvg('rect', {
+      x: x + 0.8, y: keyY, width: colW - 1.6, height: wH, rx: arch.keyRx,
+      class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW
+    });
     rect.dataset.midi = String(payload.midi);
     rect.dataset.stepKey = payload.stepKey;
     bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
     svg.append(rect);
-    svg.append(mkSvg('rect', { x: x + 1, y: keyY, width: colW - 2, height: 5, fill: 'rgba(20,10,6,0.22)', 'pointer-events': 'none' }));
 
     if (isRoot || isLandmark) {
-      appendMedallion(svg, { cx, cy: keyY + 154, r: octaves === 1 ? 15 : 11.5, isRoot, isChord: false, isBlack: false, txt: String(mod32) });
+      appendAbstractMedallion(svg, { cx, cy: keyY + 150, r: octaves === 1 ? 14.5 : 11, isRoot, isChord: false, isMicro: !isRoot, isBlack: false, txt: String(mod32), pal, arch });
     } else if (labelMode !== 'clean') {
-      const t = mkSvg('text', { x: cx, y: keyY + 168, class: 'kb-lbl-main is-quiet' });
+      const t = mkSvg('text', { x: cx, y: keyY + 166, class: 'kb-lbl-main is-quiet' });
       t.textContent = String(mod32);
       svg.append(t);
     }
     if (labelMode !== 'clean' && labelMode !== 'note') {
-      const sub = mkSvg('text', { x: cx, y: keyY + 195, class: 'kb-lbl-sub' });
+      const sub = mkSvg('text', { x: cx, y: keyY + 193, class: 'kb-lbl-sub' });
       sub.textContent = labelMode === 'hz' ? String(Math.round(payload.freqHz)) : (Math.round(mod32 * 37.5) + 'c');
       svg.append(sub);
     }
+    if (col % 2 === 0) {
+      const rTick = mkSvg('text', { x: cx, y: totalH - 6, class: 'kb-ruler-tick' + (isRoot ? ' is-root' : '') });
+      rTick.textContent = '#' + mod32;
+      svg.append(rTick);
+    }
   }
 
-  // Fileira superior escalonada: passos impares (1, 3, 5, ..., 31) em ebano/bronze (37.5c)
   for (let col = 0; col < totalCols; col += 1) {
     const stepIdx = col * 2 + 1;
     const mod32 = stepIdx % 32;
     const payload = buildMicroStepPayload(stepIdx, 32, state);
-    const cx = cheekW + (col + 1) * colW - (col === totalCols - 1 ? colW * 0.28 : 0);
+    const cx = wingW + (col + 1) * colW - (col === totalCols - 1 ? colW * 0.28 : 0);
     const x = cx - upW / 2;
     const isRoot = mod32 === rootStep32;
 
-    svg.append(mkSvg('rect', { x: x + 2, y: keyY + 2, width: upW, height: upH + 2, rx: 3, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
+    svg.append(mkSvg('rect', { x: x + 2, y: keyY + 2, width: upW, height: upH + 2, rx: arch.blackRx, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
     const cls = ['kb-key-black', 'kb-key-32-upper'];
     if (isRoot) cls.push('is-root');
     if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-    const rect = mkSvg('rect', { x, y: keyY, width: upW, height: upH, rx: 3, class: cls.join(' ') });
+    const rect = mkSvg('rect', { x, y: keyY, width: upW, height: upH, rx: arch.blackRx, class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW });
     rect.dataset.midi = String(payload.midi);
     rect.dataset.stepKey = payload.stepKey;
     bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
     svg.append(rect);
-    svg.append(mkSvg('rect', { x: x + 3, y: keyY + 3, width: upW - 6, height: upH - 16, rx: 2, fill: 'url(#kbEbonyTop)', stroke: 'rgba(223,184,108,0.18)', 'stroke-width': '0.7', 'pointer-events': 'none' }));
+    svg.append(mkSvg('rect', { x: x + 3, y: keyY + 3, width: upW - 6, height: upH - 16, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbBlkTopGrad)', stroke: pal.micro, 'stroke-opacity': '0.24', 'stroke-width': '0.7', 'pointer-events': 'none' }));
 
     if (isRoot) {
-      appendMedallion(svg, { cx, cy: keyY + 72, r: octaves === 1 ? 12 : 9, isRoot: true, isChord: false, isBlack: true, txt: String(mod32) });
+      appendAbstractMedallion(svg, { cx, cy: keyY + 72, r: octaves === 1 ? 12 : 9, isRoot: true, isChord: false, isMicro: false, isBlack: true, txt: String(mod32), pal, arch });
     } else if (labelMode !== 'clean') {
       const t = mkSvg('text', { x: cx, y: keyY + 92, class: 'kb-lbl-main is-quiet is-black' });
       t.textContent = String(mod32);
@@ -478,13 +663,16 @@ function renderTet32ConcertKeyboard(container, { state, onNoteDown, onNoteUp }) 
 
 export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, onNoteUp }) {
   if (!container) return 'piano12';
+  const pal = resolveAbstractPalette(state);
+  const arch = getArchitectureSpec(state?.archId || 'fluid');
   const model = resolveEffectiveKeyboardModel(state);
+
   if (model === 'tet24') {
-    renderTet24ConcertKeyboard(container, { state, onNoteDown, onNoteUp });
+    renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp });
     return 'tet24';
   }
   if (model === 'tet32') {
-    renderTet32ConcertKeyboard(container, { state, onNoteDown, onNoteUp });
+    renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp });
     return 'tet32';
   }
 
@@ -507,9 +695,7 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
   }
 
   const hintByMidi = new Map();
-  if (state.pcKeyboardEnabled) {
-    QWERTY_24_CODES.forEach(([, lbl], off) => hintByMidi.set(startMidi + off, lbl));
-  }
+  if (state.pcKeyboardEnabled) QWERTY_24_CODES.forEach(([, lbl], off) => hintByMidi.set(startMidi + off, lbl));
 
   const whites = [], blacks = [];
   let whiteIdx = 0;
@@ -518,22 +704,25 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
     else { whites.push({ midi: m, whiteIdx }); whiteIdx += 1; }
   }
 
-  const cheekW = 24, topGuideH = 26, railH = 14, feltH = 6;
-  const keyY = topGuideH + railH + feltH;
-  const wW = 68, wH = 216, bW = 40, bH = 128;
+  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
+  const keyY = topGuideH + railH + bandH;
+  const wW = 68, wH = 212, bW = 40, bH = 124;
   const keysW = Math.max(1, whites.length) * wW;
-  const totalW = keysW + cheekW * 2;
-  const totalH = keyY + wH + 10;
+  const totalW = keysW + wingW * 2;
+  const totalH = keyY + wH + 10 + rulerH;
 
   const svg = mkSvg('svg', {
     viewBox: '0 0 ' + totalW + ' ' + totalH,
-    class: 'concert-kb-svg is-piano12',
+    class: 'concert-kb-svg is-abstract is-piano12',
     'data-kb-model': 'piano12',
+    'data-kb-scheme': pal.scheme,
+    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-motif': pal.motifId,
     role: 'group',
-    'aria-label': 'Microtonal Concert Keyboard'
+    'aria-label': 'Abstract Architectural Concert Keyboard'
   });
-  svg.append(buildSharedDefs());
-  appendConcertChassis(svg, totalW, keysW, cheekW, topGuideH, railH, feltH, wH);
+  svg.append(buildAbstractDefs(pal));
+  appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch });
 
   const mainLabel = (info, pc, isBlack) => {
     if (labelMode === 'clean') return '';
@@ -550,32 +739,43 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
   for (const w of whites) {
     const info = table[w.midi];
     const pc = w.midi % 12;
-    const x = cheekW + w.whiteIdx * wW;
+    const x = wingW + w.whiteIdx * wW;
     const cx = x + wW / 2;
     const isRoot = pc === rootPc;
     const isChord = Boolean(chordPcs && chordPcs.has(pc));
     const isScale = Boolean(!chordPcs && scalePcs && scalePcs.has(pc));
+    const isInflected = Math.abs(Number(info?.centsFrom12Tet) || 0) >= 24;
     const showMed = isRoot || isChord || isScale;
 
-    if (isRoot) appendStar(svg, cx, 12, 6.2, 'var(--accent-gold, #dfb86c)', 0.95);
-    else if (pc === 0) appendStar(svg, cx, 12, 4.2, 'var(--accent-gold, #dfb86c)', 0.45);
-    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 12, 5.2, '#e07a5f', 0.9);
+    if (isRoot) appendStar(svg, cx, 12, 6.2, pal.gold, 0.96);
+    else if (pc === 0) appendStar(svg, cx, 12, 4.2, pal.gold, 0.45);
+    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 12, 5.2, '#e07a5f', 0.92);
 
     const cls = ['kb-key-white'];
     if (isRoot) cls.push('is-root');
     if (isScale) cls.push('is-in-scale');
     if (isChord) cls.push('is-chord-tone');
     if (state.activeMidis.has(w.midi)) cls.push('is-active');
-    const rect = mkSvg('rect', { x: x + 0.8, y: keyY, width: wW - 1.6, height: wH, rx: 4, class: cls.join(' ') });
+    const rect = mkSvg('rect', {
+      x: x + 1.2, y: keyY, width: wW - 2.4, height: wH, rx: arch.keyRx,
+      class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW
+    });
     rect.dataset.midi = String(w.midi);
     bindPointerPayload(rect, { model: 'piano12', midi: w.midi, voiceKey: w.midi, stepKey: '', freqHz: info?.freqHz, noteName: info?.noteName, centsFrom12Tet: info?.centsFrom12Tet }, onNoteDown, onNoteUp);
     svg.append(rect);
-    svg.append(mkSvg('rect', { x: x + 1, y: keyY, width: wW - 2, height: 5, fill: 'rgba(20,10,6,0.22)', 'pointer-events': 'none' }));
+
+    svg.append(mkSvg('line', {
+      x1: x + 5, y1: keyY + 1.5, x2: x + wW - 5, y2: keyY + 1.5,
+      stroke: pal.isLight ? '#ffffff' : pal.gold,
+      'stroke-opacity': pal.isLight ? '0.68' : '0.18',
+      'stroke-width': '1',
+      'pointer-events': 'none'
+    }));
 
     const txt = mainLabel(info, pc, false);
-    if (showMed) appendMedallion(svg, { cx, cy: keyY + 150, r: 16.5, isRoot, isChord, isBlack: false, txt });
+    if (showMed) appendAbstractMedallion(svg, { cx, cy: keyY + 148, r: 16.2, isRoot, isChord, isMicro: isInflected && !isRoot && !isChord, isBlack: false, txt, pal, arch });
     else if (txt) {
-      const t = mkSvg('text', { x: cx, y: keyY + 168, class: 'kb-lbl-main is-quiet' });
+      const t = mkSvg('text', { x: cx, y: keyY + 166, class: 'kb-lbl-main is-quiet' });
       t.textContent = txt;
       svg.append(t);
     }
@@ -583,60 +783,69 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
     const sub = subLabel(info);
     if (sub) {
       const cVal = info ? info.centsFrom12Tet : 0;
-      const t = mkSvg('text', { x: cx, y: keyY + 193, class: 'kb-lbl-sub' + (Math.abs(cVal) >= 12 ? ' is-inflected' : '') });
+      const t = mkSvg('text', { x: cx, y: keyY + 190, class: 'kb-lbl-sub' + (Math.abs(cVal) >= 12 ? ' is-inflected' : '') });
       t.textContent = sub;
       svg.append(t);
     }
 
     const hint = hintByMidi.get(w.midi);
     if (hint) {
-      const h = mkSvg('text', { x: cx, y: keyY + 209, class: 'kb-lbl-hint' });
+      const h = mkSvg('text', { x: cx, y: keyY + 205, class: 'kb-lbl-hint' });
       h.textContent = hint;
       svg.append(h);
     }
+
+    const intLbl = INTERVAL_LABELS_12[((pc - rootPc) % 12 + 12) % 12] || '';
+    const rTick = mkSvg('text', { x: cx, y: totalH - 6, class: 'kb-ruler-tick' + (isRoot ? ' is-root' : isScale || isChord ? ' is-in' : '') });
+    rTick.textContent = intLbl;
+    svg.append(rTick);
   }
 
   for (const b of blacks) {
     const info = table[b.midi];
     const pc = b.midi % 12;
-    const cx = cheekW + b.afterWhiteIdx * wW;
+    const cx = wingW + b.afterWhiteIdx * wW;
     const x = cx - bW / 2;
     const isRoot = pc === rootPc;
     const isChord = Boolean(chordPcs && chordPcs.has(pc));
     const isScale = Boolean(!chordPcs && scalePcs && scalePcs.has(pc));
+    const isInflected = Math.abs(Number(info?.centsFrom12Tet) || 0) >= 24;
     const showMed = isRoot || isChord || isScale;
 
-    if (isRoot) appendStar(svg, cx, 12, 6.2, 'var(--accent-gold, #dfb86c)', 0.95);
-    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 12, 5.2, '#e07a5f', 0.9);
+    if (isRoot) appendStar(svg, cx, 12, 6.2, pal.gold, 0.96);
+    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 12, 5.2, '#e07a5f', 0.92);
 
-    svg.append(mkSvg('rect', { x: x + 3, y: keyY + 2, width: bW, height: bH + 3, rx: 4, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
+    svg.append(mkSvg('rect', { x: x + 3, y: keyY + 2, width: bW, height: bH + 3, rx: arch.blackRx, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
 
     const cls = ['kb-key-black'];
     if (isRoot) cls.push('is-root');
     if (isScale) cls.push('is-in-scale');
     if (isChord) cls.push('is-chord-tone');
     if (state.activeMidis.has(b.midi)) cls.push('is-active');
-    const rect = mkSvg('rect', { x, y: keyY, width: bW, height: bH, rx: 4, class: cls.join(' ') });
+    const rect = mkSvg('rect', {
+      x, y: keyY, width: bW, height: bH, rx: arch.blackRx,
+      class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW
+    });
     rect.dataset.midi = String(b.midi);
     bindPointerPayload(rect, { model: 'piano12', midi: b.midi, voiceKey: b.midi, stepKey: '', freqHz: info?.freqHz, noteName: info?.noteName, centsFrom12Tet: info?.centsFrom12Tet }, onNoteDown, onNoteUp);
     svg.append(rect);
 
     svg.append(mkSvg('rect', {
-      x: x + 4.5, y: keyY + 3, width: bW - 9, height: bH - 18, rx: 2.5,
-      fill: 'url(#kbEbonyTop)', stroke: 'rgba(255,245,224,0.12)', 'stroke-width': '0.8', 'pointer-events': 'none'
+      x: x + 4.5, y: keyY + 3, width: bW - 9, height: bH - 18, rx: Math.max(0, arch.blackRx - 1),
+      fill: 'url(#kbBlkTopGrad)', stroke: pal.gold, 'stroke-opacity': '0.18', 'stroke-width': '0.8', 'pointer-events': 'none'
     }));
 
     const txtB = mainLabel(info, pc, true);
-    if (showMed) appendMedallion(svg, { cx, cy: keyY + 70, r: 12.8, isRoot, isChord, isBlack: true, txt: txtB });
+    if (showMed) appendAbstractMedallion(svg, { cx, cy: keyY + 68, r: 12.6, isRoot, isChord, isMicro: isInflected && !isRoot && !isChord, isBlack: true, txt: txtB, pal, arch });
     else if (txtB) {
-      const t = mkSvg('text', { x: cx, y: keyY + 90, class: 'kb-lbl-main is-quiet is-black' });
+      const t = mkSvg('text', { x: cx, y: keyY + 88, class: 'kb-lbl-main is-quiet is-black' });
       t.textContent = txtB;
       svg.append(t);
     }
 
     const subB = subLabel(info);
     if (subB) {
-      const t = mkSvg('text', { x: cx, y: keyY + 109, class: 'kb-lbl-sub is-black' });
+      const t = mkSvg('text', { x: cx, y: keyY + 106, class: 'kb-lbl-sub is-black' });
       t.textContent = subB;
       svg.append(t);
     }

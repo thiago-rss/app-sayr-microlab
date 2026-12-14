@@ -1,5 +1,5 @@
-// sw-rev: 2026-12-14-v4.3.0-marco3-complete-theory-hub
-const CACHE_NAME = 'sayr-microlab-v4.3.0';
+// sw-rev: 2026-12-14-v4.4.1-marco3-complete-theory-hub
+const CACHE_NAME = 'sayr-microlab-v4.4.1';
 const CORE_ASSETS = [
   './',
   './index.html',
