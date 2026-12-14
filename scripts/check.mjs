@@ -38,6 +38,7 @@ const jsFiles = [
   'js/audio/workletPitchBridge.js',
   'js/audio/worklets/yinPitchWorklet.js',
   'js/ui/audioCalibrationPanel.js',
+  'js/views/keyboardArtisticForms.js',
   'js/views/concertKeyboardView.js',
   'js/views/qwertyLegendView.js',
   'js/views/headerAndPopoversView.js',
@@ -62,7 +63,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v5.0.0 (Marco 3 Completo) — Integrity Check ===');
+console.log('=== Sayr MicroLab v5.2.0 (Marco 3 Completo) — Integrity Check ===');
 
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
@@ -151,7 +152,7 @@ assert.equal(mLin24.effectiveLayout, 'linear_4row', 'Auto em 24-TET deve resolve
 assert.equal(mLin24.byCode.size, 36, 'Continuo 4 fileiras deve mapear 36 passos microtonais');
 const mIso = qw.buildActiveQwertyMap({ qwertyLayout: 'harmonic_isomorphic', startMidi: 48, a4Hz: 440, tuningTable: tblMeantone }, 'piano12');
 assert.equal(mIso.byCode.size, 36, 'Isomorfico deve mapear 36 teclas');
-console.log('  ✓ Motor QWERTY v5.0.0 (Auto, Piano 24t, Continuo 36p e Isomorfico em 12/24/32-TET) validado');
+console.log('  ✓ Motor QWERTY v5.2.0 (Auto, Piano 24t, Continuo 36p e Isomorfico em 12/24/32-TET) validado');
 
 const tCat = await import('file://' + path.join(ROOT, 'js/theory/temperamentCatalogV4.js'));
 const qp = await import('file://' + path.join(ROOT, 'js/core/qwertyProfiles.js'));
@@ -165,7 +166,7 @@ assert.equal(customMap.labelByStepKey.get('24:14'), 'S', 'Perfil customizado dev
 const impBad = qp.importCustomProfileJson('{"__proto__":{"polluted":true},"name":"X","bindings":{"KeyZ":0}}');
 assert.equal(impBad.ok, true);
 assert.equal(({}).polluted, undefined, 'Importacao de perfil QWERTY deve bloquear prototype pollution');
-console.log('  ✓ v5.0.0 (Temperamento 32-TET, Auto-Sync 24/32-TET & Perfis Customizados QWERTY anti-XSS) validado');
+console.log('  ✓ v5.2.0 (Temperamento 32-TET, Auto-Sync 24/32-TET & Perfis Customizados QWERTY anti-XSS) validado');
 
 const cb = await import('file://' + path.join(ROOT, 'js/theory/chordBuilderEngine.js'));
 const mr = await import('file://' + path.join(ROOT, 'js/theory/modulationRadarEngine.js'));
@@ -176,7 +177,7 @@ assert.equal(detCm.symbol, 'Cm', 'Construtor deve identificar [0,3,7] como Cm');
 const radC = mr.computeModulationTargets({ rootPc: 0, scaleId: 'major', startMidi: 48, lang: 'pt' });
 assert.ok(radC.targets.length >= 6, 'Radar de Modulacao deve calcular >=6 destinos');
 assert.ok(radC.targets.some((t) => t.rootPc === 9 && t.sharedPct === 100), 'Relativo Menor (A) de C Maior deve ter 100% de afinidade');
-console.log('  ✓ Onda 1 v5.0.0 (Voicings/Inversoes, Detector Cm & Radar de Modulacao ' + radC.targets.length + ' destinos) validada');
+console.log('  ✓ Onda 1 v5.2.0 (Voicings/Inversoes, Detector Cm & Radar de Modulacao ' + radC.targets.length + ' destinos) validada');
 
 const hs = await import('file://' + path.join(ROOT, 'js/theory/harmonicSeriesTonnetz.js'));
 const ser = hs.computeHarmonicSeries({ baseHz: 130.8128, rootPc: 0, count: 16, lang: 'pt' });
@@ -187,7 +188,7 @@ const ton = hs.buildJustTonnetzLattice({ baseHz: 261.6256, rootPc: 0, cols: 5, r
 assert.equal(ton.nodes.length, 15, 'Tonnetz 5x3 deve gerar 15 nos');
 assert.equal(ton.triangles.length, 16, 'Tonnetz 5x3 deve gerar 16 triades justas (8M + 8m)');
 assert.equal(qw.resolveEffectiveKeyboardModel({ keyboardModel: 'auto', customEdoN: 31 }), 'isomorphic', 'Auto + 31-EDO deve ativar teclado isomorfico');
-console.log('  ✓ Onda 2 v5.0.0 (Serie Harmonica 16H, Tonnetz 15 nos/16 triades & Auto 31-EDO Isomorfico) validada');
+console.log('  ✓ Onda 2 v5.2.0 (Serie Harmonica 16H, Tonnetz 15 nos/16 triades & Auto 31-EDO Isomorfico) validada');
 
 const cur = await import('file://' + path.join(ROOT, 'js/theory/theoryCurriculumAndGlossary.js'));
 const tsp = await import('file://' + path.join(ROOT, 'js/theory/teacherStudentPack.js'));
@@ -202,7 +203,7 @@ tsp.parseTeacherAssignmentPack('{"schema":"sayrpack/v1","__proto__":{"polluted":
 assert.equal(({}).polluted, undefined, 'Parser teacher-assignment deve bloquear prototype pollution');
 const repOut = tsp.createStudentReportPack({ studentName: 'Ana', assignment: { ...asgIn.assignment, checked: [true, false] }, notes: 'OK', curriculumDoneCount: 4, state: { temperamentId: 'meantone_quarter', modalityScaleId: 'major', rootPc: 0, a4Hz: 440 } });
 assert.equal(repOut.pack.studentReport.scorePct, 50);
-console.log('  ✓ Onda 3 v5.0.0 (Curriculo 15 licoes, Glossario 16 verbetes & .sayrpack Professor/Aluno anti-XSS) validada');
+console.log('  ✓ Onda 3 v5.2.0 (Curriculo 15 licoes, Glossario 16 verbetes & .sayrpack Professor/Aluno anti-XSS) validada');
 
 const mir = await import('file://' + path.join(ROOT, 'js/audio/midiInputRouter.js'));
 const ssb = await import('file://' + path.join(ROOT, 'js/core/sayrSyncBridgeV5.js'));
@@ -222,6 +223,23 @@ assert.equal(br.handleIncomingSyncMessage({ type: 'SAYR_CONTEXT_SYNC', senderId:
 assert.equal(receivedSync.a4Hz, 432);
 assert.equal(receivedSync.lang, 'fr');
 br.close();
-console.log('  ✓ Onda 4 v5.0.0 (MIDI Input/Velocity, BroadcastChannel anti-eco & Paridade 6 Idiomas ' + ptKeys.length + ' chaves) validada');
+console.log('  ✓ Onda 4 v5.2.0 (MIDI Input/Velocity, BroadcastChannel anti-eco & Paridade 6 Idiomas ' + ptKeys.length + ' chaves) validada');
 
-console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v5.0.0 passaram!');
+const kaf = await import('file://' + path.join(ROOT, 'js/views/keyboardArtisticForms.js'));
+const thMod = await import('file://' + path.join(ROOT, 'js/core/themes.js'));
+assert.equal(kaf.KEYBOARD_ARTISTIC_FORMS.length, 16, 'Devem existir 16 Formas Escultoricas de Teclado');
+const formIds = new Set(kaf.KEYBOARD_ARTISTIC_FORMS.map((x) => x.id));
+assert.equal(formIds.size, 16, 'Todos os 16 IDs de forma escultorica devem ser unicos');
+for (const th of thMod.THEMES) {
+  assert.ok(formIds.has(th.motifId), 'Tema ' + th.id + ' (' + th.motifId + ') deve ter forma escultorica correspondente');
+}
+const pTulip = kaf.buildKeySilhouettePath({ x: 0, y: 0, w: 66, h: 212, formId: 'istanbul_tulip', role: 'natural', archId: 'fluid' });
+const pAndalus = kaf.buildKeySilhouettePath({ x: 0, y: 0, w: 66, h: 212, formId: 'andalus_arch', role: 'natural', archId: 'fluid' });
+const pKufic = kaf.buildKeySilhouettePath({ x: 0, y: 0, w: 66, h: 212, formId: 'kufic_maze', role: 'natural', archId: 'fluid' });
+const pMono = kaf.buildKeySilhouettePath({ x: 0, y: 0, w: 66, h: 212, formId: 'istanbul_tulip', role: 'natural', archId: 'monolith' });
+assert.notEqual(pTulip, pAndalus, 'Istambul e Andalus devem produzir silhuetas SVG distintas');
+assert.notEqual(pAndalus, pKufic, 'Andalus e Kufic devem produzir silhuetas SVG distintas');
+assert.notEqual(pTulip, pMono, 'Arquitetura monolith deve mutar a silhueta da tecla');
+console.log('  ✓ Motor Escultorico v5.2.0 (16 Formas Artisticas unicas x 16 Temas x 4 Arquiteturas) validado');
+
+console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v5.2.0 passaram!');

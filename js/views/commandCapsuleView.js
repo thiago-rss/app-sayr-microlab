@@ -12,6 +12,7 @@ import { PIANO_TIMBRES } from '../audio/pianoSynthEngine.js';
 import { RHYTHM_PATTERNS } from '../audio/rhythmEngine.js';
 import { resolveEffectiveKeyboardModel } from '../core/qwertyMapper.js';
 import { populateQwertyLayoutSelect } from './qwertyLegendView.js';
+import { KEYBOARD_ARTISTIC_FORMS } from './keyboardArtisticForms.js';
 
 const TIMBRE_LABELS = {
   grand_piano: 'Grand Piano',
@@ -313,6 +314,39 @@ export function mountCommandCapsule({ getState, setState, actions }) {
         mChips.append(b);
       }
       frag.append(modelRow, mChips);
+
+      const scCopy = getCopy(state.lang);
+      const sculptBox = el('div', 'cap-subbox');
+      const sculptField = el('label', 'cap-field');
+      sculptField.append(el('span', 'cap-label', scCopy.sculptFormLabel));
+      const sculptRow = el('div', 'cap-sculpt-row');
+      const selSculpt = /** @type {HTMLSelectElement} */ (el('select', 'cap-select'));
+      selSculpt.id = 'sel-sculpt-form';
+      const optAuto = el('option', '', scCopy.sculptFormAuto);
+      optAuto.value = 'auto';
+      if ((state.sculptFormId || 'auto') === 'auto') optAuto.selected = true;
+      selSculpt.append(optAuto);
+      for (const fm of KEYBOARD_ARTISTIC_FORMS) {
+        const opt = el('option', '', isPt ? fm.namePt : fm.nameEn);
+        opt.value = fm.id;
+        if (state.sculptFormId === fm.id) opt.selected = true;
+        selSculpt.append(opt);
+      }
+      selSculpt.addEventListener('change', () => setState({ sculptFormId: selSculpt.value }));
+
+      const bNextForm = el('button', 'cap-chip', scCopy.sculptFormNext);
+      bNextForm.id = 'btn-cycle-sculpt-form';
+      bNextForm.type = 'button';
+      bNextForm.addEventListener('click', () => {
+        const curIdx = KEYBOARD_ARTISTIC_FORMS.findIndex((x) => x.id === state.sculptFormId);
+        const nextForm = KEYBOARD_ARTISTIC_FORMS[(curIdx + 1) % KEYBOARD_ARTISTIC_FORMS.length];
+        setState({ sculptFormId: nextForm.id });
+      });
+
+      sculptRow.append(selSculpt, bNextForm);
+      sculptField.append(sculptRow);
+      sculptBox.append(sculptField);
+      frag.append(sculptBox);
 
       const grid = el('div', 'cap-grid-2');
 

@@ -38,7 +38,8 @@ function savePrefs(st) {
       keyboardModel: st.keyboardModel,
       qwertyLayout: st.qwertyLayout,
       showQwertyLegend: st.showQwertyLegend,
-      showStaff: st.showStaff
+      showStaff: st.showStaff,
+      sculptFormId: st.sculptFormId
     }));
   } catch {}
 }
@@ -79,6 +80,7 @@ const state = {
   startMidi: 48,
   keyCount: 24,
   keyboardModel: ['auto', 'piano12', 'tet24', 'tet32', 'isomorphic'].includes(merged.keyboardModel) ? merged.keyboardModel : 'auto',
+  sculptFormId: (typeof merged.sculptFormId === 'string' && /^[a-z_]{3,32}$/.test(merged.sculptFormId)) ? merged.sculptFormId : 'auto',
   isomorphicLayout: 'wicki_hayden',
   zenMode: false,
   keyLabelMode: 'note_cents',

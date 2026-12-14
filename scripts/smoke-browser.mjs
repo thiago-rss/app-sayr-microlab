@@ -106,7 +106,7 @@ async function reloadClean(width = 1366, height = 840, mobile = false) {
   await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/' });
   for (let i = 0; i < 30; i += 1) {
     await new Promise((r) => setTimeout(r, 80));
-    const ready = await evalJs('Boolean(document.querySelector("#keyboard-stage svg rect[data-midi]"))');
+    const ready = await evalJs('Boolean(document.querySelector("#keyboard-stage svg [data-midi]"))');
     if (ready) break;
   }
 }
@@ -121,9 +121,9 @@ try {
     const stageBg = getComputedStyle(document.querySelector('.studio-stage')).backgroundColor;
     const kbW = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().width || 0;
     const stageRatio = kbW / window.innerWidth;
-    const keys = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const keys = document.querySelectorAll('#keyboard-stage [data-midi]').length;
     const medallions = document.querySelectorAll('#keyboard-stage .kb-medallion').length;
-    const blackOp = getComputedStyle(document.querySelector('#keyboard-stage rect.kb-key-black')).opacity;
+    const blackOp = getComputedStyle(document.querySelector('#keyboard-stage .kb-key-black')).opacity;
     const noPivots = !document.getElementById('stage-region-brackets');
     const legendItems = document.querySelectorAll('#stage-legend-items .stage-leg-item').length;
     const idleReadout = (document.getElementById('stage-live-readout')?.textContent || '').trim();
@@ -358,7 +358,7 @@ try {
   await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/?deep=1#s=' + deepPayload });
   for (let i = 0; i < 30; i += 1) {
     await new Promise((r) => setTimeout(r, 80));
-    const ready = await evalJs('Boolean(document.querySelector("#keyboard-stage svg rect[data-midi]"))');
+    const ready = await evalJs('Boolean(document.querySelector("#keyboard-stage svg [data-midi]"))');
     if (ready) break;
   }
   const deepCheck = await evalJs('({ theme: document.documentElement.dataset.theme, arch: document.documentElement.dataset.shape, dir: document.documentElement.dir })');
@@ -383,14 +383,14 @@ try {
     // Trocar para teclado 24-TET
     document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
     document.querySelector('[data-quick-kb-model="tet24"]')?.click();
-    const keys24 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
-    const quarterKeys24 = document.querySelectorAll('#keyboard-stage rect.kb-key-quarter').length;
-    const qOp = getComputedStyle(document.querySelector('#keyboard-stage rect.kb-key-quarter')).opacity;
+    const keys24 = document.querySelectorAll('#keyboard-stage [data-midi]').length;
+    const quarterKeys24 = document.querySelectorAll('#keyboard-stage .kb-key-quarter').length;
+    const qOp = getComputedStyle(document.querySelector('#keyboard-stage .kb-key-quarter')).opacity;
     const kbCap24 = (document.getElementById('cmd-val-keyboard')?.textContent || '').trim();
 
     // Trocar para teclado 32-TET
     document.querySelector('[data-quick-kb-model="tet32"]')?.click();
-    const keys32 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const keys32 = document.querySelectorAll('#keyboard-stage [data-midi]').length;
     const kbCap32 = (document.getElementById('cmd-val-keyboard')?.textContent || '').trim();
 
     // Voltar para Auto e testar troca automatica com arabic_24tet
@@ -425,7 +425,7 @@ try {
     const motifDark = svgDark?.getAttribute('data-kb-motif');
     const wingsCount = document.querySelectorAll('#keyboard-stage .kb-wing-motif g[data-motif]').length;
     const rulerCount = document.querySelectorAll('#keyboard-stage .kb-ruler-tick').length;
-    const rxFluid = Number(document.querySelector('#keyboard-stage rect.kb-key-white')?.getAttribute('rx') || -1);
+    const rxFluid = Number(document.querySelector('#keyboard-stage .kb-key-white')?.getAttribute('data-key-rx') || -1);
 
     document.getElementById('btn-toggle-themes')?.click();
     document.querySelector('#theme-grid [data-theme-id="fez_ivory"]')?.click();
@@ -433,7 +433,7 @@ try {
     const svgLight = document.querySelector('#keyboard-stage svg.is-abstract');
     const schemeLight = svgLight?.getAttribute('data-kb-scheme');
     const motifLight = svgLight?.getAttribute('data-kb-motif');
-    const rxMonolith = Number(document.querySelector('#keyboard-stage rect.kb-key-white')?.getAttribute('rx') || -1);
+    const rxMonolith = Number(document.querySelector('#keyboard-stage .kb-key-white')?.getAttribute('data-key-rx') || -1);
     document.querySelector('#arch-row [data-arch="fluid"]')?.click();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
@@ -512,13 +512,13 @@ try {
     const has32Option = Boolean(selT && Array.from(selT.options).some((o) => o.value === 'edo_32tet'));
     if (selT) { selT.value = 'edo_32tet'; selT.dispatchEvent(new Event('change', { bubbles: true })); }
     const model32 = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
-    const keys32 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const keys32 = document.querySelectorAll('#keyboard-stage [data-midi]').length;
     const qwCaps32 = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap').length;
 
     // 2) Selecionar 24-TET -> teclado deve ir para tet24 (48) e QWERTY para linear_4row (36, 18 quartos de tom)
     if (selT) { selT.value = 'arabic_24tet'; selT.dispatchEvent(new Event('change', { bubbles: true })); }
     const model24 = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
-    const keys24 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const keys24 = document.querySelectorAll('#keyboard-stage [data-midi]').length;
     const qwQuarters24 = document.querySelectorAll('#qwerty-legend-rows .qwerty-keycap.is-quarter').length;
 
     // 3) Voltar para Meantone -> teclado volta para piano12 (24) e QWERTY volta para piano_2row (24)
@@ -540,7 +540,7 @@ try {
     const keyANoteAfterSelect = (document.querySelector('#qwerty-legend-rows .qwerty-keycap[data-qw-code="KeyA"] .qw-cap-note')?.textContent || '').trim();
 
     // Learn clicando na tecla MIDI 52 (E3, step 4) do piano
-    document.querySelector('#keyboard-stage rect[data-midi="52"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    document.querySelector('#keyboard-stage [data-midi="52"]')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     const keyANoteAfterLearn = (document.querySelector('#qwerty-legend-rows .qwerty-keycap[data-qw-code="KeyA"] .qw-cap-note')?.textContent || '').trim();
 
     // Excluir perfil customizado e confirmar retorno ao padrao
@@ -650,7 +650,7 @@ try {
     // 2) Teclado Isomorfico Abstrato (32 pads + mutacao 31-EDO em Auto)
     document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
     document.querySelector('[data-quick-kb-model="isomorphic"]')?.click();
-    const isoPads = document.querySelectorAll('#keyboard-stage rect[data-iso-pad="1"]').length;
+    const isoPads = document.querySelectorAll('#keyboard-stage [data-iso-pad="1"]').length;
     const isoModelAttr = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
@@ -736,7 +736,7 @@ try {
     // 1) Abrir Pauta e disparar MIDI Note On (C4=60) via evento raw -> ilumina Piano + Pauta + registra evento
     document.getElementById('btn-clarity-staff')?.click();
     window.dispatchEvent(new CustomEvent('sayr:midi-raw', { detail: [0x90, 60, 108] }));
-    const midiKeyActive = Boolean(document.querySelector('#keyboard-stage rect[data-midi="60"]')?.classList.contains('is-active'));
+    const midiKeyActive = Boolean(document.querySelector('#keyboard-stage [data-midi="60"]')?.classList.contains('is-active'));
     const midiStaffLive = document.querySelectorAll('#micro-staff-svg .staff-note-head.is-live').length;
     const midiReadout = (document.getElementById('stage-live-readout')?.textContent || '').trim();
     window.dispatchEvent(new CustomEvent('sayr:midi-raw', { detail: [0x80, 60, 0] }));
@@ -792,13 +792,93 @@ try {
   assert.ok(onda4.arTab.length > 0 && onda4.arTab !== onda4.frTab);
   console.log('  ✓ Suite 15 (Onda 4 v5.0.0): MIDI Input Bidirecional (#60 -> Piano + Pauta), BroadcastChannel Sync e Paridade 6 Idiomas (FR/ES/TR/AR-RTL) validados');
 
+  // 16. Entrega A v5.1.0 — Motor Escultorico (16 Formas Artisticas, Ponte Aberta & 4 Modelos Tematicos)
+  await reloadClean(1366, 840, false);
+  const sculpt = await evalJs(`(() => {
+    const hasOpenBridge = Boolean(document.querySelector('#keyboard-stage .kb-open-bridge'));
+    const hasSculptClass = Boolean(document.querySelector('#keyboard-stage svg.is-sculptural'));
+    const damascusForm = document.querySelector('#keyboard-stage svg')?.getAttribute('data-sculpt-form');
+    const damascusPathD = document.querySelector('#keyboard-stage path.kb-key-white')?.getAttribute('d') || '';
+
+    document.getElementById('btn-toggle-themes')?.click();
+    document.querySelector('#theme-grid [data-theme-id="nile_papyrus"]')?.click();
+    const nileForm = document.querySelector('#keyboard-stage svg')?.getAttribute('data-sculpt-form');
+    const nilePathD = document.querySelector('#keyboard-stage path.kb-key-white')?.getAttribute('d') || '';
+
+    document.querySelector('#theme-grid [data-theme-id="bosphorus_day"]')?.click();
+    const bosphorusForm = document.querySelector('#keyboard-stage svg')?.getAttribute('data-sculpt-form');
+    const bosphorusPathD = document.querySelector('#keyboard-stage path.kb-key-white')?.getAttribute('d') || '';
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
+    document.querySelector('[data-quick-kb-model="isomorphic"]')?.click();
+    const isoPathPads = document.querySelectorAll('#keyboard-stage path[data-iso-pad="1"]').length;
+    const isoLatticeLines = document.querySelectorAll('#keyboard-stage .kb-iso-lattice-lines line').length;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    return { hasOpenBridge, hasSculptClass, damascusForm, damascusPathD, nileForm, nilePathD, bosphorusForm, bosphorusPathD, isoPathPads, isoLatticeLines };
+  })()`);
+
+  assert.equal(sculpt.hasOpenBridge, true, 'Teclado escultorico deve usar ponte aberta em espaco negativo');
+  assert.equal(sculpt.hasSculptClass, true, 'SVG deve ter classe is-sculptural');
+  assert.notEqual(sculpt.damascusForm, sculpt.nileForm, 'Damasco e Nilo devem ter formas escultoricas distintas');
+  assert.notEqual(sculpt.damascusPathD, sculpt.nilePathD, 'Silhueta SVG das teclas deve mutar entre Damasco e Nilo');
+  assert.notEqual(sculpt.nilePathD, sculpt.bosphorusPathD, 'Silhueta SVG das teclas deve mutar entre Nilo e Bosforo');
+  assert.equal(sculpt.isoPathPads, 32, 'Isomorfico escultorico deve renderizar 32 pads <path>');
+  assert.ok(sculpt.isoLatticeLines >= 40, 'Isomorfico escultorico deve conectar constelacao harmonica com linhas sutis');
+  console.log('  ✓ Suite 16 (Motor Escultorico v5.1.0): Ponte Aberta, Formas (' + sculpt.damascusForm + ' -> ' + sculpt.nileForm + ' -> ' + sculpt.bosphorusForm + ') e Isomorfico (' + sculpt.isoPathPads + ' pads / ' + sculpt.isoLatticeLines + ' conexoes) validados');
+
+  // 17. Entrega B v5.2.0 — Seletor de Estilo Escultorico (Auto + 16 formas) + Onda de Ressonancia Geometrica
+  await reloadClean(1366, 840, false);
+  const entregaB = await evalJs(`(() => {
+    const themeBefore = document.documentElement.dataset.theme;
+    const formAuto = document.querySelector('#keyboard-stage svg')?.getAttribute('data-sculpt-form');
+
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
+    const selF = document.getElementById('sel-sculpt-form');
+    const optionCount = selF ? selF.options.length : 0;
+    if (selF) { selF.value = 'andalus_arch'; selF.dispatchEvent(new Event('change', { bubbles: true })); }
+    const themeAfterOverride = document.documentElement.dataset.theme;
+    const formOverride = document.querySelector('#keyboard-stage svg')?.getAttribute('data-sculpt-form');
+    const motifOverride = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-motif');
+
+    document.getElementById('btn-cycle-sculpt-form')?.click();
+    const formAfterCycle = document.querySelector('#keyboard-stage svg')?.getAttribute('data-sculpt-form');
+
+    const selF2 = document.getElementById('sel-sculpt-form');
+    if (selF2) { selF2.value = 'auto'; selF2.dispatchEvent(new Event('change', { bubbles: true })); }
+    const formBackToAuto = document.querySelector('#keyboard-stage svg')?.getAttribute('data-sculpt-form');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    const topBefore = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyZ', bubbles: true }));
+    const pulseCount = document.querySelectorAll('#keyboard-stage .kb-resonance-layer .kb-resonance-pulse').length;
+    const topDuring = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyZ', bubbles: true }));
+
+    return {
+      themeBefore, formAuto, optionCount, themeAfterOverride, formOverride, motifOverride,
+      formAfterCycle, formBackToAuto, pulseCount, shiftPx: Math.abs(topDuring - topBefore)
+    };
+  })()`);
+
+  assert.equal(entregaB.optionCount, 17, 'Seletor de Estilo Escultorico deve ter Auto + 16 formas (17 opcoes)');
+  assert.equal(entregaB.themeAfterOverride, entregaB.themeBefore, 'Trocar forma escultorica nao deve alterar a paleta de cores do tema');
+  assert.equal(entregaB.formOverride, 'horseshoe', 'Override andalus_arch deve aplicar familia horseshoe');
+  assert.equal(entregaB.motifOverride, 'andalus_arch', 'Override andalus_arch deve atualizar data-kb-motif');
+  assert.notEqual(entregaB.formAfterCycle, entregaB.formOverride, 'Botao Proxima Forma deve ciclar para a proxima silhueta');
+  assert.equal(entregaB.formBackToAuto, entregaB.formAuto, 'Voltar para Auto deve restaurar a forma do tema ativo');
+  assert.ok(entregaB.pulseCount >= 1, 'Tocar tecla deve emitir onda geometrica em .kb-resonance-layer');
+  assert.ok(entregaB.shiftPx < 0.5, 'Onda de ressonancia nao pode causar layout shift (shift=' + entregaB.shiftPx + 'px)');
+  console.log('  ✓ Suite 17 (Entrega B v5.2.0): Seletor Escultorico (17 opcoes, override ' + entregaB.formOverride + ' -> ' + entregaB.formAfterCycle + ' -> auto) e Onda de Ressonancia (0px shift) validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v5.0.0 (Onda 4: MIDI Input, BroadcastChannel Sync & 6 Idiomas) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v5.2.0 (Entrega B: Seletor Escultorico + Onda de Ressonancia) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');

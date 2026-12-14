@@ -56,7 +56,7 @@ export function renderStudioHelpModal(backdrop, { state, setState, actions }) {
   const head = el('div', 'help-modal-head');
   const titleBox = el('div', 'qwerty-leg-title-wrap');
   titleBox.append(
-    el('span', 'qwerty-leg-badge', 'v5.0.0'),
+    el('span', 'qwerty-leg-badge', 'v5.2.0'),
     el('strong', 'qwerty-leg-name', c.helpTitle)
   );
   const closeBtn = el('button', 'cap-chip', c.closeEsc);

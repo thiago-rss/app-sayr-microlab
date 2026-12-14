@@ -1937,3 +1937,65 @@ body.is-zen .studio-stage {
 @media (max-width: 820px) {
   .teacher-split-v4 { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+ * v5.1.0 — Motor Escultorico de Teclados Abstratos (Espaco Negativo Aberto)
+ * ========================================================================== */
+.concert-kb-svg.is-sculptural {
+  overflow: visible;
+  filter: drop-shadow(0 24px 38px rgba(0, 0, 0, 0.48));
+}
+html[data-theme-mode="light"] .concert-kb-svg.is-sculptural {
+  filter: drop-shadow(0 18px 28px rgba(68, 44, 18, 0.18));
+}
+.concert-kb-svg.is-sculptural .kb-key-white,
+.concert-kb-svg.is-sculptural .kb-key-black,
+.concert-kb-svg.is-sculptural .kb-key-quarter,
+.concert-kb-svg.is-sculptural .kb-iso-pad {
+  transition: filter 120ms ease, stroke-width 120ms ease;
+}
+.concert-kb-svg.is-sculptural .kb-key-quarter:hover {
+  filter: brightness(1.2);
+}
+
+/* ==========================================================================
+ * v5.2.0 — Entrega B: Seletor Escultorico + Onda de Ressonancia Geometrica
+ * ========================================================================== */
+.cap-sculpt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cap-sculpt-row .cap-select { flex: 1; min-width: 0; }
+.cap-sculpt-row .cap-chip { flex-shrink: 0; }
+
+@keyframes sayrResonanceRipple {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.9;
+    stroke-width: 2.4;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+    stroke-width: 0.5;
+  }
+}
+
+.kb-resonance-pulse .kb-res-ring {
+  fill: none;
+  stroke: var(--accent-gold, #dfb86c);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sayrResonanceRipple 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.kb-resonance-pulse.is-micro .kb-res-ring {
+  stroke: var(--accent-micro, #7bb8de);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-resonance-pulse .kb-res-ring {
+    animation: none;
+    opacity: 0.45;
+  }
+}

@@ -15,7 +15,7 @@ import { decodeSessionHashV4 } from './theory/exportersV4.js';
 import { midiMpeBridge } from './audio/midiMpeBridge.js';
 import { BleMidiBridge, buildMtsOctaveTuning2BytePacket } from './audio/bleMidiBridge.js';
 import { mountAudioCalibrationPanel } from './ui/audioCalibrationPanel.js';
-import { renderConcertKeyboard, syncActiveKeyboardKeys, getQwertyPayloadForCode } from './views/concertKeyboardView.js';
+import { renderConcertKeyboard, syncActiveKeyboardKeys, getQwertyPayloadForCode, triggerKeyResonancePulse } from './views/concertKeyboardView.js';
 import { mountHeaderAndPopovers } from './views/headerAndPopoversView.js';
 import { mountCommandCapsule } from './views/commandCapsuleView.js';
 import { mountBottomDock } from './views/bottomDockAndDossierView.js';
@@ -143,7 +143,9 @@ function playPayloadDown(payload, vel = 0.8) {
     try { midiMpeBridge.sendNoteFreq(freqHz, { durationSec: 0.9, velocity: vel, refA4Hz: st.a4Hz }); } catch {}
   }
   syncBridge.publishNoteEvent('on', { midi: payload.midi, freqHz, noteName: payload.noteName, centsFrom12Tet: payload.centsFrom12Tet });
-  syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
+  const kbStageEl = document.getElementById('keyboard-stage');
+  syncActiveKeyboardKeys(kbStageEl, st.activeMidis, st.activeStepKeys);
+  triggerKeyResonancePulse(kbStageEl, payload, st.archId);
   syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), st.activeMidis, st.activeStepKeys);
   syncLiveStaffNotes(document.getElementById('staff-stage-dock'), st, actions);
   const c = Math.round(Number(payload.centsFrom12Tet) || 0);

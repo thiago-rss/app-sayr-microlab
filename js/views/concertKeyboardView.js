@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * concertKeyboardView.js — Piano Abstrato Arquitetonico (12-TET · 24-TET · 32-TET)
- * Sayr MicroLab v4.4.0 · Paridade Estetica Abstrata Sayr Audio Labs (16 Temas x 16 Motivos x 4 Arquiteturas)
- * 100% DOM API (zero innerHTML, zero emojis, zero madeira/feltro literal)
+ * concertKeyboardView.js — Teclado Abstrato Escultorico (12-TET · 24-TET · 32-TET · Isomorfico)
+ * Sayr MicroLab v5.1.0 · 16 Formas Artisticas x 16 Temas x 4 Arquiteturas · Espaco Negativo Aberto
+ * 100% DOM API (zero innerHTML, zero emojis, zero caixa-chassi fechada)
  */
 import { getThemeById } from '../core/themes.js';
 import { createThemeMotifGroup } from '../core/themeGraphics.js';
@@ -16,6 +16,12 @@ import {
   resolveEffectiveKeyboardModel,
   resolveIsomorphicDivision
 } from '../core/qwertyMapper.js';
+import {
+  appendKeyFiligree,
+  appendOpenSculpturalBridge,
+  buildKeySilhouettePath,
+  getKeyboardArtisticForm
+} from './keyboardArtisticForms.js';
 
 export { resolveEffectiveKeyboardModel, buildMicroStepPayload };
 
@@ -50,14 +56,14 @@ function mixHex(hexA, hexB, t) {
 function getArchitectureSpec(archId) {
   switch (archId) {
     case 'monolith':
-      return { keyRx: 0, blackRx: 0, railRx: 2, medShape: 'square', serifMed: false, borderW: 1.35 };
+      return { archId: 'monolith', keyRx: 0, medShape: 'square', serifMed: false, borderW: 1.35 };
     case 'faceted':
-      return { keyRx: 2, blackRx: 1.5, railRx: 5, medShape: 'diamond', serifMed: false, borderW: 1.15 };
+      return { archId: 'faceted', keyRx: 2, medShape: 'diamond', serifMed: false, borderW: 1.2 };
     case 'editorial':
-      return { keyRx: 4, blackRx: 3, railRx: 8, medShape: 'octagon', serifMed: true, borderW: 1.05 };
+      return { archId: 'editorial', keyRx: 4, medShape: 'octagon', serifMed: true, borderW: 1.1 };
     case 'fluid':
     default:
-      return { keyRx: 7, blackRx: 4.5, railRx: 14, medShape: 'circle', serifMed: false, borderW: 1.0 };
+      return { archId: 'fluid', keyRx: 7, medShape: 'circle', serifMed: false, borderW: 1.05 };
   }
 }
 
@@ -70,52 +76,35 @@ function resolveAbstractPalette(state) {
   const text = th.textPrimary || (isLight ? '#1f1a14' : '#f4ece0');
   const gold = th.accentGold || (isLight ? '#7c4d0e' : '#dfb86c');
   const micro = th.accentMicro || '#7bb8de';
-  const compare = th.accentCompare || '#c8a3de';
+  const themeMotifId = th.motifId || (isLight ? 'fez_zellige' : 'sadaf_octagram');
+  const overrideId = (state?.sculptFormId && state.sculptFormId !== 'auto') ? state.sculptFormId : '';
+  const form = getKeyboardArtisticForm(overrideId || themeMotifId);
+  const motifId = form.id;
 
   if (isLight) {
     return {
-      th,
-      isLight: true,
-      scheme: 'light',
-      motifId: th.motifId || 'fez_zellige',
-      gold,
-      micro,
-      compare,
-      railStops: [['0%', mixHex(bg, text, 0.10)], ['55%', mixHex(bg, text, 0.05)], ['100%', mixHex(bg, text, 0.14)]],
-      bandAccent: mixHex(gold, bg, 0.35),
-      natStops: [['0%', mixHex(elev, '#ffffff', 0.35)], ['68%', elev], ['94%', panel], ['100%', mixHex(panel, text, 0.08)]],
-      natRootStops: [['0%', mixHex(elev, gold, 0.10)], ['72%', mixHex(panel, gold, 0.14)], ['100%', mixHex(panel, gold, 0.22)]],
+      th, isLight: true, scheme: 'light', motifId, form, gold, micro,
+      natStops: [['0%', mixHex(elev, '#ffffff', 0.42)], ['66%', elev], ['94%', panel], ['100%', mixHex(panel, text, 0.08)]],
+      natRootStops: [['0%', mixHex(elev, gold, 0.12)], ['72%', mixHex(panel, gold, 0.16)], ['100%', mixHex(panel, gold, 0.24)]],
       natStroke: mixHex(text, bg, 0.72),
-      blkStops: [['0%', mixHex(text, bg, 0.12)], ['18%', mixHex(text, '#080605', 0.22)], ['88%', mixHex(text, '#040302', 0.42)], ['100%', '#090706']],
-      blkTopStops: [['0%', mixHex(text, gold, 0.14)], ['32%', mixHex(text, '#0b0907', 0.18)], ['100%', mixHex(text, '#050403', 0.36)]],
-      blkStroke: mixHex(text, '#000000', 0.45),
-      qStops: [['0%', mixHex(micro, text, 0.18)], ['22%', mixHex(micro, '#0d0d10', 0.38)], ['88%', mixHex(micro, '#07080a', 0.54)], ['100%', mixHex(micro, '#040506', 0.65)]],
-      qTopStops: [['0%', mixHex(micro, '#ffffff', 0.12)], ['35%', mixHex(micro, '#101218', 0.28)], ['100%', mixHex(micro, '#08090d', 0.46)]],
-      rubyStops: [['0%', '#a52d34'], ['55%', '#7c1c24'], ['100%', '#521016']],
-      obsStops: [['0%', mixHex(text, bg, 0.10)], ['65%', mixHex(text, '#0b0806', 0.26)], ['100%', '#120e0b']],
+      blkStops: [['0%', mixHex(text, bg, 0.10)], ['22%', mixHex(text, '#080605', 0.22)], ['88%', mixHex(text, '#040302', 0.44)], ['100%', '#090706']],
+      blkStroke: mixHex(gold, text, 0.52),
+      qStops: [['0%', mixHex(micro, text, 0.16)], ['28%', mixHex(micro, '#0d0d10', 0.36)], ['88%', mixHex(micro, '#07080a', 0.54)], ['100%', '#060709']],
+      rubyStops: [['0%', '#a82c34'], ['55%', '#7e1c24'], ['100%', '#521016']],
+      obsStops: [['0%', mixHex(text, bg, 0.10)], ['65%', mixHex(text, '#0b0806', 0.28)], ['100%', '#120e0b']],
       actStops: [['0%', mixHex(gold, '#ffffff', 0.28)], ['55%', gold], ['100%', mixHex(gold, '#3d2405', 0.28)]]
     };
   }
 
   return {
-    th,
-    isLight: false,
-    scheme: 'dark',
-    motifId: th.motifId || 'sadaf_octagram',
-    gold,
-    micro,
-    compare,
-    railStops: [['0%', mixHex(panel, bg, 0.35)], ['50%', mixHex(bg, '#050403', 0.28)], ['100%', mixHex(bg, '#020202', 0.55)]],
-    bandAccent: mixHex(gold, bg, 0.48),
-    natStops: [['0%', mixHex(elev, text, 0.08)], ['64%', mixHex(elev, panel, 0.42)], ['94%', mixHex(panel, bg, 0.35)], ['100%', mixHex(bg, '#040302', 0.35)]],
-    natRootStops: [['0%', mixHex(elev, gold, 0.18)], ['68%', mixHex(panel, gold, 0.12)], ['100%', mixHex(bg, gold, 0.10)]],
-    natStroke: mixHex(gold, bg, 0.72),
-    blkStops: [['0%', mixHex(bg, text, 0.06)], ['18%', mixHex(bg, '#030202', 0.55)], ['88%', '#070605'], ['100%', '#020202']],
-    blkTopStops: [['0%', mixHex(panel, gold, 0.10)], ['28%', mixHex(bg, '#050403', 0.45)], ['100%', '#090706']],
-    blkStroke: mixHex(gold, '#000000', 0.62),
-    qStops: [['0%', mixHex(micro, bg, 0.42)], ['24%', mixHex(micro, bg, 0.62)], ['88%', mixHex(micro, '#050608', 0.76)], ['100%', '#060709']],
-    qTopStops: [['0%', mixHex(micro, '#ffffff', 0.06)], ['30%', mixHex(micro, bg, 0.52)], ['100%', mixHex(micro, '#06080b', 0.72)]],
-    rubyStops: [['0%', '#b02e34'], ['55%', '#7e1a21'], ['100%', '#4c0d12']],
+    th, isLight: false, scheme: 'dark', motifId, form, gold, micro,
+    natStops: [['0%', mixHex(elev, text, 0.10)], ['64%', mixHex(elev, panel, 0.44)], ['94%', mixHex(panel, bg, 0.32)], ['100%', mixHex(bg, '#040302', 0.35)]],
+    natRootStops: [['0%', mixHex(elev, gold, 0.20)], ['68%', mixHex(panel, gold, 0.14)], ['100%', mixHex(bg, gold, 0.10)]],
+    natStroke: mixHex(gold, bg, 0.66),
+    blkStops: [['0%', mixHex(bg, text, 0.08)], ['20%', mixHex(bg, '#030202', 0.55)], ['88%', '#070605'], ['100%', '#020202']],
+    blkStroke: mixHex(gold, '#000000', 0.54),
+    qStops: [['0%', mixHex(micro, bg, 0.38)], ['26%', mixHex(micro, bg, 0.60)], ['88%', mixHex(micro, '#050608', 0.76)], ['100%', '#060709']],
+    rubyStops: [['0%', '#b23036'], ['55%', '#801a21'], ['100%', '#4c0d12']],
     obsStops: [['0%', mixHex(elev, text, 0.06)], ['60%', mixHex(bg, '#050403', 0.38)], ['100%', '#080605']],
     actStops: [['0%', mixHex(gold, '#ffffff', 0.24)], ['55%', gold], ['100%', mixHex(gold, '#4e2e06', 0.32)]]
   };
@@ -147,80 +136,49 @@ function buildAbstractDefs(pal) {
     mkGrad('kbNatGrad', pal.natStops),
     mkGrad('kbNatRootGrad', pal.natRootStops),
     mkGrad('kbBlkGrad', pal.blkStops),
-    mkGrad('kbBlkTopGrad', pal.blkTopStops),
     mkGrad('kbQuarterGrad', pal.qStops),
-    mkGrad('kbQuarterTop', pal.qTopStops),
-    mkGrad('kbRailGrad', pal.railStops),
     mkGrad('kbActive', pal.actStops),
     mkGrad('kbRuby', pal.rubyStops),
     mkGrad('kbObsidian', pal.obsStops),
-    mkGrad('kbWingFadeL', [['0%', pal.gold, 0.0], ['65%', pal.gold, 0.14], ['100%', pal.gold, 0.28]], true),
-    mkGrad('kbWingFadeR', [['0%', pal.gold, 0.28], ['35%', pal.gold, 0.14], ['100%', pal.gold, 0.0]], true),
-    mkGrad('kbAccentLine', [['0%', pal.gold, 0.12], ['50%', pal.gold, 0.72], ['100%', pal.gold, 0.12]], true)
+    mkGrad('kbWingFadeL', [['0%', pal.gold, 0.0], ['65%', pal.gold, 0.16], ['100%', pal.gold, 0.32]], true),
+    mkGrad('kbWingFadeR', [['0%', pal.gold, 0.32], ['35%', pal.gold, 0.16], ['100%', pal.gold, 0.0]], true),
+    mkGrad('kbAccentLine', [['0%', pal.gold, 0.14], ['50%', pal.gold, 0.78], ['100%', pal.gold, 0.14]], true)
   );
   return defs;
 }
 
-function appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch }) {
+function appendOpenSculpturalFrame(svg, { keysW, wingW, topGuideH, keyY, bodyH, pal }) {
   const leftX = wingW;
   const rightX = wingW + keysW;
-  const bodyY = topGuideH;
-  const bodyH = railH + bandH + wH + 8;
-  const midY = bodyY + bodyH / 2;
+  const midY = keyY + bodyH / 2;
 
   const wingG = mkSvg('g', { class: 'kb-wing-motif', 'pointer-events': 'none' });
   wingG.append(
     mkSvg('path', {
-      d: 'M ' + leftX + ' ' + (bodyY + 12) + ' C ' + (leftX - 34) + ' ' + (bodyY + 26) + ', ' + (leftX - 48) + ' ' + (midY - 40) + ', ' + (leftX - 50) + ' ' + midY + ' C ' + (leftX - 48) + ' ' + (midY + 40) + ', ' + (leftX - 34) + ' ' + (bodyY + bodyH - 26) + ', ' + leftX + ' ' + (bodyY + bodyH - 12),
+      d: 'M ' + (leftX - 4) + ' ' + (keyY + 10) + ' C ' + (leftX - 38) + ' ' + (keyY + 28) + ', ' + (leftX - 54) + ' ' + (midY - 36) + ', ' + (leftX - 56) + ' ' + midY + ' C ' + (leftX - 54) + ' ' + (midY + 36) + ', ' + (leftX - 38) + ' ' + (keyY + bodyH - 28) + ', ' + (leftX - 4) + ' ' + (keyY + bodyH - 10),
       fill: 'none', stroke: 'url(#kbWingFadeL)', 'stroke-width': '1.2'
     }),
     mkSvg('path', {
-      d: 'M ' + leftX + ' ' + (bodyY + 34) + ' Q ' + (leftX - 30) + ' ' + midY + ' ' + leftX + ' ' + (bodyY + bodyH - 34),
-      fill: 'none', stroke: pal.gold, 'stroke-opacity': '0.18', 'stroke-width': '1', 'stroke-dasharray': '3 5'
-    }),
-    mkSvg('path', {
-      d: 'M ' + rightX + ' ' + (bodyY + 12) + ' C ' + (rightX + 34) + ' ' + (bodyY + 26) + ', ' + (rightX + 48) + ' ' + (midY - 40) + ', ' + (rightX + 50) + ' ' + midY + ' C ' + (rightX + 48) + ' ' + (midY + 40) + ', ' + (rightX + 34) + ' ' + (bodyY + bodyH - 26) + ', ' + rightX + ' ' + (bodyY + bodyH - 12),
+      d: 'M ' + (rightX + 4) + ' ' + (keyY + 10) + ' C ' + (rightX + 38) + ' ' + (keyY + 28) + ', ' + (rightX + 54) + ' ' + (midY - 36) + ', ' + (rightX + 56) + ' ' + midY + ' C ' + (rightX + 54) + ' ' + (midY + 36) + ', ' + (rightX + 38) + ' ' + (keyY + bodyH - 28) + ', ' + (rightX + 4) + ' ' + (keyY + bodyH - 10),
       fill: 'none', stroke: 'url(#kbWingFadeR)', 'stroke-width': '1.2'
     })
   );
 
-  const motifScale = 0.62;
-  const mOffX = rightX + 6;
+  const motifScale = 0.64;
   const mOffY = midY - 60 * motifScale;
-  wingG.append(createThemeMotifGroup(pal.motifId, {
-    transform: 'translate(' + mOffX.toFixed(1) + ' ' + mOffY.toFixed(1) + ') scale(' + motifScale + ')',
-    stroke: pal.gold,
-    'stroke-opacity': pal.isLight ? '0.32' : '0.26',
-    'stroke-width': '1.9'
-  }));
-  const mOffXL = leftX - 6 - 120 * motifScale;
-  wingG.append(createThemeMotifGroup(pal.motifId, {
-    transform: 'translate(' + mOffXL.toFixed(1) + ' ' + mOffY.toFixed(1) + ') scale(' + motifScale + ')',
-    stroke: pal.micro,
-    'stroke-opacity': pal.isLight ? '0.24' : '0.20',
-    'stroke-width': '1.6'
-  }));
-  svg.append(wingG);
-
-  svg.append(
-    mkSvg('line', {
-      x1: leftX, y1: topGuideH - 9, x2: rightX, y2: topGuideH - 9,
-      stroke: 'url(#kbAccentLine)', 'stroke-width': '1'
+  wingG.append(
+    createThemeMotifGroup(pal.motifId, {
+      transform: 'translate(' + (rightX + 6).toFixed(1) + ' ' + mOffY.toFixed(1) + ') scale(' + motifScale + ')',
+      stroke: pal.gold, 'stroke-opacity': pal.isLight ? '0.34' : '0.28', 'stroke-width': '1.9'
     }),
-    mkSvg('rect', {
-      x: leftX - 6, y: bodyY, width: keysW + 12, height: bodyH, rx: arch.railRx,
-      fill: 'url(#kbRailGrad)',
-      stroke: pal.gold, 'stroke-opacity': pal.isLight ? '0.36' : '0.30', 'stroke-width': arch.borderW
-    }),
-    mkSvg('line', {
-      x1: leftX + 2, y1: bodyY + railH - 3, x2: rightX - 2, y2: bodyY + railH - 3,
-      stroke: 'url(#kbAccentLine)', 'stroke-width': '1.3'
-    }),
-    mkSvg('rect', {
-      x: leftX, y: bodyY + railH, width: keysW, height: bandH,
-      fill: pal.bandAccent, opacity: pal.isLight ? '0.45' : '0.55'
+    createThemeMotifGroup(pal.motifId, {
+      transform: 'translate(' + (leftX - 6 - 120 * motifScale).toFixed(1) + ' ' + mOffY.toFixed(1) + ') scale(' + motifScale + ')',
+      stroke: pal.micro, 'stroke-opacity': pal.isLight ? '0.26' : '0.22', 'stroke-width': '1.6'
     })
   );
+  svg.append(wingG);
+
+  appendOpenSculpturalBridge(svg, { leftX, rightX, bridgeY: topGuideH + 2, pal, formId: pal.motifId });
 }
 
 function appendStar(svg, cx, cy, r, col, op = 0.9) {
@@ -267,23 +225,18 @@ function appendAbstractMedallion(svg, { cx, cy, r, isRoot, isChord, isMicro, isB
   };
 
   addShape(r + 3.2, {
-    fill: 'none',
-    stroke: strokeCol,
-    'stroke-opacity': isRoot ? '0.52' : '0.32',
-    'stroke-width': '0.95',
+    fill: 'none', stroke: strokeCol,
+    'stroke-opacity': isRoot ? '0.54' : '0.34', 'stroke-width': '0.95',
     'stroke-dasharray': isChord ? '' : '2.2 2.4'
   });
-
   addShape(r, {
-    fill: fillUrl,
-    stroke: isChord ? '#fdf6e3' : strokeCol,
+    fill: fillUrl, stroke: isChord ? '#fdf6e3' : strokeCol,
     'stroke-width': isRoot ? '1.6' : '1.35'
   });
 
   if (txt) {
     const t = mkSvg('text', {
-      x: cx,
-      y: cy + (isBlack ? 3.2 : 4),
+      x: cx, y: cy + (isBlack ? 3.2 : 4),
       class: 'kb-lbl-main is-med' + (isChord ? ' is-chord-ink' : '') + (isBlack ? ' is-black' : '') + (arch.serifMed ? ' is-serif' : '')
     });
     t.textContent = txt;
@@ -292,15 +245,15 @@ function appendAbstractMedallion(svg, { cx, cy, r, isRoot, isChord, isMicro, isB
   svg.append(g);
 }
 
-function bindPointerPayload(rect, payload, onNoteDown, onNoteUp) {
-  rect.addEventListener('pointerdown', (ev) => {
+function bindPointerPayload(node, payload, onNoteDown, onNoteUp) {
+  node.addEventListener('pointerdown', (ev) => {
     ev.preventDefault();
-    if (rect.setPointerCapture) { try { rect.setPointerCapture(ev.pointerId); } catch {} }
+    if (node.setPointerCapture) { try { node.setPointerCapture(ev.pointerId); } catch {} }
     onNoteDown(payload);
   });
   const up = () => onNoteUp(payload);
-  rect.addEventListener('pointerup', up);
-  rect.addEventListener('pointercancel', up);
+  node.addEventListener('pointerup', up);
+  node.addEventListener('pointercancel', up);
 }
 
 function resolveScale24Steps(state) {
@@ -337,9 +290,8 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
   const labelMode = state.keyLabelMode || 'note_cents';
   const { isChord, rootQ, steps24 } = resolveScale24Steps(state);
 
-  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
-  const keyY = topGuideH + railH + bandH;
-  const wW = 84, wH = 212, bW = 24, bH = 124, qW = 20, qH = 92;
+  const wingW = 78, topGuideH = 22, keyY = 38, rulerH = 24;
+  const wW = 86, wGap = 4.5, wH = 212, bW = 24, bH = 122, qW = 21, qH = 92;
   const totalWhites = octaves * 7;
   const keysW = totalWhites * wW;
   const totalW = keysW + wingW * 2;
@@ -347,22 +299,23 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
 
   const svg = mkSvg('svg', {
     viewBox: '0 0 ' + totalW + ' ' + totalH,
-    class: 'concert-kb-svg is-abstract is-tet24',
+    class: 'concert-kb-svg is-abstract is-sculptural is-tet24',
     'data-kb-model': 'tet24',
     'data-kb-scheme': pal.scheme,
-    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-shape': arch.archId,
     'data-kb-motif': pal.motifId,
+    'data-sculpt-form': pal.form.family,
     role: 'group',
-    'aria-label': '24-TET Abstract Architectural Keyboard'
+    'aria-label': '24-TET Sculptural Abstract Keyboard'
   });
   svg.append(buildAbstractDefs(pal));
-  appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch });
+  appendOpenSculpturalFrame(svg, { keysW, wingW, topGuideH, keyY, bodyH: wH, pal });
 
   const WHITE_Q_IN_OCT = [0, 4, 8, 10, 14, 18, 22];
   const BLACK_X_MAP = { 2: 1, 6: 2, 12: 4, 16: 5, 20: 6 };
   const QUARTER_CX_MAP = {
-    1: 60, 3: 108, 5: 144, 7: 192, 9: 252,
-    11: 312, 13: 360, 15: 396, 17: 444, 19: 480, 21: 528, 23: 588
+    1: 61, 3: 111, 5: 147, 7: 197, 9: 258,
+    11: 319, 13: 369, 15: 405, 17: 455, 19: 491, 21: 541, 23: 602
   };
 
   const qMap = state.pcKeyboardEnabled ? buildActiveQwertyMap(state, 'tet24') : null;
@@ -372,31 +325,28 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
     WHITE_Q_IN_OCT.forEach((qInOct, wIdxInOct) => {
       const stepIdx = oct * 24 + qInOct;
       const payload = buildMicroStepPayload(stepIdx, 24, state);
-      const x = wingW + (oct * 7 + wIdxInOct) * wW;
-      const cx = x + wW / 2;
+      const x = wingW + (oct * 7 + wIdxInOct) * wW + wGap / 2;
+      const pieceW = wW - wGap;
+      const cx = x + pieceW / 2;
       const isRoot = qInOct === rootQ;
       const isIn = Boolean(steps24 && steps24.has(qInOct));
       const showMed = isRoot || isIn;
 
-      if (isRoot) appendStar(svg, cx, 12, 6, pal.gold, 0.96);
-      else if (qInOct === 0) appendStar(svg, cx, 12, 4, pal.gold, 0.48);
+      if (isRoot) appendStar(svg, cx, 11, 6, pal.gold, 0.96);
+      else if (qInOct === 0) appendStar(svg, cx, 11, 4, pal.gold, 0.48);
 
+      const d = buildKeySilhouettePath({ x, y: keyY, w: pieceW, h: wH, formId: pal.motifId, role: 'natural', archId: arch.archId });
       const cls = ['kb-key-white'];
       if (isRoot) cls.push('is-root');
       if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-      const rect = mkSvg('rect', {
-        x: x + 1, y: keyY, width: wW - 2, height: wH, rx: arch.keyRx,
-        class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW
-      });
-      rect.dataset.midi = String(payload.midi);
-      rect.dataset.stepKey = payload.stepKey;
-      bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
-      svg.append(rect);
-
-      svg.append(mkSvg('line', {
-        x1: x + 4, y1: keyY + 1.5, x2: x + wW - 4, y2: keyY + 1.5,
-        stroke: pal.isLight ? '#ffffff' : pal.gold, 'stroke-opacity': pal.isLight ? '0.65' : '0.16', 'stroke-width': '1', 'pointer-events': 'none'
-      }));
+      const keyEl = mkSvg('path', { d, class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW, 'data-key-rx': String(arch.keyRx) });
+      keyEl.dataset.midi = String(payload.midi);
+      keyEl.dataset.stepKey = payload.stepKey;
+      keyEl.dataset.cx = cx.toFixed(1);
+      keyEl.dataset.cy = (keyY + 148).toFixed(1);
+      bindPointerPayload(keyEl, payload, onNoteDown, onNoteUp);
+      svg.append(keyEl);
+      appendKeyFiligree(svg, { x, y: keyY, w: pieceW, h: wH, formId: pal.motifId, role: 'natural', pal });
 
       const txt = labelMode === 'clean' ? '' : (labelMode === 'interval' ? (Math.round(((qInOct - rootQ + 24) % 24) / 2 * 10) / 10 + '') : payload.noteName);
       if (showMed) appendAbstractMedallion(svg, { cx, cy: keyY + 148, r: 16, isRoot, isChord, isMicro: false, isBlack: false, txt, pal, arch });
@@ -416,7 +366,6 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
         h.textContent = hTxt;
         svg.append(h);
       }
-
       const rTick = mkSvg('text', { x: cx, y: totalH - 6, class: 'kb-ruler-tick' + (isRoot ? ' is-root' : '') });
       rTick.textContent = qInOct + 'q';
       svg.append(rTick);
@@ -433,21 +382,22 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
       const isRoot = qInOct === rootQ;
       const isIn = Boolean(steps24 && steps24.has(qInOct));
 
-      svg.append(mkSvg('rect', { x: x + 2, y: keyY + 2, width: bW, height: bH + 2, rx: arch.blackRx, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
+      const d = buildKeySilhouettePath({ x, y: keyY - 3, w: bW, h: bH, formId: pal.motifId, role: 'chromatic', archId: arch.archId });
       const cls = ['kb-key-black'];
       if (isRoot) cls.push('is-root');
       if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-      const rect = mkSvg('rect', { x, y: keyY, width: bW, height: bH, rx: arch.blackRx, class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW });
-      rect.dataset.midi = String(payload.midi);
-      rect.dataset.stepKey = payload.stepKey;
-      bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
-      svg.append(rect);
-      svg.append(mkSvg('rect', { x: x + 3, y: keyY + 3, width: bW - 6, height: bH - 16, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbBlkTopGrad)', stroke: pal.gold, 'stroke-opacity': '0.18', 'stroke-width': '0.7', 'pointer-events': 'none' }));
+      const keyEl = mkSvg('path', { d, class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW });
+      keyEl.dataset.midi = String(payload.midi);
+      keyEl.dataset.stepKey = payload.stepKey;
+      keyEl.dataset.cx = cx.toFixed(1);
+      keyEl.dataset.cy = (keyY + 86).toFixed(1);
+      bindPointerPayload(keyEl, payload, onNoteDown, onNoteUp);
+      svg.append(keyEl);
 
       const txt = labelMode === 'clean' ? '' : QUARTER_NAMES_24[qInOct];
-      if (isRoot || isIn) appendAbstractMedallion(svg, { cx, cy: keyY + 95, r: 9.6, isRoot, isChord, isMicro: false, isBlack: true, txt, pal, arch });
+      if (isRoot || isIn) appendAbstractMedallion(svg, { cx, cy: keyY + 90, r: 9.6, isRoot, isChord, isMicro: false, isBlack: true, txt, pal, arch });
       else if (txt) {
-        const t = mkSvg('text', { x: cx, y: keyY + 112, class: 'kb-lbl-main is-quiet is-black' });
+        const t = mkSvg('text', { x: cx, y: keyY + 106, class: 'kb-lbl-main is-quiet is-black' });
         t.textContent = txt;
         svg.append(t);
       }
@@ -465,37 +415,39 @@ function renderTet24AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
       const isRoot = qInOct === rootQ;
       const isIn = Boolean(steps24 && steps24.has(qInOct));
 
-      svg.append(mkSvg('rect', { x: x + 1.5, y: keyY + 2, width: qW, height: qH + 2, rx: arch.blackRx, fill: 'rgba(0,0,0,0.30)', 'pointer-events': 'none' }));
+      const d = buildKeySilhouettePath({ x, y: keyY - 1, w: qW, h: qH, formId: pal.motifId, role: 'quarter', archId: arch.archId });
       const cls = ['kb-key-quarter'];
       if (isRoot) cls.push('is-root');
       if (isIn) cls.push('is-in-scale');
       if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-      const rect = mkSvg('rect', { x, y: keyY, width: qW, height: qH, rx: arch.blackRx, class: cls.join(' '), stroke: pal.micro, 'stroke-opacity': '0.52', 'stroke-width': '0.9' });
-      rect.dataset.midi = String(payload.midi);
-      rect.dataset.stepKey = payload.stepKey;
-      bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
-      svg.append(rect);
-      svg.append(mkSvg('rect', { x: x + 2.5, y: keyY + 2.5, width: qW - 5, height: qH - 13, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbQuarterTop)', stroke: pal.micro, 'stroke-opacity': '0.32', 'stroke-width': '0.7', 'pointer-events': 'none' }));
+      const keyEl = mkSvg('path', { d, class: cls.join(' '), stroke: pal.micro, 'stroke-opacity': '0.72', 'stroke-width': '1' });
+      keyEl.dataset.midi = String(payload.midi);
+      keyEl.dataset.stepKey = payload.stepKey;
+      keyEl.dataset.cx = cx.toFixed(1);
+      keyEl.dataset.cy = (keyY + 52).toFixed(1);
+      bindPointerPayload(keyEl, payload, onNoteDown, onNoteUp);
+      svg.append(keyEl);
 
       const qHint = hintFor24(payload.stepKey);
       if (qHint) {
-        const qh = mkSvg('text', { x: cx, y: keyY + 15, class: 'kb-lbl-hint is-black' });
+        const qh = mkSvg('text', { x: cx, y: keyY + 18, class: 'kb-lbl-hint is-black' });
         qh.textContent = qHint;
         svg.append(qh);
       }
       if (isRoot || isIn) {
-        appendAbstractMedallion(svg, { cx, cy: keyY + 55, r: 8.6, isRoot, isChord, isMicro: true, isBlack: true, txt: '½', pal, arch });
+        appendAbstractMedallion(svg, { cx, cy: keyY + 52, r: 8.6, isRoot, isChord, isMicro: true, isBlack: true, txt: '½', pal, arch });
       } else if (labelMode !== 'clean') {
-        const t = mkSvg('text', { x: cx, y: keyY + 70, class: 'kb-lbl-quarter' });
+        const t = mkSvg('text', { x: cx, y: keyY + 66, class: 'kb-lbl-quarter' });
         t.textContent = QUARTER_NAMES_24[qInOct].replace('½', '');
         svg.append(t);
-        const sub = mkSvg('text', { x: cx, y: keyY + 83, class: 'kb-lbl-quarter-sub' });
+        const sub = mkSvg('text', { x: cx, y: keyY + 78, class: 'kb-lbl-quarter-sub' });
         sub.textContent = '½';
         svg.append(sub);
       }
     }
   }
 
+  svg.append(mkSvg('g', { class: 'kb-resonance-layer', 'pointer-events': 'none' }));
   container.replaceChildren(svg);
 }
 
@@ -507,52 +459,54 @@ function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
   const labelMode = state.keyLabelMode || 'note_cents';
   const rootStep32 = Math.round(((Number(state.rootPc) || 0) % 12) * (32 / 12)) % 32;
 
-  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
-  const keyY = topGuideH + railH + bandH;
-  const colW = octaves === 1 ? 72 : 37;
+  const wingW = 78, topGuideH = 22, keyY = 38, rulerH = 24;
+  const colW = octaves === 1 ? 74 : 38;
+  const gap = octaves === 1 ? 4 : 2.5;
   const wH = 212;
   const upW = Math.round(colW * 0.64);
-  const upH = 118;
+  const upH = 116;
   const keysW = totalCols * colW;
   const totalW = keysW + wingW * 2;
   const totalH = keyY + wH + 10 + rulerH;
 
   const svg = mkSvg('svg', {
     viewBox: '0 0 ' + totalW + ' ' + totalH,
-    class: 'concert-kb-svg is-abstract is-tet32',
+    class: 'concert-kb-svg is-abstract is-sculptural is-tet32',
     'data-kb-model': 'tet32',
     'data-kb-scheme': pal.scheme,
-    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-shape': arch.archId,
     'data-kb-motif': pal.motifId,
+    'data-sculpt-form': pal.form.family,
     role: 'group',
-    'aria-label': '32-TET Abstract Architectural Keyboard'
+    'aria-label': '32-TET Sculptural Abstract Keyboard'
   });
   svg.append(buildAbstractDefs(pal));
-  appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch });
+  appendOpenSculpturalFrame(svg, { keysW, wingW, topGuideH, keyY, bodyH: wH, pal });
 
   for (let col = 0; col < totalCols; col += 1) {
     const stepIdx = col * 2;
     const mod32 = stepIdx % 32;
     const payload = buildMicroStepPayload(stepIdx, 32, state);
-    const x = wingW + col * colW;
-    const cx = x + colW / 2;
+    const x = wingW + col * colW + gap / 2;
+    const pieceW = colW - gap;
+    const cx = x + pieceW / 2;
     const isRoot = mod32 === rootStep32;
     const isLandmark = mod32 % 8 === 0;
 
-    if (isRoot) appendStar(svg, cx, 12, 6, pal.gold, 0.95);
-    else if (isLandmark) appendStar(svg, cx, 12, 4, pal.micro, 0.72);
+    if (isRoot) appendStar(svg, cx, 11, 6, pal.gold, 0.95);
+    else if (isLandmark) appendStar(svg, cx, 11, 4, pal.micro, 0.72);
 
+    const d = buildKeySilhouettePath({ x, y: keyY, w: pieceW, h: wH, formId: pal.motifId, role: 'natural', archId: arch.archId });
     const cls = ['kb-key-white', 'kb-key-32-lower'];
     if (isRoot) cls.push('is-root');
     if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-    const rect = mkSvg('rect', {
-      x: x + 0.8, y: keyY, width: colW - 1.6, height: wH, rx: arch.keyRx,
-      class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW
-    });
-    rect.dataset.midi = String(payload.midi);
-    rect.dataset.stepKey = payload.stepKey;
-    bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
-    svg.append(rect);
+    const keyEl = mkSvg('path', { d, class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW, 'data-key-rx': String(arch.keyRx) });
+    keyEl.dataset.midi = String(payload.midi);
+    keyEl.dataset.stepKey = payload.stepKey;
+    keyEl.dataset.cx = cx.toFixed(1);
+    keyEl.dataset.cy = (keyY + 150).toFixed(1);
+    bindPointerPayload(keyEl, payload, onNoteDown, onNoteUp);
+    svg.append(keyEl);
 
     if (isRoot || isLandmark) {
       appendAbstractMedallion(svg, { cx, cy: keyY + 150, r: octaves === 1 ? 14.5 : 11, isRoot, isChord: false, isMicro: !isRoot, isBlack: false, txt: String(mod32), pal, arch });
@@ -587,16 +541,17 @@ function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
     const x = cx - upW / 2;
     const isRoot = mod32 === rootStep32;
 
-    svg.append(mkSvg('rect', { x: x + 2, y: keyY + 2, width: upW, height: upH + 2, rx: arch.blackRx, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
+    const d = buildKeySilhouettePath({ x, y: keyY - 3, w: upW, h: upH, formId: pal.motifId, role: 'chromatic', archId: arch.archId });
     const cls = ['kb-key-black', 'kb-key-32-upper'];
     if (isRoot) cls.push('is-root');
     if (state.activeStepKeys.has(payload.stepKey)) cls.push('is-active');
-    const rect = mkSvg('rect', { x, y: keyY, width: upW, height: upH, rx: arch.blackRx, class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW });
-    rect.dataset.midi = String(payload.midi);
-    rect.dataset.stepKey = payload.stepKey;
-    bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
-    svg.append(rect);
-    svg.append(mkSvg('rect', { x: x + 3, y: keyY + 3, width: upW - 6, height: upH - 16, rx: Math.max(0, arch.blackRx - 1), fill: 'url(#kbBlkTopGrad)', stroke: pal.micro, 'stroke-opacity': '0.24', 'stroke-width': '0.7', 'pointer-events': 'none' }));
+    const keyEl = mkSvg('path', { d, class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW });
+    keyEl.dataset.midi = String(payload.midi);
+    keyEl.dataset.stepKey = payload.stepKey;
+    keyEl.dataset.cx = cx.toFixed(1);
+    keyEl.dataset.cy = (keyY + 68).toFixed(1);
+    bindPointerPayload(keyEl, payload, onNoteDown, onNoteUp);
+    svg.append(keyEl);
 
     const h32U = hintFor32(payload.stepKey);
     if (h32U) {
@@ -605,14 +560,15 @@ function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
       svg.append(hu);
     }
     if (isRoot) {
-      appendAbstractMedallion(svg, { cx, cy: keyY + 72, r: octaves === 1 ? 12 : 9, isRoot: true, isChord: false, isMicro: false, isBlack: true, txt: String(mod32), pal, arch });
+      appendAbstractMedallion(svg, { cx, cy: keyY + 68, r: octaves === 1 ? 12 : 9, isRoot: true, isChord: false, isMicro: false, isBlack: true, txt: String(mod32), pal, arch });
     } else if (labelMode !== 'clean') {
-      const t = mkSvg('text', { x: cx, y: keyY + 92, class: 'kb-lbl-main is-quiet is-black' });
+      const t = mkSvg('text', { x: cx, y: keyY + 88, class: 'kb-lbl-main is-quiet is-black' });
       t.textContent = String(mod32);
       svg.append(t);
     }
   }
 
+  svg.append(mkSvg('g', { class: 'kb-resonance-layer', 'pointer-events': 'none' }));
   container.replaceChildren(svg);
 }
 
@@ -636,38 +592,55 @@ function renderIsomorphicAbstractKeyboard(container, { state, pal, arch, onNoteD
   }
 
   const rows = 4, cols = 8;
-  const padW = 104, padH = 48, gapX = 10, gapY = 8;
-  const staggerX = 24;
+  const padW = 104, padH = 48, gapX = 12, gapY = 10, staggerX = 24;
   const gridW = cols * padW + (cols - 1) * gapX + (rows - 1) * staggerX + 20;
-  const gridH = rows * padH + (rows - 1) * gapY + 18;
-  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
-  const keyY = topGuideH + railH + bandH;
+  const gridH = rows * padH + (rows - 1) * gapY + 14;
+  const wingW = 78, topGuideH = 22, keyY = 38, rulerH = 24;
   const totalW = gridW + wingW * 2;
   const totalH = keyY + gridH + 10 + rulerH;
-  const padRx = arch.keyRx === 0 ? 0 : arch.keyRx <= 2 ? 4 : arch.keyRx <= 4 ? 8 : 14;
 
   const svg = mkSvg('svg', {
     viewBox: '0 0 ' + totalW + ' ' + totalH,
-    class: 'concert-kb-svg is-abstract is-isomorphic',
+    class: 'concert-kb-svg is-abstract is-sculptural is-isomorphic',
     'data-kb-model': 'isomorphic',
     'data-kb-division': String(div),
     'data-kb-scheme': pal.scheme,
-    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-shape': arch.archId,
     'data-kb-motif': pal.motifId,
+    'data-sculpt-form': pal.form.family,
     role: 'group',
-    'aria-label': 'Isomorphic Abstract Architectural Keyboard'
+    'aria-label': 'Isomorphic Sculptural Mosaic Keyboard'
   });
   svg.append(buildAbstractDefs(pal));
-  appendAbstractStageArchitecture(svg, { totalW, keysW: gridW, wingW, topGuideH, railH, bandH, wH: gridH, pal, arch });
+  appendOpenSculpturalFrame(svg, { keysW: gridW, wingW, topGuideH, keyY, bodyH: gridH, pal });
+
+  const netG = mkSvg('g', { class: 'kb-iso-lattice-lines', stroke: pal.gold, 'stroke-opacity': pal.isLight ? '0.20' : '0.14', 'stroke-width': '1', 'pointer-events': 'none' });
+  const padCenter = (r, c) => ({
+    cx: wingW + 10 + r * staggerX + c * (padW + gapX) + padW / 2,
+    cy: keyY + 7 + (rows - 1 - r) * (padH + gapY) + padH / 2
+  });
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const p1 = padCenter(r, c);
+      if (c + 1 < cols) {
+        const p2 = padCenter(r, c + 1);
+        netG.append(mkSvg('line', { x1: p1.cx, y1: p1.cy, x2: p2.cx, y2: p2.cy }));
+      }
+      if (r + 1 < rows) {
+        const p3 = padCenter(r + 1, c);
+        netG.append(mkSvg('line', { x1: p1.cx, y1: p1.cy, x2: p3.cx, y2: p3.cy, 'stroke-dasharray': '2 4' }));
+      }
+    }
+  }
+  svg.append(netG);
 
   const qMap = state.pcKeyboardEnabled ? buildActiveQwertyMap(state, 'isomorphic') : null;
   const hintForIso = (sk) => (qMap ? (qMap.labelByStepKey.get(sk) || '') : '');
 
   for (let r = 0; r < rows; r += 1) {
-    // r=0 na base (grave) -> r=3 no topo (agudo)
     const visualRow = rows - 1 - r;
     const rowOffX = wingW + 10 + r * staggerX;
-    const y = keyY + 9 + visualRow * (padH + gapY);
+    const y = keyY + 7 + visualRow * (padH + gapY);
 
     for (let c = 0; c < cols; c += 1) {
       const stepOffset = r * rowStep + c * colStep;
@@ -684,8 +657,9 @@ function renderIsomorphicAbstractKeyboard(container, { state, pal, arch, onNoteD
       const isInflected = Math.abs(Number(payload.centsFrom12Tet) || 0) >= 18;
       const isActive = state.activeStepKeys.has(payload.stepKey);
 
-      if (visualRow === 0 && isRoot) appendStar(svg, cx, 12, 5.5, pal.gold, 0.94);
+      if (visualRow === 0 && isRoot) appendStar(svg, cx, 11, 5.5, pal.gold, 0.94);
 
+      const d = buildKeySilhouettePath({ x, y, w: padW, h: padH, formId: pal.motifId, role: 'iso', archId: arch.archId });
       const cls = ['kb-iso-pad'];
       if (isRoot) cls.push('is-root');
       else if (isChord) cls.push('is-chord-tone');
@@ -693,26 +667,19 @@ function renderIsomorphicAbstractKeyboard(container, { state, pal, arch, onNoteD
       if (isInflected && !isRoot) cls.push('is-micro');
       if (isActive) cls.push('is-active');
 
-      const rect = mkSvg('rect', {
-        x, y, width: padW, height: padH, rx: padRx,
-        class: cls.join(' '),
+      const padEl = mkSvg('path', {
+        d, class: cls.join(' '),
         stroke: isRoot || isChord ? pal.gold : isInflected ? pal.micro : pal.natStroke,
         'stroke-width': isRoot ? 1.8 : arch.borderW
       });
-      rect.dataset.midi = String(payload.midi);
-      rect.dataset.stepKey = payload.stepKey;
-      rect.dataset.isoPad = '1';
-      bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
-      svg.append(rect);
-
-      // Fio especular no topo do pad
-      svg.append(mkSvg('line', {
-        x1: x + 6, y1: y + 1.5, x2: x + padW - 6, y2: y + 1.5,
-        stroke: isRoot ? pal.gold : (pal.isLight ? '#ffffff' : pal.gold),
-        'stroke-opacity': isRoot ? '0.62' : '0.18',
-        'stroke-width': '1',
-        'pointer-events': 'none'
-      }));
+      padEl.dataset.midi = String(payload.midi);
+      padEl.dataset.stepKey = payload.stepKey;
+      padEl.dataset.isoPad = '1';
+      padEl.dataset.cx = cx.toFixed(1);
+      padEl.dataset.cy = cy.toFixed(1);
+      bindPointerPayload(padEl, payload, onNoteDown, onNoteUp);
+      svg.append(padEl);
+      appendKeyFiligree(svg, { x, y, w: padW, h: padH, formId: pal.motifId, role: 'iso', pal });
 
       if (labelMode !== 'clean') {
         const mainT = mkSvg('text', { x: cx, y: cy + 1, class: 'kb-iso-note' + (isRoot ? ' is-root' : '') + (isChord ? ' is-chord-ink' : '') });
@@ -728,7 +695,7 @@ function renderIsomorphicAbstractKeyboard(container, { state, pal, arch, onNoteD
 
       const hTxt = hintForIso(payload.stepKey);
       if (hTxt) {
-        const h = mkSvg('text', { x: x + 12, y: y + 13, class: 'kb-iso-hint' });
+        const h = mkSvg('text', { x: x + 14, y: y + 14, class: 'kb-iso-hint' });
         h.textContent = hTxt;
         svg.append(h);
       }
@@ -741,6 +708,7 @@ function renderIsomorphicAbstractKeyboard(container, { state, pal, arch, onNoteD
     }
   }
 
+  svg.append(mkSvg('g', { class: 'kb-resonance-layer', 'pointer-events': 'none' }));
   container.replaceChildren(svg);
 }
 
@@ -791,25 +759,25 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
     else { whites.push({ midi: m, whiteIdx }); whiteIdx += 1; }
   }
 
-  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
-  const keyY = topGuideH + railH + bandH;
-  const wW = 68, wH = 212, bW = 40, bH = 124;
+  const wingW = 78, topGuideH = 22, keyY = 38, rulerH = 24;
+  const wW = 72, wGap = 5.5, wH = 212, bW = 40, bH = 122;
   const keysW = Math.max(1, whites.length) * wW;
   const totalW = keysW + wingW * 2;
   const totalH = keyY + wH + 10 + rulerH;
 
   const svg = mkSvg('svg', {
     viewBox: '0 0 ' + totalW + ' ' + totalH,
-    class: 'concert-kb-svg is-abstract is-piano12',
+    class: 'concert-kb-svg is-abstract is-sculptural is-piano12',
     'data-kb-model': 'piano12',
     'data-kb-scheme': pal.scheme,
-    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-shape': arch.archId,
     'data-kb-motif': pal.motifId,
+    'data-sculpt-form': pal.form.family,
     role: 'group',
-    'aria-label': 'Abstract Architectural Concert Keyboard'
+    'aria-label': '12-TET Sculptural Abstract Keyboard'
   });
   svg.append(buildAbstractDefs(pal));
-  appendAbstractStageArchitecture(svg, { totalW, keysW, wingW, topGuideH, railH, bandH, wH, pal, arch });
+  appendOpenSculpturalFrame(svg, { keysW, wingW, topGuideH, keyY, bodyH: wH, pal });
 
   const mainLabel = (info, pc, isBlack) => {
     if (labelMode === 'clean') return '';
@@ -826,38 +794,37 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
   for (const w of whites) {
     const info = table[w.midi];
     const pc = w.midi % 12;
-    const x = wingW + w.whiteIdx * wW;
-    const cx = x + wW / 2;
+    const x = wingW + w.whiteIdx * wW + wGap / 2;
+    const pieceW = wW - wGap;
+    const cx = x + pieceW / 2;
     const isRoot = pc === rootPc;
     const isChord = Boolean(chordPcs && chordPcs.has(pc));
     const isScale = Boolean(!chordPcs && scalePcs && scalePcs.has(pc));
     const isInflected = Math.abs(Number(info?.centsFrom12Tet) || 0) >= 24;
     const showMed = isRoot || isChord || isScale;
 
-    if (isRoot) appendStar(svg, cx, 12, 6.2, pal.gold, 0.96);
-    else if (pc === 0) appendStar(svg, cx, 12, 4.2, pal.gold, 0.45);
-    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 12, 5.2, '#e07a5f', 0.92);
+    if (isRoot) appendStar(svg, cx, 11, 6.2, pal.gold, 0.96);
+    else if (pc === 0) appendStar(svg, cx, 11, 4.2, pal.gold, 0.45);
+    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 11, 5.2, '#e07a5f', 0.92);
 
+    const d = buildKeySilhouettePath({ x, y: keyY, w: pieceW, h: wH, formId: pal.motifId, role: 'natural', archId: arch.archId });
     const cls = ['kb-key-white'];
     if (isRoot) cls.push('is-root');
     if (isScale) cls.push('is-in-scale');
     if (isChord) cls.push('is-chord-tone');
     if (state.activeMidis.has(w.midi)) cls.push('is-active');
-    const rect = mkSvg('rect', {
-      x: x + 1.2, y: keyY, width: wW - 2.4, height: wH, rx: arch.keyRx,
-      class: cls.join(' '), stroke: pal.natStroke, 'stroke-width': arch.borderW
+    const keyEl = mkSvg('path', {
+      d, class: cls.join(' '),
+      stroke: isRoot ? pal.gold : pal.natStroke,
+      'stroke-width': isRoot ? 1.45 : arch.borderW,
+      'data-key-rx': String(arch.keyRx)
     });
-    rect.dataset.midi = String(w.midi);
-    bindPointerPayload(rect, { model: 'piano12', midi: w.midi, voiceKey: w.midi, stepKey: '', freqHz: info?.freqHz, noteName: info?.noteName, centsFrom12Tet: info?.centsFrom12Tet }, onNoteDown, onNoteUp);
-    svg.append(rect);
-
-    svg.append(mkSvg('line', {
-      x1: x + 5, y1: keyY + 1.5, x2: x + wW - 5, y2: keyY + 1.5,
-      stroke: pal.isLight ? '#ffffff' : pal.gold,
-      'stroke-opacity': pal.isLight ? '0.68' : '0.18',
-      'stroke-width': '1',
-      'pointer-events': 'none'
-    }));
+    keyEl.dataset.midi = String(w.midi);
+    keyEl.dataset.cx = cx.toFixed(1);
+    keyEl.dataset.cy = (keyY + 148).toFixed(1);
+    bindPointerPayload(keyEl, { model: 'piano12', midi: w.midi, voiceKey: w.midi, stepKey: '', freqHz: info?.freqHz, noteName: info?.noteName, centsFrom12Tet: info?.centsFrom12Tet }, onNoteDown, onNoteUp);
+    svg.append(keyEl);
+    appendKeyFiligree(svg, { x, y: keyY, w: pieceW, h: wH, formId: pal.motifId, role: 'natural', pal });
 
     const txt = mainLabel(info, pc, false);
     if (showMed) appendAbstractMedallion(svg, { cx, cy: keyY + 148, r: 16.2, isRoot, isChord, isMicro: isInflected && !isRoot && !isChord, isBlack: false, txt, pal, arch });
@@ -899,64 +866,115 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
     const isInflected = Math.abs(Number(info?.centsFrom12Tet) || 0) >= 24;
     const showMed = isRoot || isChord || isScale;
 
-    if (isRoot) appendStar(svg, cx, 12, 6.2, pal.gold, 0.96);
-    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 12, 5.2, '#e07a5f', 0.92);
+    if (isRoot) appendStar(svg, cx, 11, 6.2, pal.gold, 0.96);
+    else if (wolfPcs && wolfPcs.has(pc)) appendStar(svg, cx, 11, 5.2, '#e07a5f', 0.92);
 
-    svg.append(mkSvg('rect', { x: x + 3, y: keyY + 2, width: bW, height: bH + 3, rx: arch.blackRx, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
+    const dShadow = buildKeySilhouettePath({ x: x + 2.5, y: keyY, w: bW, h: bH + 2, formId: pal.motifId, role: 'chromatic', archId: arch.archId });
+    svg.append(mkSvg('path', { d: dShadow, fill: 'rgba(0,0,0,0.34)', 'pointer-events': 'none' }));
 
+    const d = buildKeySilhouettePath({ x, y: keyY - 3, w: bW, h: bH, formId: pal.motifId, role: 'chromatic', archId: arch.archId });
     const cls = ['kb-key-black'];
     if (isRoot) cls.push('is-root');
     if (isScale) cls.push('is-in-scale');
     if (isChord) cls.push('is-chord-tone');
     if (state.activeMidis.has(b.midi)) cls.push('is-active');
-    const rect = mkSvg('rect', {
-      x, y: keyY, width: bW, height: bH, rx: arch.blackRx,
-      class: cls.join(' '), stroke: pal.blkStroke, 'stroke-width': arch.borderW
-    });
-    rect.dataset.midi = String(b.midi);
-    bindPointerPayload(rect, { model: 'piano12', midi: b.midi, voiceKey: b.midi, stepKey: '', freqHz: info?.freqHz, noteName: info?.noteName, centsFrom12Tet: info?.centsFrom12Tet }, onNoteDown, onNoteUp);
-    svg.append(rect);
-
-    svg.append(mkSvg('rect', {
-      x: x + 4.5, y: keyY + 3, width: bW - 9, height: bH - 18, rx: Math.max(0, arch.blackRx - 1),
-      fill: 'url(#kbBlkTopGrad)', stroke: pal.gold, 'stroke-opacity': '0.18', 'stroke-width': '0.8', 'pointer-events': 'none'
-    }));
+    const keyEl = mkSvg('path', { d, class: cls.join(' '), stroke: isRoot ? pal.gold : pal.blkStroke, 'stroke-width': isRoot ? 1.5 : arch.borderW });
+    keyEl.dataset.midi = String(b.midi);
+    keyEl.dataset.cx = cx.toFixed(1);
+    keyEl.dataset.cy = (keyY + 64).toFixed(1);
+    bindPointerPayload(keyEl, { model: 'piano12', midi: b.midi, voiceKey: b.midi, stepKey: '', freqHz: info?.freqHz, noteName: info?.noteName, centsFrom12Tet: info?.centsFrom12Tet }, onNoteDown, onNoteUp);
+    svg.append(keyEl);
+    appendKeyFiligree(svg, { x, y: keyY - 3, w: bW, h: bH, formId: pal.motifId, role: 'chromatic', pal });
 
     const txtB = mainLabel(info, pc, true);
-    if (showMed) appendAbstractMedallion(svg, { cx, cy: keyY + 68, r: 12.6, isRoot, isChord, isMicro: isInflected && !isRoot && !isChord, isBlack: true, txt: txtB, pal, arch });
+    if (showMed) appendAbstractMedallion(svg, { cx, cy: keyY + 64, r: 12.6, isRoot, isChord, isMicro: isInflected && !isRoot && !isChord, isBlack: true, txt: txtB, pal, arch });
     else if (txtB) {
-      const t = mkSvg('text', { x: cx, y: keyY + 88, class: 'kb-lbl-main is-quiet is-black' });
+      const t = mkSvg('text', { x: cx, y: keyY + 84, class: 'kb-lbl-main is-quiet is-black' });
       t.textContent = txtB;
       svg.append(t);
     }
 
     const subB = subLabel(info);
     if (subB) {
-      const t = mkSvg('text', { x: cx, y: keyY + 106, class: 'kb-lbl-sub is-black' });
+      const t = mkSvg('text', { x: cx, y: keyY + 102, class: 'kb-lbl-sub is-black' });
       t.textContent = subB;
       svg.append(t);
     }
 
     const hintB = hintByMidi.get(b.midi);
     if (hintB) {
-      const h = mkSvg('text', { x: cx, y: keyY + 18, class: 'kb-lbl-hint is-black' });
+      const h = mkSvg('text', { x: cx, y: keyY + 16, class: 'kb-lbl-hint is-black' });
       h.textContent = hintB;
       svg.append(h);
     }
   }
 
+  svg.append(mkSvg('g', { class: 'kb-resonance-layer', 'pointer-events': 'none' }));
   container.replaceChildren(svg);
   return 'piano12';
 }
 
 export function syncActiveKeyboardKeys(container, activeMidis, activeStepKeys = new Set()) {
   if (!container) return;
-  container.querySelectorAll('rect[data-midi]').forEach((r) => {
-    const sk = r.getAttribute('data-step-key');
+  container.querySelectorAll('[data-midi]').forEach((el) => {
+    const sk = el.getAttribute('data-step-key');
     if (sk) {
-      r.classList.toggle('is-active', activeStepKeys.has(sk));
+      el.classList.toggle('is-active', activeStepKeys.has(sk));
     } else {
-      r.classList.toggle('is-active', activeMidis.has(Number(r.getAttribute('data-midi'))));
+      el.classList.toggle('is-active', activeMidis.has(Number(el.getAttribute('data-midi'))));
     }
   });
+}
+
+/**
+ * Emite um anel/halo geometrico de ressonancia centrado na peca acionada (respeita a arquitetura ativa).
+ * @param {HTMLElement | null} container
+ * @param {{ midi?: number, stepKey?: string, isQuarter?: boolean }} payload
+ * @param {string} [archId='fluid']
+ */
+export function triggerKeyResonancePulse(container, payload, archId = 'fluid') {
+  if (!container || !payload) return;
+  const layer = container.querySelector('.kb-resonance-layer');
+  if (!layer) return;
+
+  const esc = (s) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(s) : s.replace(/[^a-zA-Z0-9:_-]/g, ''));
+  const target = payload.stepKey
+    ? container.querySelector('[data-step-key="' + esc(String(payload.stepKey)) + '"]')
+    : container.querySelector('[data-midi="' + Number(payload.midi) + '"]');
+  if (!target) return;
+
+  const cx = Number(target.getAttribute('data-cx'));
+  const cy = Number(target.getAttribute('data-cy'));
+  if (!Number.isFinite(cx) || !Number.isFinite(cy)) return;
+
+  while (layer.childElementCount >= 12) {
+    layer.firstElementChild?.remove();
+  }
+
+  const r = 18;
+  const g = mkSvg('g', {
+    class: 'kb-resonance-pulse' + (payload.isQuarter ? ' is-micro' : ''),
+    transform: 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')'
+  });
+
+  let shape;
+  if (archId === 'monolith') {
+    shape = mkSvg('rect', { x: -r, y: -r, width: r * 2, height: r * 2, class: 'kb-res-ring' });
+  } else if (archId === 'faceted') {
+    const pts = '0,' + (-r * 1.2) + ' ' + (r * 1.2) + ',0 0,' + (r * 1.2) + ' ' + (-r * 1.2) + ',0';
+    shape = mkSvg('polygon', { points: pts, class: 'kb-res-ring' });
+  } else if (archId === 'editorial') {
+    const oct = [];
+    for (let i = 0; i < 8; i += 1) {
+      const ang = (Math.PI / 8) + (i * Math.PI / 4);
+      oct.push((Math.cos(ang) * r).toFixed(1) + ',' + (Math.sin(ang) * r).toFixed(1));
+    }
+    shape = mkSvg('polygon', { points: oct.join(' '), class: 'kb-res-ring' });
+  } else {
+    shape = mkSvg('circle', { cx: 0, cy: 0, r, class: 'kb-res-ring' });
+  }
+
+  g.append(shape);
+  layer.append(g);
+  setTimeout(() => { try { g.remove(); } catch {} }, 540);
 }

@@ -9,6 +9,7 @@ import { createSvgIcon } from '../core/svgIcons.js';
 import { VALID_LANGS, getCopy } from '../core/v4I18n.js';
 import { buildSisterStudioUrl } from '../core/sisterStudioLinks.js';
 import { MICROLAB_TEMPERAMENTS } from '../theory/temperamentCatalogV4.js';
+import { KEYBOARD_ARTISTIC_FORMS } from './keyboardArtisticForms.js';
 import { MODALITY_SCALES } from '../theory/modalityCatalog.js';
 
 function el(tag, cls, text) {
@@ -98,6 +99,7 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       { label: isPt ? 'Abrir Astrolabio & Acustica' : 'Open Astrolabe & Acoustics', tag: 'Acoustics', fn: () => setState({ activePillar: 'acoustics', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Serie Harmonica & Rede Justa (Tonnetz)' : 'Harmonic Series & Just Tonnetz', tag: 'Acoustics', fn: () => setState({ activePillar: 'acoustics', acousticsSubTab: 'harmonics', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Alternar Modo Zen' : 'Toggle Zen Mode', tag: 'View', fn: () => setState({ zenMode: !getState().zenMode }, { skipSave: true }) },
+      { label: isPt ? 'Alternar Estilo Escultorico do Teclado' : 'Cycle Sculptural Keyboard Style', tag: 'Design', fn: () => { const st = getState(); const i = KEYBOARD_ARTISTIC_FORMS.findIndex((x) => x.id === st.sculptFormId); setState({ sculptFormId: KEYBOARD_ARTISTIC_FORMS[(i + 1) % KEYBOARD_ARTISTIC_FORMS.length].id }); } },
       { label: isPt ? 'Curriculo de Teoria (15 Licoes)' : 'Music Theory Curriculum (15 Lessons)', tag: 'Study', fn: () => setState({ activePillar: 'study', studySubTab: 'curriculum', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Glossario Teorico & Microtonal' : 'Music Theory Glossary', tag: 'Study', fn: () => setState({ activePillar: 'study', studySubTab: 'glossary', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Modo Professor & Aluno (.sayrpack)' : 'Teacher & Student Mode (.sayrpack)', tag: 'Study', fn: () => setState({ activePillar: 'study', studySubTab: 'teacher', dockExpanded: true }, { skipSave: true }) },

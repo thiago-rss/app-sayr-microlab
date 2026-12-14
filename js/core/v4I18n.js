@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * v4I18n.js — Dicionario Canonico 6 Idiomas (PT/EN/ES/FR/AR/TR) do Sayr MicroLab v5.0.0
+ * v4I18n.js — Dicionario Canonico 6 Idiomas (PT/EN/ES/FR/AR/TR) do Sayr MicroLab v5.2.0
  */
 export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
@@ -81,7 +81,10 @@ export const V4_I18N = Object.freeze({
     helpTabShortcuts: 'Atalhos (?)',
     helpTabOnboarding: 'Primeiros Passos',
     closeEsc: 'Fechar (Esc)',
-    footer: 'Sayr MicroLab v5.0.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
+    sculptFormLabel: 'Estilo Escultorico do Teclado',
+    sculptFormAuto: 'Auto (Sincronizado ao Tema)',
+    sculptFormNext: 'Proxima Forma',
+    footer: 'Sayr MicroLab v5.2.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
   }),
   en: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -159,7 +162,10 @@ export const V4_I18N = Object.freeze({
     helpTabShortcuts: 'Shortcuts (?)',
     helpTabOnboarding: 'Quick Start',
     closeEsc: 'Close (Esc)',
-    footer: 'Sayr MicroLab v5.0.0 · Music Theory Hub · Sayr Audio Labs · Zero-Build Offline'
+    sculptFormLabel: 'Sculptural Keyboard Style',
+    sculptFormAuto: 'Auto (Synced to Theme)',
+    sculptFormNext: 'Next Form',
+    footer: 'Sayr MicroLab v5.2.0 · Music Theory Hub · Sayr Audio Labs · Zero-Build Offline'
   }),
   es: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -237,7 +243,10 @@ export const V4_I18N = Object.freeze({
     helpTabShortcuts: 'Atajos (?)',
     helpTabOnboarding: 'Primeros Pasos',
     closeEsc: 'Cerrar (Esc)',
-    footer: 'Sayr MicroLab v5.0.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
+    sculptFormLabel: 'Estilo Escultorico del Teclado',
+    sculptFormAuto: 'Auto (Sincronizado al Tema)',
+    sculptFormNext: 'Siguiente Forma',
+    footer: 'Sayr MicroLab v5.2.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
   }),
   fr: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -315,7 +324,10 @@ export const V4_I18N = Object.freeze({
     helpTabShortcuts: 'Raccourcis (?)',
     helpTabOnboarding: 'Premiers Pas',
     closeEsc: 'Fermer (Esc)',
-    footer: 'Sayr MicroLab v5.0.0 · Centre de Theorie Musicale · Sayr Audio Labs · Zero-Build Offline'
+    sculptFormLabel: 'Style Sculptural du Clavier',
+    sculptFormAuto: 'Auto (Synchronise au Theme)',
+    sculptFormNext: 'Forme Suivante',
+    footer: 'Sayr MicroLab v5.2.0 · Centre de Theorie Musicale · Sayr Audio Labs · Zero-Build Offline'
   }),
   ar: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -393,7 +405,10 @@ export const V4_I18N = Object.freeze({
     helpTabShortcuts: 'الاختصارات (?)',
     helpTabOnboarding: 'البداية السريعة',
     closeEsc: 'اغلاق (Esc)',
-    footer: 'Sayr MicroLab v5.0.0 · مركز النظرية الموسيقية · Sayr Audio Labs'
+    sculptFormLabel: 'الشكل النحتي للوحة المفاتيح',
+    sculptFormAuto: 'تلقائي (متزامن مع السمة)',
+    sculptFormNext: 'الشكل التالي',
+    footer: 'Sayr MicroLab v5.2.0 · مركز النظرية الموسيقية · Sayr Audio Labs'
   }),
   tr: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -471,7 +486,10 @@ export const V4_I18N = Object.freeze({
     helpTabShortcuts: 'Kisayollar (?)',
     helpTabOnboarding: 'Hizli Baslangic',
     closeEsc: 'Kapat (Esc)',
-    footer: 'Sayr MicroLab v5.0.0 · Muzik Teorisi Merkezi · Sayr Audio Labs'
+    sculptFormLabel: 'Heykelsi Klavye Stili',
+    sculptFormAuto: 'Otomatik (Temaya Uyumlu)',
+    sculptFormNext: 'Sonraki Form',
+    footer: 'Sayr MicroLab v5.2.0 · Muzik Teorisi Merkezi · Sayr Audio Labs'
   })
 });
 
