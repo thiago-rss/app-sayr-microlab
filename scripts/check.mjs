@@ -45,7 +45,7 @@ const jsFiles = [
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v4.2.0 (Marco 3 Completo) — Integrity Check ===');
+console.log('=== Sayr MicroLab v4.3.0 (Marco 3 Completo) — Integrity Check ===');
 
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
@@ -125,4 +125,4 @@ assert.equal(dec.rootPc, 2);
 assert.equal(dec.a4Hz, 432);
 console.log('  ✓ Motores Marco 1–3 (Teoria, Acustica, Estudo SRS, Exporters .scl/.kbm/.mid/.sayrpack anti-XSS & #s=...) validados');
 
-console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v4.2.0 passaram!');
+console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v4.3.0 passaram!');

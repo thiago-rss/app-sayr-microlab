@@ -1137,3 +1137,57 @@ html[data-shape="faceted"] .studio-deck.is-collapsed { border-radius: 6px; }
   .studio-deck { position: static !important; transform: none !important; width: 100% !important; box-shadow: none !important; border: 0 !important; }
   .dock-sheet-body { max-height: none !important; overflow: visible !important; }
 }
+
+/* v4.3.0 — Tonica em Modalidade + Teclados de Concerto 24-TET & 32-TET */
+.cap-root-box { gap: 8px; }
+.cap-root-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cap-root-select { width: auto; min-width: 82px; padding: 5px 10px; font-size: 0.78rem; }
+.cap-root-pills {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+.cap-root-pill {
+  padding: 5px 2px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-panel) 72%, transparent);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cap-root-pill:hover { color: var(--text-primary); border-color: var(--accent-gold); }
+.cap-root-pill.is-active {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: var(--accent-fg);
+}
+
+/* Teclas de Quarto de Tom (24-TET) em Bronze/Sepia Acetinado — 100% opacas */
+.kb-key-quarter {
+  fill: url(#kbQuarterGrad);
+  stroke: rgba(18, 10, 4, 0.9);
+  stroke-width: 1;
+  cursor: pointer;
+  opacity: 1;
+}
+.kb-key-quarter.is-active { fill: url(#kbActive); }
+.kb-lbl-quarter {
+  fill: rgba(247, 232, 204, 0.84);
+  font-size: 8.2px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.kb-lbl-quarter-sub {
+  fill: var(--accent-gold, #dfb86c);
+  font-size: 7.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  .cap-root-pills { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}

@@ -9,6 +9,7 @@ import { HISTORICAL_TEMPERAMENTS, NOTE_NAMES_12, getTemperamentById } from '../t
 import { MODALITY_SCALES, MODALITY_CHORDS, getModalityScaleById, getModalityChordById } from '../theory/modalityCatalog.js';
 import { PIANO_TIMBRES } from '../audio/pianoSynthEngine.js';
 import { RHYTHM_PATTERNS } from '../audio/rhythmEngine.js';
+import { resolveEffectiveKeyboardModel } from './concertKeyboardView.js';
 
 const TIMBRE_LABELS = {
   grand_piano: 'Grand Piano',
@@ -92,8 +93,6 @@ export function mountCommandCapsule({ getState, setState, actions }) {
     const frag = document.createDocumentFragment();
 
     if (grp === 'tuning') {
-      const grid = el('div', 'cap-grid-2');
-
       const f1 = el('label', 'cap-field');
       f1.append(el('span', 'cap-label', isPt ? 'Temperamento / Sistema' : 'Temperament / System'));
       const selT = /** @type {HTMLSelectElement} */ (el('select', 'cap-select'));
@@ -106,21 +105,7 @@ export function mountCommandCapsule({ getState, setState, actions }) {
       }
       selT.addEventListener('change', () => setState({ temperamentId: selT.value, compareEqual12Tet: false }));
       f1.append(selT);
-
-      const f2 = el('label', 'cap-field');
-      f2.append(el('span', 'cap-label', isPt ? 'Tonica (Base)' : 'Root Note'));
-      const selR = /** @type {HTMLSelectElement} */ (el('select', 'cap-select'));
-      selR.id = 'sel-root';
-      NOTE_NAMES_12.forEach((n, idx) => {
-        const opt = el('option', '', n);
-        opt.value = String(idx);
-        if (idx === state.rootPc) opt.selected = true;
-        selR.append(opt);
-      });
-      selR.addEventListener('change', () => setState({ rootPc: Number(selR.value) || 0, harmonicChordPcs: null }));
-      f2.append(selR);
-      grid.append(f1, f2);
-      frag.append(grid);
+      frag.append(f1);
 
       // Quick chips
       const qRow = el('div', 'cap-chip-row');
@@ -176,6 +161,34 @@ export function mountCommandCapsule({ getState, setState, actions }) {
       ftBox.append(railsRow);
       frag.append(ftBox);
     } else if (grp === 'modality') {
+      const rootBox = el('div', 'cap-subbox cap-root-box');
+      const rootTop = el('div', 'cap-root-head');
+      rootTop.append(el('span', 'cap-label', isPt ? 'Tonica (Nota Base)' : 'Root Note (Tonic)'));
+      const selR = /** @type {HTMLSelectElement} */ (el('select', 'cap-select cap-root-select'));
+      selR.id = 'sel-root';
+      selR.setAttribute('aria-label', isPt ? 'Tonica (Nota Base)' : 'Root Note');
+      NOTE_NAMES_12.forEach((n, idx) => {
+        const opt = el('option', '', n);
+        opt.value = String(idx);
+        if (idx === state.rootPc) opt.selected = true;
+        selR.append(opt);
+      });
+      selR.addEventListener('change', () => setState({ rootPc: Number(selR.value) || 0, harmonicChordPcs: null, harmonicChordLabel: '' }));
+      rootTop.append(selR);
+
+      const rootPills = el('div', 'cap-root-pills');
+      rootPills.id = 'modality-root-pills';
+      NOTE_NAMES_12.forEach((n, idx) => {
+        const b = el('button', 'cap-root-pill' + (idx === state.rootPc ? ' is-active' : ''), n);
+        b.type = 'button';
+        b.dataset.rootPc = String(idx);
+        b.setAttribute('aria-pressed', String(idx === state.rootPc));
+        b.addEventListener('click', () => setState({ rootPc: idx, harmonicChordPcs: null, harmonicChordLabel: '' }));
+        rootPills.append(b);
+      });
+      rootBox.append(rootTop, rootPills);
+      frag.append(rootBox);
+
       const tabBar = el('div', 'cap-tab-row');
       for (const [id, lbl] of [['scales', isPt ? 'Escalas & Maqamat' : 'Scales & Maqamat'], ['chords', isPt ? 'Dicionario de Acordes' : 'Chord Dictionary']]) {
         const b = el('button', 'cap-tab-btn' + (state.modalityTab === id ? ' is-active' : ''), lbl);
@@ -270,6 +283,34 @@ export function mountCommandCapsule({ getState, setState, actions }) {
         frag.append(act);
       }
     } else if (grp === 'keyboard') {
+      const modelRow = el('div', 'cap-field');
+      modelRow.append(el('span', 'cap-label', isPt ? 'Modelo de Teclado (TET / Microtonal)' : 'Keyboard Model (TET / Microtonal)'));
+      const selM = /** @type {HTMLSelectElement} */ (el('select', 'cap-select'));
+      selM.id = 'sel-keyboard-model';
+      for (const [val, lbl] of [
+        ['auto', isPt ? 'Auto (Adaptativo ao Sistema)' : 'Auto (Adaptive to System)'],
+        ['piano12', isPt ? '12-TET (Piano de Concerto)' : '12-TET (Concert Piano)'],
+        ['tet24', isPt ? '24-TET (24 Teclas · Quartos de Tom)' : '24-TET (24 Keys · Quarter-Tones)'],
+        ['tet32', isPt ? '32-TET (32 Teclas · 37.5c/passo)' : '32-TET (32 Keys · 37.5c/step)']
+      ]) {
+        const opt = el('option', '', lbl);
+        opt.value = val;
+        if ((state.keyboardModel || 'auto') === val) opt.selected = true;
+        selM.append(opt);
+      }
+      selM.addEventListener('change', () => setState({ keyboardModel: selM.value }));
+      modelRow.append(selM);
+
+      const mChips = el('div', 'cap-chip-row');
+      for (const [val, lbl] of [['auto', 'Auto'], ['piano12', '12-TET'], ['tet24', '24-TET'], ['tet32', '32-TET']]) {
+        const b = el('button', 'cap-chip' + ((state.keyboardModel || 'auto') === val ? ' is-active' : ''), lbl);
+        b.type = 'button';
+        b.dataset.quickKbModel = val;
+        b.addEventListener('click', () => setState({ keyboardModel: val }));
+        mChips.append(b);
+      }
+      frag.append(modelRow, mChips);
+
       const grid = el('div', 'cap-grid-2');
 
       const f1 = el('label', 'cap-field');
@@ -437,11 +478,9 @@ export function mountCommandCapsule({ getState, setState, actions }) {
           : ((isPt ? sc.namePt : sc.nameEn).split('(')[0].trim() + ' (' + rootName + ')');
 
       const octCount = Math.round((state.keyCount || 24) / 12);
-      const lblName = state.keyLabelMode === 'interval' ? c.cInterval
-        : state.keyLabelMode === 'hz' ? 'Hz'
-        : state.keyLabelMode === 'clean' ? (isPt ? 'Limpo' : 'Clean')
-        : 'Cents';
-      const kbTxt = octCount + (isPt ? (octCount === 1 ? ' Oitava' : ' Oitavas') : (octCount === 1 ? ' Octave' : ' Octaves')) + ' · ' + lblName;
+      const effModel = resolveEffectiveKeyboardModel(state);
+      const modelTag = effModel === 'tet32' ? '32-TET' : effModel === 'tet24' ? '24-TET' : '12-TET';
+      const kbTxt = modelTag + ' · ' + octCount + (isPt ? (octCount === 1 ? ' Oitava' : ' Oitavas') : (octCount === 1 ? ' Octave' : ' Octaves'));
       const sndTxt = (TIMBRE_LABELS[state.timbre] || 'Grand Piano') + ' · ' + state.metroBpm + ' BPM';
 
       if (bar) {
@@ -457,7 +496,7 @@ export function mountCommandCapsule({ getState, setState, actions }) {
       }
 
       const setV = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
-      setV('cmd-val-tuning', shortSys + ' · ' + rootName + ftTxt);
+      setV('cmd-val-tuning', shortSys + ' · ' + state.a4Hz + 'Hz' + ftTxt);
       setV('cmd-val-modality', modTxt);
       setV('cmd-val-keyboard', kbTxt);
       setV('cmd-val-sound', sndTxt);

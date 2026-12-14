@@ -32,7 +32,8 @@ function savePrefs(st) {
       temperamentId: st.temperamentId,
       rootPc: st.rootPc,
       a4Hz: st.a4Hz,
-      timbre: st.timbre
+      timbre: st.timbre,
+      keyboardModel: st.keyboardModel
     }));
   } catch {}
 }
@@ -69,6 +70,7 @@ const state = {
 
   startMidi: 48,
   keyCount: 24,
+  keyboardModel: ['auto', 'piano12', 'tet24', 'tet32'].includes(merged.keyboardModel) ? merged.keyboardModel : 'auto',
   keyLabelMode: 'note_cents',
   pcKeyboardEnabled: true,
 
@@ -106,6 +108,8 @@ const state = {
   activeCapsuleGroup: 'tuning',
 
   activeMidis: new Set(),
+  activeStepKeys: new Set(),
+  activeMicroNotes: new Map(),
   liveReadout: '',
   tuningTable: []
 };

@@ -14,7 +14,7 @@ import { decodeSessionHashV4 } from './theory/exportersV4.js';
 import { midiMpeBridge } from './audio/midiMpeBridge.js';
 import { BleMidiBridge, buildMtsOctaveTuning2BytePacket } from './audio/bleMidiBridge.js';
 import { mountAudioCalibrationPanel } from './ui/audioCalibrationPanel.js';
-import { renderConcertKeyboard, syncActiveKeyboardKeys, getQwertyMidiForCode } from './views/concertKeyboardView.js';
+import { renderConcertKeyboard, syncActiveKeyboardKeys, getQwertyPayloadForCode } from './views/concertKeyboardView.js';
 import { mountHeaderAndPopovers } from './views/headerAndPopoversView.js';
 import { mountCommandCapsule } from './views/commandCapsuleView.js';
 import { mountBottomDock } from './views/bottomDockAndDossierView.js';
@@ -76,29 +76,58 @@ function updateReadout(txt) {
   }
 }
 
-function noteDown(midi, vel = 0.8) {
+function playPayloadDown(payload, vel = 0.8) {
+  if (!payload) return;
   const st = getState();
-  const entry = st.tuningTable?.[midi];
-  if (!entry || !entry.mapped) return;
-  st.activeMidis.add(midi);
-  synth.noteOn(midi, entry.freqHz, vel);
-  if (st.mpeThruEnabled && midiMpeBridge?.connected && midiMpeBridge?.selectedOutputId) {
-    try { midiMpeBridge.sendNoteFreq(entry.freqHz, { durationSec: 0.9, velocity: vel, refA4Hz: st.a4Hz }); } catch {}
+  const freqHz = Number(payload.freqHz);
+  if (!Number.isFinite(freqHz) || freqHz <= 16) return;
+  const voiceKey = payload.voiceKey ?? payload.midi;
+  if (payload.stepKey) {
+    st.activeStepKeys.add(payload.stepKey);
+    st.activeMicroNotes.set(payload.stepKey, {
+      noteName: payload.noteName || '',
+      freqHz,
+      centsFrom12Tet: payload.centsFrom12Tet || 0,
+      mapped: true
+    });
+  } else {
+    st.activeMidis.add(payload.midi);
   }
-  syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis);
-  const c = Math.round(entry.centsFrom12Tet || 0);
+  synth.noteOn(voiceKey, freqHz, vel);
+  if (st.mpeThruEnabled && midiMpeBridge?.connected && midiMpeBridge?.selectedOutputId) {
+    try { midiMpeBridge.sendNoteFreq(freqHz, { durationSec: 0.9, velocity: vel, refA4Hz: st.a4Hz }); } catch {}
+  }
+  syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
+  const c = Math.round(Number(payload.centsFrom12Tet) || 0);
   const cTxt = c === 0 ? '0c' : (c > 0 ? '+' : '') + c + 'c';
-  updateReadout(entry.noteName + '  ·  ' + entry.freqHz.toFixed(2) + ' Hz  ·  ' + cTxt);
+  updateReadout((payload.noteName || '') + '  ·  ' + freqHz.toFixed(2) + ' Hz  ·  ' + cTxt);
+}
+
+function playPayloadUp(payload) {
+  if (!payload) return;
+  const st = getState();
+  const voiceKey = payload.voiceKey ?? payload.midi;
+  synth.noteOff(voiceKey);
+  if (!st.sustain) {
+    if (payload.stepKey) {
+      st.activeStepKeys.delete(payload.stepKey);
+      st.activeMicroNotes.delete(payload.stepKey);
+    } else {
+      st.activeMidis.delete(payload.midi);
+    }
+    syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
+    if (st.activeMidis.size === 0 && st.activeStepKeys.size === 0) updateReadout('');
+  }
+}
+
+function noteDown(midi, vel = 0.8) {
+  const entry = getState().tuningTable?.[midi];
+  if (!entry || !entry.mapped) return;
+  playPayloadDown({ model: 'piano12', midi, voiceKey: midi, stepKey: '', freqHz: entry.freqHz, noteName: entry.noteName, centsFrom12Tet: entry.centsFrom12Tet }, vel);
 }
 
 function noteUp(midi) {
-  const st = getState();
-  synth.noteOff(midi);
-  if (!st.sustain) {
-    st.activeMidis.delete(midi);
-    syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis);
-    if (st.activeMidis.size === 0) updateReadout('');
-  }
+  playPayloadUp({ model: 'piano12', midi, voiceKey: midi, stepKey: '' });
 }
 
 function auditionSingleMidi(midi) {
@@ -295,7 +324,9 @@ const actions = {
   stopListenSee() {
     synth.panicStop();
     getState().activeMidis.clear();
-    syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), getState().activeMidis);
+    getState().activeStepKeys.clear();
+    getState().activeMicroNotes.clear();
+    syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), getState().activeMidis, getState().activeStepKeys);
     updateReadout('');
     setState({ activeLessonId: '' }, { skipSave: true });
   },
@@ -356,7 +387,9 @@ const actions = {
     synth.setSustain(next);
     if (!next) {
       getState().activeMidis.clear();
-      syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), getState().activeMidis);
+      getState().activeStepKeys.clear();
+      getState().activeMicroNotes.clear();
+      syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), getState().activeMidis, getState().activeStepKeys);
       updateReadout('');
     }
     setState({ sustain: next });
@@ -427,8 +460,8 @@ function init() {
     renderConcertKeyboard(document.getElementById('keyboard-stage'), {
       state: st,
       wolfPcs: wolf.pcs,
-      onNoteDown: (m) => noteDown(m, 0.82),
-      onNoteUp: (m) => noteUp(m)
+      onNoteDown: (payload) => playPayloadDown(payload, 0.82),
+      onNoteUp: (payload) => playPayloadUp(payload)
     });
     renderDock(st);
     synth.retuneActiveVoices(st.tuningTable);
@@ -437,23 +470,24 @@ function init() {
   subscribe(renderAll);
   renderAll(getState());
 
-  // QWERTY play
-  const heldCodes = new Set();
+  // QWERTY play (12-TET, 24-TET & 32-TET)
+  const heldPayloads = new Map();
   window.addEventListener('keydown', (ev) => {
     const st = getState();
     if (!st.pcKeyboardEnabled || ev.repeat || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLTextAreaElement) return;
-    const midi = getQwertyMidiForCode(ev.code, st.startMidi);
-    if (midi !== null && !heldCodes.has(ev.code)) {
-      heldCodes.add(ev.code);
-      noteDown(midi, 0.82);
+    if (heldPayloads.has(ev.code)) return;
+    const payload = getQwertyPayloadForCode(ev.code, st);
+    if (payload) {
+      heldPayloads.set(ev.code, payload);
+      playPayloadDown(payload, 0.82);
     }
   });
   window.addEventListener('keyup', (ev) => {
-    if (!heldCodes.has(ev.code)) return;
-    heldCodes.delete(ev.code);
-    const midi = getQwertyMidiForCode(ev.code, getState().startMidi);
-    if (midi !== null) noteUp(midi);
+    const payload = heldPayloads.get(ev.code);
+    if (!payload) return;
+    heldPayloads.delete(ev.code);
+    playPayloadUp(payload);
   });
 
   window.addEventListener('hashchange', () => {

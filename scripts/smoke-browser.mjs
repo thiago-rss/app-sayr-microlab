@@ -351,13 +351,63 @@ try {
   assert.equal(deepCheck.dir, 'rtl');
   console.log('  ✓ Suite 7 (Ferramentas & #s=...): Maqam (12 alavancas), 19-EDO/.scl, AudioCalibrationPanel, Exportadores, hashchange ao vivo e Cold Boot #s=... validados');
 
+  // 8. Tonica em Modalidade + Teclados de Concerto 24-TET e 32-TET
+  await reloadClean(1366, 840, false);
+  const microKbCheck = await evalJs(`(() => {
+    // Tonica deve viver dentro do popover de Modalidade (e nao duplicada em Tuning)
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="tuning"]')?.click();
+    const rootInTuning = Boolean(document.getElementById('sel-root'));
+
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="modality"]')?.click();
+    const rootInModality = Boolean(document.getElementById('sel-root'));
+    const rootPillCount = document.querySelectorAll('#modality-root-pills .cap-root-pill').length;
+    document.querySelector('#modality-root-pills [data-root-pc="2"]')?.click();
+    const modLabelAfterD = (document.getElementById('cmd-val-modality')?.textContent || '').trim();
+
+    // Trocar para teclado 24-TET
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
+    document.querySelector('[data-quick-kb-model="tet24"]')?.click();
+    const keys24 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const quarterKeys24 = document.querySelectorAll('#keyboard-stage rect.kb-key-quarter').length;
+    const qOp = getComputedStyle(document.querySelector('#keyboard-stage rect.kb-key-quarter')).opacity;
+    const kbCap24 = (document.getElementById('cmd-val-keyboard')?.textContent || '').trim();
+
+    // Trocar para teclado 32-TET
+    document.querySelector('[data-quick-kb-model="tet32"]')?.click();
+    const keys32 = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
+    const kbCap32 = (document.getElementById('cmd-val-keyboard')?.textContent || '').trim();
+
+    // Voltar para Auto e testar troca automatica com arabic_24tet
+    document.querySelector('[data-quick-kb-model="auto"]')?.click();
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="tuning"]')?.click();
+    const selT = document.getElementById('sel-temperament');
+    if (selT) { selT.value = 'arabic_24tet'; selT.dispatchEvent(new Event('change', { bubbles: true })); }
+    const autoModelForArabic = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    return { rootInTuning, rootInModality, rootPillCount, modLabelAfterD, keys24, quarterKeys24, qOp, kbCap24, keys32, kbCap32, autoModelForArabic };
+  })()`);
+
+  assert.equal(microKbCheck.rootInTuning, false, 'Tonica nao deve ficar duplicada em Tuning');
+  assert.equal(microKbCheck.rootInModality, true, 'Seletor de Tonica deve ficar junto a Modalidade');
+  assert.equal(microKbCheck.rootPillCount, 12, 'Modalidade deve oferecer 12 pilulas rapidas de tonica (C..B)');
+  assert.ok(microKbCheck.modLabelAfterD.includes('(D)'), 'Trocar tonica para D deve refletir na capsula de Modalidade: ' + microKbCheck.modLabelAfterD);
+  assert.equal(microKbCheck.keys24, 48, 'Teclado 24-TET (2 oitavas) deve renderizar 48 teclas clicaveis');
+  assert.equal(microKbCheck.quarterKeys24, 24, 'Teclado 24-TET (2 oitavas) deve renderizar 24 teclas de quarto de tom');
+  assert.equal(microKbCheck.qOp, '1', 'Teclas de quarto de tom devem ter opacidade 100%');
+  assert.ok(microKbCheck.kbCap24.startsWith('24-TET'), 'Capsula de Teclado deve indicar 24-TET');
+  assert.equal(microKbCheck.keys32, 64, 'Teclado 32-TET (2 oitavas) deve renderizar 64 teclas clicaveis');
+  assert.ok(microKbCheck.kbCap32.startsWith('32-TET'), 'Capsula de Teclado deve indicar 32-TET');
+  assert.equal(microKbCheck.autoModelForArabic, 'tet24', 'Modo Auto deve ativar 24-TET automaticamente para arabic_24tet');
+  console.log('  ✓ Suite 8 (Tonica & 24/32-TET): Tonica em Modalidade (' + microKbCheck.modLabelAfterD + '), 24-TET (48 teclas), 32-TET (64 teclas) e Auto validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.2.0 (Marco 3 Completo) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.3.0 (Tonica + 24/32-TET) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');
