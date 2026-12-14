@@ -14,6 +14,13 @@ import {
   recordEarSrsOutcome
 } from '../theory/earSrsEngineV4.js';
 import { PROGRESSION_PRESETS, getProgressionById, getProgressionLabel } from '../theory/progressionPlayer.js';
+import { ALL_CURRICULUM_LESSONS } from '../theory/theoryCurriculumAndGlossary.js';
+import {
+  getCurriculumDoneCount,
+  renderCurriculumSubView,
+  renderGlossarySubView,
+  renderTeacherStudentSubView
+} from './curriculumAndTeacherView.js';
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -36,10 +43,14 @@ export function renderStudyPillar({ state, setState, actions }) {
   const frag = document.createDocumentFragment();
 
   const tabs = el('div', 'pillar-subtabs');
+  const doneN = getCurriculumDoneCount();
   const subDefs = [
     ['listen_see', isPt ? 'Guia Ouvir & Ver (10)' : 'Listen & See Guide (10)'],
+    ['curriculum', (isPt ? 'Curriculo (' : 'Curriculum (') + doneN + '/' + ALL_CURRICULUM_LESSONS.length + ')'],
+    ['glossary', isPt ? 'Glossario (16)' : 'Glossary (16)'],
     ['ear_trainer', isPt ? 'Treino Auditivo (SRS)' : 'Ear Trainer (SRS)'],
-    ['progressions', isPt ? 'Progressoes A/B em Loop' : 'A/B Loop Progressions']
+    ['progressions', isPt ? 'Progressoes A/B em Loop' : 'A/B Loop Progressions'],
+    ['teacher', isPt ? 'Professor & Aluno' : 'Teacher & Student']
   ];
   for (const [id, lbl] of subDefs) {
     const b = el('button', 'pillar-subtab-btn' + (sub === id ? ' is-active' : ''), lbl);
@@ -242,6 +253,12 @@ export function renderStudyPillar({ state, setState, actions }) {
     });
     card.append(stepsRow);
     frag.append(card);
+  } else if (sub === 'curriculum') {
+    frag.append(renderCurriculumSubView({ state, setState, actions }));
+  } else if (sub === 'glossary') {
+    frag.append(renderGlossarySubView({ state, setState, actions }));
+  } else if (sub === 'teacher') {
+    frag.append(renderTeacherStudentSubView({ state, setState, actions }));
   }
 
   return frag;

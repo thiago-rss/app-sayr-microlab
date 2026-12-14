@@ -685,13 +685,58 @@ try {
   assert.equal(onda2.zenOn && onda2.exitVisible && onda2.zenOff, true, 'Modo Zen deve ativar, exibir pill de saida e sair por Esc');
   console.log('  ✓ Suite 13 (Onda 2 v4.8.0): Serie Harmonica (16H), Tonnetz (15 nos / 16 triades), Isomorfico (32 pads + Auto 31-EDO) e Modo Zen validados');
 
+  // 14. Onda 3 v4.9.0 — Curriculo (15 licoes), Glossario (16), Modo Professor/Aluno & Manual/Atalhos (?)
+  await reloadClean(1366, 840, false);
+  const onda3 = await evalJs(`(() => {
+    document.querySelector('#dock-primary-row [data-pillar="study"]')?.click();
+    document.querySelector('[data-study-sub="curriculum"]')?.click();
+    const chCount = document.querySelectorAll('#curriculum-chapters-row [data-chapter-id]').length;
+    const lesCount = document.querySelectorAll('#curriculum-lessons-grid .curr-lesson-card').length;
+    document.querySelector('#curriculum-lessons-grid [data-toggle-curr-done]')?.click();
+    const doneCardCount = document.querySelectorAll('#curriculum-lessons-grid .curr-lesson-card.is-done').length;
+
+    document.querySelector('[data-study-sub="glossary"]')?.click();
+    const glossAll = document.querySelectorAll('#theory-glossary-grid .curr-lesson-card').length;
+    const inpG = document.getElementById('inp-glossary-search');
+    if (inpG) { inpG.value = 'Lobo'; inpG.dispatchEvent(new Event('input', { bubbles: true })); }
+    const glossFiltered = document.querySelectorAll('#theory-glossary-grid .curr-lesson-card').length;
+
+    document.querySelector('[data-study-sub="teacher"]')?.click();
+    document.getElementById('btn-preview-assignment')?.click();
+    const hasActiveAsg = Boolean(document.getElementById('active-assignment-box'));
+    const checkItems = document.querySelectorAll('#student-assignment-checklist input[type="checkbox"]').length;
+    document.getElementById('btn-toggle-deck-expand')?.click();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true }));
+    const helpOpen = !document.getElementById('studio-help-backdrop')?.hidden;
+    const manualCards = document.querySelectorAll('#help-manual-grid .curr-lesson-card').length;
+    document.querySelector('[data-help-tab="shortcuts"]')?.click();
+    const shortcutRows = document.querySelectorAll('#help-shortcuts-table tbody tr').length;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const helpClosed = Boolean(document.getElementById('studio-help-backdrop')?.hidden);
+
+    return { chCount, lesCount, doneCardCount, glossAll, glossFiltered, hasActiveAsg, checkItems, helpOpen, manualCards, shortcutRows, helpClosed };
+  })()`);
+
+  assert.equal(onda3.chCount, 5, 'Curriculo deve exibir 5 capitulos');
+  assert.equal(onda3.lesCount, 3, 'Capitulo I deve exibir 3 licoes');
+  assert.equal(onda3.doneCardCount, 1, 'Marcar licao deve destacar cartao como concluido');
+  assert.equal(onda3.glossAll, 16, 'Glossario deve exibir 16 verbetes');
+  assert.ok(onda3.glossFiltered >= 1 && onda3.glossFiltered < 16, 'Busca "Lobo" no Glossario deve filtrar verbetes');
+  assert.equal(onda3.hasActiveAsg, true, 'Modo Professor deve carregar tarefa no painel do aluno');
+  assert.ok(onda3.checkItems >= 3, 'Checklist da tarefa deve exibir os passos do professor');
+  assert.equal(onda3.helpOpen && onda3.helpClosed, true, 'Tecla ? deve abrir o Manual e Esc deve fechar');
+  assert.equal(onda3.manualCards, 6, 'Manual deve exibir 6 capitulos');
+  assert.ok(onda3.shortcutRows >= 6, 'Aba Atalhos deve listar os atalhos do estudio');
+  console.log('  ✓ Suite 14 (Onda 3 v4.9.0): Curriculo (5 cap./15 licoes), Glossario (16), Modo Professor/Aluno (.sayrpack) e Manual/Atalhos (?) validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.8.0 (Onda 2: Serie Harmonica, Tonnetz, Isomorfico & Zen) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.9.0 (Onda 3: Curriculo, Glossario, Professor/Aluno & Manual) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');

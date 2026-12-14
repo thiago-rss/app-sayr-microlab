@@ -21,6 +21,7 @@ import { mountCommandCapsule } from './views/commandCapsuleView.js';
 import { mountBottomDock } from './views/bottomDockAndDossierView.js';
 import { renderQwertyLegendDock, syncActiveQwertyKeycaps } from './views/qwertyLegendView.js';
 import { renderMicrotonalStaffDock, syncLiveStaffNotes } from './views/microtonalStaffView.js';
+import { renderStudioHelpModal } from './views/studioHelpModalView.js';
 import { buildActiveQwertyMap, buildStepPayloadForModel, resolveEffectiveKeyboardModel } from './core/qwertyMapper.js';
 import {
   VALID_PHYSICAL_CODES,
@@ -375,6 +376,33 @@ const actions = {
     const slug = prof.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'qwerty-profile';
     actions.downloadText('sayr-' + slug + '.json', json, 'application/json;charset=utf-8');
   },
+  applyCurriculumPreset(preset) {
+    if (!preset) return;
+    const patch = { compareEqual12Tet: false, harmonicChordPcs: null, harmonicChordLabel: '' };
+    if (preset.temperamentId) patch.temperamentId = preset.temperamentId;
+    if (preset.customEdoN) {
+      patch.customEdoN = preset.customEdoN;
+      patch.keyboardModel = 'auto';
+    }
+    if (preset.rootPc !== undefined) patch.rootPc = preset.rootPc;
+    if (preset.scaleId) {
+      patch.modalityScaleId = preset.scaleId;
+      patch.modalityTab = 'scales';
+      patch.scaleHighlightOn = true;
+    }
+    if (preset.showStaff !== undefined) patch.showStaff = Boolean(preset.showStaff);
+    if (preset.pillar) {
+      patch.activePillar = preset.pillar;
+      patch.dockExpanded = true;
+      if (preset.pillar === 'dossier' && preset.subTab) patch.dossierSubTab = preset.subTab;
+      if (preset.pillar === 'acoustics' && preset.subTab) patch.acousticsSubTab = preset.subTab;
+      if (preset.pillar === 'study' && preset.subTab) patch.studySubTab = preset.subTab;
+    }
+    setState(patch, { skipSave: true });
+    if (Array.isArray(preset.demoMidis) && preset.demoMidis.length) {
+      auditionMidisChord(preset.demoMidis, preset.demoMidis.length > 3);
+    }
+  },
   applyModulationTarget(target) {
     if (!target) return;
     setState({
@@ -652,6 +680,7 @@ function init() {
       onNoteUp: (payload) => playPayloadUp(payload)
     });
     renderDock(st);
+    renderStudioHelpModal(document.getElementById('studio-help-backdrop'), { state: st, setState, actions });
     synth.retuneActiveVoices(st.tuningTable);
   };
 

@@ -98,6 +98,10 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       { label: isPt ? 'Abrir Astrolabio & Acustica' : 'Open Astrolabe & Acoustics', tag: 'Acoustics', fn: () => setState({ activePillar: 'acoustics', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Serie Harmonica & Rede Justa (Tonnetz)' : 'Harmonic Series & Just Tonnetz', tag: 'Acoustics', fn: () => setState({ activePillar: 'acoustics', acousticsSubTab: 'harmonics', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Alternar Modo Zen' : 'Toggle Zen Mode', tag: 'View', fn: () => setState({ zenMode: !getState().zenMode }, { skipSave: true }) },
+      { label: isPt ? 'Curriculo de Teoria (15 Licoes)' : 'Music Theory Curriculum (15 Lessons)', tag: 'Study', fn: () => setState({ activePillar: 'study', studySubTab: 'curriculum', dockExpanded: true }, { skipSave: true }) },
+      { label: isPt ? 'Glossario Teorico & Microtonal' : 'Music Theory Glossary', tag: 'Study', fn: () => setState({ activePillar: 'study', studySubTab: 'glossary', dockExpanded: true }, { skipSave: true }) },
+      { label: isPt ? 'Modo Professor & Aluno (.sayrpack)' : 'Teacher & Student Mode (.sayrpack)', tag: 'Study', fn: () => setState({ activePillar: 'study', studySubTab: 'teacher', dockExpanded: true }, { skipSave: true }) },
+      { label: isPt ? 'Manual do Estudio & Atalhos (?)' : 'Studio Manual & Shortcuts (?)', tag: 'Help', fn: () => setState({ helpModalOpen: true, helpModalTab: 'manual' }, { skipSave: true }) },
       ...MICROLAB_TEMPERAMENTS.map((t) => ({
         label: (isPt ? t.namePt : t.nameEn),
         tag: 'Temperament',
@@ -137,10 +141,15 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
 
   // Global keyboard shortcuts (Esc & Cmd+K) + click outside
   window.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape' && getState().openPopover) {
+    if (ev.key === 'Escape' && getState().helpModalOpen) {
+      setState({ helpModalOpen: false }, { skipSave: true });
+    } else if (ev.key === 'Escape' && getState().openPopover) {
       setState({ openPopover: null }, { skipSave: true });
     } else if (ev.key === 'Escape' && getState().zenMode) {
       setState({ zenMode: false }, { skipSave: true });
+    } else if (ev.key === '?' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !(ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement || ev.target instanceof HTMLTextAreaElement)) {
+      ev.preventDefault();
+      setState({ helpModalOpen: !getState().helpModalOpen, openPopover: null }, { skipSave: true });
     } else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
       togglePopover('palette');
@@ -313,7 +322,11 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
         mkQuick(c.pillarStudy, 'study'),
         mkQuick(c.tools, 'tools')
       );
-      z3.append(helpGrid);
+      const bHelp = el('button', 'pop-action-btn menu-help-trigger', isPt ? 'Manual & Atalhos (?)' : 'Manual & Shortcuts (?)');
+      bHelp.id = 'btn-open-studio-help';
+      bHelp.type = 'button';
+      bHelp.addEventListener('click', () => setState({ helpModalOpen: true, helpModalTab: 'manual', openPopover: null }, { skipSave: true }));
+      z3.append(helpGrid, bHelp);
 
       // Zone 4: Sayr Audio Labs Hub (1-line 4 pills)
       const z4 = el('div', 'menu-zone');
