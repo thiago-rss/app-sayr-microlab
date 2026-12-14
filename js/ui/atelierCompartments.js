@@ -1,48 +1,19 @@
 // @ts-check
 /**
- * atelierCompartments.js — Compartimentos e Sub-abas do Studio Deck (Sayr MicroLab v3.1.0)
- * Exibe 1 modulo focado por vez dentro de cada compartimento (eliminando paginas gigantescas),
- * mantendo o modo "all" para visao completa e ajustando os .micro-workspace-grid automaticamente.
+ * atelierCompartments.js — Navegacao Inferior padrao FretLab (Sayr MicroLab v3.3.0)
  */
-
-export const ATELIER_STORAGE_KEY = 'sayr_microlab_atelier_tab_v1';
+export const ATELIER_STORAGE_KEY = 'sayr_microlab_atelier_tab_v3';
+export const PRIMARY_COMPARTMENT_IDS = Object.freeze(['dossier', 'acoustics_compare', 'stage_scales']);
 
 export const ATELIER_COMPARTMENTS = Object.freeze([
-  Object.freeze({
-    id: 'all',
-    icon: 'grid',
-    headings: []
-  }),
-  Object.freeze({
-    id: 'stage_scales',
-    icon: 'keyboard',
-    headings: ['oriental-heading', 'prog-heading', 'setlist-heading']
-  }),
-  Object.freeze({
-    id: 'acoustics_compare',
-    icon: 'wave',
-    headings: ['beating-heading', 'acoustics-lab-heading', 'parity-tools-heading']
-  }),
-  Object.freeze({
-    id: 'practice_srs',
-    icon: 'ear',
-    headings: ['ear-trainer-heading']
-  }),
-  Object.freeze({
-    id: 'guides_teacher',
-    icon: 'book',
-    headings: ['listen-see-heading', 'teacher-sheet-heading']
-  }),
-  Object.freeze({
-    id: 'live_midi',
-    icon: 'midi',
-    headings: ['midi-heading']
-  }),
-  Object.freeze({
-    id: 'scala_studio',
-    icon: 'code',
-    headings: ['scala-heading']
-  })
+  Object.freeze({ id: 'dossier', icon: 'book', primary: true, headings: ['dossier-heading'] }),
+  Object.freeze({ id: 'acoustics_compare', icon: 'wave', primary: true, headings: ['beating-heading', 'acoustics-lab-heading', 'parity-tools-heading'] }),
+  Object.freeze({ id: 'stage_scales', icon: 'keyboard', primary: true, headings: ['oriental-heading', 'prog-heading', 'setlist-heading'] }),
+  Object.freeze({ id: 'scala_studio', icon: 'code', primary: false, headings: ['scala-heading'] }),
+  Object.freeze({ id: 'practice_srs', icon: 'ear', primary: false, headings: ['ear-trainer-heading'] }),
+  Object.freeze({ id: 'live_midi', icon: 'midi', primary: false, headings: ['midi-heading'] }),
+  Object.freeze({ id: 'guides_teacher', icon: 'book', primary: false, headings: ['listen-see-heading', 'teacher-sheet-heading'] }),
+  Object.freeze({ id: 'all', icon: 'grid', primary: false, headings: [] })
 ]);
 
 const HEADING_TO_COMP = Object.create(null);
@@ -51,20 +22,20 @@ for (const c of ATELIER_COMPARTMENTS) {
 }
 
 export function compartmentForHeading(headingId) {
-  return HEADING_TO_COMP[headingId] || 'stage_scales';
+  return HEADING_TO_COMP[headingId] || 'dossier';
 }
 
 export function normalizeCompartmentId(id) {
   const s = String(id || '').trim();
-  return ATELIER_COMPARTMENTS.some((c) => c.id === s) ? s : 'stage_scales';
+  return ATELIER_COMPARTMENTS.some((c) => c.id === s) ? s : 'dossier';
 }
 
 export function loadSavedCompartment() {
-  if (typeof localStorage === 'undefined') return 'stage_scales';
+  if (typeof localStorage === 'undefined') return 'dossier';
   try {
-    return normalizeCompartmentId(localStorage.getItem(ATELIER_STORAGE_KEY) || 'stage_scales');
+    return normalizeCompartmentId(localStorage.getItem(ATELIER_STORAGE_KEY) || 'dossier');
   } catch {
-    return 'stage_scales';
+    return 'dossier';
   }
 }
 
@@ -77,16 +48,9 @@ export function saveCompartmentId(id) {
   return norm;
 }
 
-/**
- * Aplica a visibilidade do compartimento e da sub-aba ativa (1 painel focado por vez),
- * ou mostra tudo no modo 'all'.
- * @param {ParentNode} root
- * @param {string} activeId
- * @param {string} [activeHeadingId='']
- */
 export function applyAtelierCompartment(root, activeId, activeHeadingId = '') {
   const norm = normalizeCompartmentId(activeId);
-  const comp = ATELIER_COMPARTMENTS.find((c) => c.id === norm) || ATELIER_COMPARTMENTS[1];
+  const comp = ATELIER_COMPARTMENTS.find((c) => c.id === norm) || ATELIER_COMPARTMENTS[0];
   const resolvedHeading = norm === 'all'
     ? ''
     : (comp.headings.includes(activeHeadingId) ? activeHeadingId : (comp.headings[0] || ''));

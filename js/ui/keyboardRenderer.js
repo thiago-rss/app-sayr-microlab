@@ -1,6 +1,7 @@
 // @ts-check
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
+const INTERVAL_LBLS_12 = Object.freeze(['1', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7']);
 
 const QUARTER_LABELS_24 = Object.freeze([
   'C', 'C+50', 'C#', 'D-50', 'D', 'D+50', 'D#', 'E-50',
@@ -544,7 +545,25 @@ export function renderMicrotonalKeyboard(container, opts) {
   if (model === 'janko') { renderExtraIsomorphicKeyboard(container, { ...opts, activeKeys }, 'janko'); return model; }
   if (model === 'dual_manual') { renderDualManualKeyboard(container, opts); return model; }
 
-  const { startMidi, keyCount, tuningTable, rootPc, activeMidis, wolfPcs = new Set(), onNoteDown, onNoteUp } = opts;
+  const {
+    startMidi, keyCount, tuningTable, rootPc, activeMidis, wolfPcs = new Set(),
+    highlightPcs = null, chordPcs = null, keyLabelMode = 'note_cents',
+    onNoteDown, onNoteUp
+  } = opts;
+  const hasScaleHighlight = Boolean(highlightPcs && highlightPcs.size > 0 && highlightPcs.size < 12);
+  const hasChordHighlight = Boolean(chordPcs && chordPcs.size > 0);
+  const formatMainLbl = (info, pc, isBlack) => {
+    if (keyLabelMode === 'clean') return '';
+    if (keyLabelMode === 'interval') return INTERVAL_LBLS_12[((pc - (rootPc || 0)) % 12 + 12) % 12] || '';
+    const raw = info ? info.noteName : '';
+    return isBlack ? raw.replace(/\d+$/, '') : raw;
+  };
+  const formatSubLbl = (info) => {
+    if (keyLabelMode === 'clean' || keyLabelMode === 'note') return '';
+    if (keyLabelMode === 'hz') return info && info.freqHz ? Math.round(info.freqHz) + '' : '';
+    const cVal = info ? info.centsFrom12Tet : 0;
+    return info && info.mapped ? fmtC(cVal) : 'x';
+  };
   const endMidi = Math.min(127, startMidi + octavesOf(keyCount) * 12 - 1);
   const whites = [], blacks = [];
   let whiteIdx = 0;
@@ -596,26 +615,37 @@ export function renderMicrotonalKeyboard(container, opts) {
     rect.dataset.midi = String(w.midi);
     const cls = ['key-white'];
     if (pc === rootPc) cls.push('is-root');
+    if (hasChordHighlight) {
+      cls.push(chordPcs.has(pc) ? 'is-chord-tone' : 'is-out-scale');
+    } else if (hasScaleHighlight) {
+      cls.push(highlightPcs.has(pc) ? 'is-in-scale' : 'is-out-scale');
+    }
     if (wolfPcs.has(pc)) cls.push('is-wolf');
     if (activeMidis && activeMidis.has(w.midi)) cls.push('is-active');
     rect.setAttribute('class', cls.join(' '));
     bindPtr(rect, info || { midi: w.midi, freqHz: info?.freqHz, noteName: info?.noteName || '', centsFrom12Tet: info?.centsFrom12Tet || 0 }, onNoteDown, onNoteUp);
     svg.append(rect);
 
-    const lbl = document.createElementNS(SVG_NS, 'text');
-    lbl.setAttribute('x', String(w.whiteIdx * wW + wW / 2));
-    lbl.setAttribute('y', String(wH - 26));
-    lbl.setAttribute('class', 'key-label-main');
-    lbl.textContent = info ? info.noteName : '';
-    svg.append(lbl);
+    const mainTxt = formatMainLbl(info, pc, false);
+    if (mainTxt) {
+      const lbl = document.createElementNS(SVG_NS, 'text');
+      lbl.setAttribute('x', String(w.whiteIdx * wW + wW / 2));
+      lbl.setAttribute('y', String(wH - 26));
+      lbl.setAttribute('class', 'key-label-main');
+      lbl.textContent = mainTxt;
+      svg.append(lbl);
+    }
 
-    const cLbl = document.createElementNS(SVG_NS, 'text');
-    cLbl.setAttribute('x', String(w.whiteIdx * wW + wW / 2));
-    cLbl.setAttribute('y', String(wH - 10));
-    const cVal = info ? info.centsFrom12Tet : 0;
-    cLbl.setAttribute('class', 'key-cents-badge' + (Math.round(cVal) === 0 ? ' is-zero' : ''));
-    cLbl.textContent = info && info.mapped ? fmtC(cVal) : 'x';
-    svg.append(cLbl);
+    const subTxt = formatSubLbl(info);
+    if (subTxt) {
+      const cLbl = document.createElementNS(SVG_NS, 'text');
+      cLbl.setAttribute('x', String(w.whiteIdx * wW + wW / 2));
+      cLbl.setAttribute('y', String(wH - 10));
+      const cVal = info ? info.centsFrom12Tet : 0;
+      cLbl.setAttribute('class', 'key-cents-badge' + (Math.round(cVal) === 0 && keyLabelMode === 'note_cents' ? ' is-zero' : ''));
+      cLbl.textContent = subTxt;
+      svg.append(cLbl);
+    }
 
     const hintW = keyHintsById ? keyHintsById.get(w.midi) : '';
     if (hintW) {
@@ -640,26 +670,37 @@ export function renderMicrotonalKeyboard(container, opts) {
     rect.dataset.midi = String(b.midi);
     const cls = ['key-black'];
     if (pc === rootPc) cls.push('is-root');
+    if (hasChordHighlight) {
+      cls.push(chordPcs.has(pc) ? 'is-chord-tone' : 'is-out-scale');
+    } else if (hasScaleHighlight) {
+      cls.push(highlightPcs.has(pc) ? 'is-in-scale' : 'is-out-scale');
+    }
     if (wolfPcs.has(pc)) cls.push('is-wolf');
     if (activeMidis && activeMidis.has(b.midi)) cls.push('is-active');
     rect.setAttribute('class', cls.join(' '));
     bindPtr(rect, info || { midi: b.midi, freqHz: info?.freqHz, noteName: info?.noteName || '', centsFrom12Tet: info?.centsFrom12Tet || 0 }, onNoteDown, onNoteUp);
     svg.append(rect);
 
-    const lbl = document.createElementNS(SVG_NS, 'text');
-    lbl.setAttribute('x', String(b.afterWhiteIdx * wW));
-    lbl.setAttribute('y', String(bH - 24));
-    lbl.setAttribute('class', 'key-label-black');
-    lbl.textContent = info ? info.noteName.replace(/\d+$/, '') : '';
-    svg.append(lbl);
+    const mainTxtB = formatMainLbl(info, pc, true);
+    if (mainTxtB) {
+      const lbl = document.createElementNS(SVG_NS, 'text');
+      lbl.setAttribute('x', String(b.afterWhiteIdx * wW));
+      lbl.setAttribute('y', String(bH - 24));
+      lbl.setAttribute('class', 'key-label-black');
+      lbl.textContent = mainTxtB;
+      svg.append(lbl);
+    }
 
-    const cLbl = document.createElementNS(SVG_NS, 'text');
-    cLbl.setAttribute('x', String(b.afterWhiteIdx * wW));
-    cLbl.setAttribute('y', String(bH - 9));
-    const cVal = info ? info.centsFrom12Tet : 0;
-    cLbl.setAttribute('class', 'key-cents-badge is-black' + (Math.round(cVal) === 0 ? ' is-zero' : ''));
-    cLbl.textContent = info && info.mapped ? fmtC(cVal) : 'x';
-    svg.append(cLbl);
+    const subTxtB = formatSubLbl(info);
+    if (subTxtB) {
+      const cLbl = document.createElementNS(SVG_NS, 'text');
+      cLbl.setAttribute('x', String(b.afterWhiteIdx * wW));
+      cLbl.setAttribute('y', String(bH - 9));
+      const cVal = info ? info.centsFrom12Tet : 0;
+      cLbl.setAttribute('class', 'key-cents-badge is-black' + (Math.round(cVal) === 0 && keyLabelMode === 'note_cents' ? ' is-zero' : ''));
+      cLbl.textContent = subTxtB;
+      svg.append(cLbl);
+    }
 
     const hintB = keyHintsById ? keyHintsById.get(b.midi) : '';
     if (hintB) {

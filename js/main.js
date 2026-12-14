@@ -96,6 +96,12 @@ import { HandsFreePedalMapper } from './theory/handsFreePedal.js';
 import { TapTempoTracker, SpeedTrainerController } from './theory/rhythmSpeedTools.js';
 import { renderHandsFreePedalView } from './ui/handsFreePedalView.js';
 import { ATELIER_COMPARTMENTS, loadSavedCompartment, saveCompartmentId, applyAtelierCompartment } from './ui/atelierCompartments.js';
+import { createThemeBrandMedallionSvg } from './core/themeGraphics.js';
+import { getModalityScaleById, getModalityChordById, resolveHighlightPcs, buildScalePlaybackMidis } from './theory/modalityCatalog.js';
+import { renderSystemDossier } from './ui/systemDossierView.js';
+import { renderBottomDockView } from './ui/bottomDockView.js';
+import { mountStudioCapsule } from './ui/capsuleView.js';
+import { mountAudioCalibrationPanel } from './ui/audioCalibrationPanel.js';
 import { createAtelierIcon } from './ui/atelierIcons.js';
 import { buildSisterStudioUrl } from './core/sisterStudioLinks.js';
 import { ModalDroneEngine } from './audio/modalDroneEngine.js';
@@ -126,6 +132,15 @@ const state = {
   entityId: 'rast',
   rootPc: 0,
   a4Hz: 440,
+  fineTuneCents: 0,
+  modalityTab: 'scales',
+  modalityScaleId: 'major',
+  modalityChordId: 'maj',
+  scaleHighlightOn: true,
+  keyLabelMode: 'note_cents',
+  masterVolume: 0.85,
+  metroBpm: 120,
+  metroMeter: 'meter_4_4',
   timbre: 'grand_piano',
   stretchEnabled: false,
   compareEqual12Tet: false,
@@ -207,7 +222,7 @@ let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v3.2.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v3.3.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -236,29 +251,8 @@ function safeWrite(key, val) {
 }
 
 function createMedallionSvg(accent) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 48 48');
-  svg.setAttribute('width', '36');
-  svg.setAttribute('height', '36');
-  svg.setAttribute('aria-hidden', 'true');
-  const outer = document.createElementNS(SVG_NS, 'polygon');
-  outer.setAttribute('points', '24,3 38.8,9.2 45,24 38.8,38.8 24,45 9.2,38.8 3,24 9.2,9.2');
-  outer.setAttribute('fill', 'none');
-  outer.setAttribute('stroke', accent || 'currentColor');
-  outer.setAttribute('stroke-width', '2.2');
-  const bars = [14, 21, 28];
-  svg.append(outer);
-  for (const x of bars) {
-    const r = document.createElementNS(SVG_NS, 'rect');
-    r.setAttribute('x', String(x));
-    r.setAttribute('y', '15');
-    r.setAttribute('width', '5');
-    r.setAttribute('height', '18');
-    r.setAttribute('rx', '1');
-    r.setAttribute('fill', accent || 'currentColor');
-    svg.append(r);
-  }
-  return svg;
+  const themeId = document.documentElement.dataset.theme || state.themeId || 'damascus_oud';
+  return createThemeBrandMedallionSvg(themeId, accent || '');
 }
 
 function syncCssVars(themeObj) {
@@ -312,6 +306,14 @@ function recomputeTuningTable() {
       rootPc: state.rootPc,
       orientalOffsetsCents: state.orientalOffsets
     });
+  }
+  if (Number(state.fineTuneCents) !== 0 && Array.isArray(state.tuningTable)) {
+    const _ftFactor = Math.pow(2, Number(state.fineTuneCents) / 1200);
+    state.tuningTable = state.tuningTable.map((entry) => entry ? {
+      ...entry,
+      freqHz: Number((entry.freqHz * _ftFactor).toFixed(4)),
+      centsFrom12Tet: Number(((entry.centsFrom12Tet || 0) + Number(state.fineTuneCents)).toFixed(1))
+    } : entry);
   }
   synth.retuneActiveVoices(state.tuningTable);
   rebuildPcKeyMap();
@@ -595,6 +597,13 @@ function renderStageKeyboard() {
     activeMidis: state.activeMidis,
     activeKeys: state.activeStepIndices.size ? state.activeStepIndices : state.activeMidis,
     wolfPcs: getWolfPcsForActiveSystem(),
+    highlightPcs: state.scaleHighlightOn && state.modalityTab !== 'chords'
+      ? resolveHighlightPcs(state.rootPc, getModalityScaleById(state.modalityScaleId).steps12)
+      : null,
+    chordPcs: state.scaleHighlightOn && state.modalityTab === 'chords'
+      ? resolveHighlightPcs(state.rootPc, getModalityChordById(state.modalityChordId).steps12)
+      : null,
+    keyLabelMode: state.keyLabelMode,
     keyHintsById: state.pcKeyboardEnabled ? hintsMap : null,
     onNoteDown: (payload) => triggerVisualKeyDown(payload),
     onNoteUp: (payload) => triggerVisualKeyUp(payload)
@@ -1379,39 +1388,15 @@ function renderAtelierDock() {
     live_midi: c.compLiveMidi,
     scala_studio: c.compScalaStudio
   };
-  const dock = document.getElementById('atelier-dock-bar');
-  if (dock) {
-    const existing = dock.querySelectorAll('.atelier-dock-btn');
-    if (existing.length !== ATELIER_COMPARTMENTS.length) {
-      const frag = document.createDocumentFragment();
-      for (const comp of ATELIER_COMPARTMENTS) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'atelier-dock-btn';
-        btn.dataset.atelierComp = comp.id;
-        btn.append(createAtelierIcon(comp.icon || 'grid', 14));
-        const sp = document.createElement('span');
-        sp.className = 'atelier-dock-lbl';
-        btn.append(sp);
-        btn.addEventListener('click', () => {
-          state.atelierCompartment = saveCompartmentId(comp.id);
-          state.atelierSubHeading = '';
-          renderAtelierDock();
-        });
-        frag.append(btn);
-      }
-      dock.replaceChildren(frag);
+  renderBottomDockView({
+    state,
+    labels,
+    onSelectCompartment: (nextComp) => {
+      state.atelierCompartment = nextComp;
+      state.atelierSubHeading = '';
+      renderAtelierDock();
     }
-    for (const btn of dock.querySelectorAll('.atelier-dock-btn')) {
-      const compId = /** @type {HTMLElement} */ (btn).dataset.atelierComp || '';
-      const active = state.atelierCompartment === compId;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-      const sp = btn.querySelector('.atelier-dock-lbl');
-      if (sp) sp.textContent = labels[compId] || compId;
-      else btn.textContent = labels[compId] || compId;
-    }
-  }
+  });
   const applied = applyAtelierCompartment(document, state.atelierCompartment, state.atelierSubHeading);
   state.atelierSubHeading = applied.activeHeadingId;
 
@@ -1465,17 +1450,52 @@ function updateAtelierChrome() {
   const rangeLabel = selRange?.selectedOptions?.[0]?.textContent?.trim() || (state.keyCount >= 36 ? '3 Oct' : state.keyCount >= 24 ? '2 Oct' : '1 Oct');
 
   const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  setTxt('cmd-val-tuning', `${shortSys} · ${rootName}`);
-  setTxt('cmd-val-sound', `${timbreLabel} · ${state.a4Hz} Hz`);
-  setTxt('cmd-val-stage', `${visLabel} · ${rangeLabel}`);
-  setTxt('cmd-val-ab', state.compareEqual12Tet ? c.abEqual : c.abActive);
-  setTxt('atelier-deck-status', `${shortSys} · ${rootName} · ${state.a4Hz} Hz`);
+  const ft = Math.round(Number(state.fineTuneCents) || 0);
+  const ftStr = ft === 0 ? '0c' : (ft > 0 ? '+' : '') + ft + 'c';
+  const activeScale = getModalityScaleById(state.modalityScaleId);
+  const activeChord = getModalityChordById(state.modalityChordId);
+  const modDisplay = state.modalityTab === 'chords'
+    ? (rootName + activeChord.symbol + ' · ' + (state.lang === 'pt' ? activeChord.namePt : activeChord.nameEn))
+    : (state.lang === 'pt' ? activeScale.namePt : activeScale.nameEn);
 
-  const abSeg = document.getElementById('btn-cmd-ab-seg');
-  if (abSeg) {
-    abSeg.classList.toggle('is-active', Boolean(state.compareEqual12Tet));
-    abSeg.setAttribute('aria-pressed', String(Boolean(state.compareEqual12Tet)));
-  }
+  setTxt('cmd-val-tuning', shortSys + ' · ' + rootName + ' · ' + ftStr);
+  setTxt('cmd-val-modality', modDisplay);
+  setTxt('cmd-val-keyboard', visLabel + ' · ' + rangeLabel);
+  setTxt('cmd-val-sound-rhythm', timbreLabel + ' · ' + state.metroBpm + ' BPM');
+  setTxt('stage-active-modality', state.modalityTab === 'chords' ? (rootName + activeChord.symbol) : (rootName + ' ' + modDisplay));
+  setTxt('atelier-deck-status', shortSys + ' · ' + rootName + ' · ' + state.a4Hz + ' Hz');
+  setTxt('lbl-finetune-val', ftStr);
+  setTxt('lbl-finetune-summary', state.a4Hz + ' Hz · ' + ftStr);
+  setTxt('lbl-cap-oct', document.getElementById('lbl-octave-badge')?.textContent || 'C3');
+  setTxt('lbl-master-vol', Math.round((Number(state.masterVolume) || 0.85) * 100) + '%');
+  setTxt('lbl-metro-bpm', state.metroBpm + ' BPM');
+  setTxt('lbl-mod-chord-formula', activeChord.formula);
+  setTxt('btn-cap-ab', state.compareEqual12Tet ? c.abEqual : c.abActive);
+  document.getElementById('btn-cap-ab')?.setAttribute('aria-pressed', String(Boolean(state.compareEqual12Tet)));
+  document.getElementById('btn-cap-sustain')?.setAttribute('aria-pressed', String(Boolean(state.sustain)));
+  document.getElementById('btn-cap-pckey-toggle')?.setAttribute('aria-pressed', String(Boolean(state.pcKeyboardEnabled)));
+  setTxt('btn-cap-pckey-toggle', state.pcKeyboardEnabled ? 'Teclado PC: ON' : 'Teclado PC: OFF');
+  const rngFt = /** @type {HTMLInputElement | null} */ (document.getElementById('rng-finetune-cents'));
+  if (rngFt && Number(rngFt.value) !== ft) rngFt.value = String(ft);
+
+  const wolfText = document.getElementById('stage-wolf-badge')?.hidden ? '' : (document.getElementById('stage-wolf-badge')?.textContent || '');
+  renderSystemDossier(document.getElementById('system-dossier-slot'), {
+    lang: state.lang,
+    systemName: shortSys,
+    rootPc: state.rootPc,
+    startMidi: state.startMidi,
+    a4Hz: state.a4Hz,
+    fineTuneCents: state.fineTuneCents,
+    modalityTab: state.modalityTab,
+    modalityScaleId: state.modalityScaleId,
+    modalityChordId: state.modalityChordId,
+    tuningTable: state.tuningTable,
+    wolfLabel: wolfText,
+    onAuditionMidi: (midi) => {
+      triggerNoteOn(midi, 0.8, false);
+      setTimeout(() => triggerNoteOff(midi), 480);
+    }
+  });
 
   const readout = document.getElementById('stage-live-readout');
   if (readout) {
@@ -2476,35 +2496,37 @@ function bindEvents() {
     btnHeaderMenu.setAttribute('aria-expanded', String(willOpen));
   });
 
-  cmdSegBtns.forEach((segBtn) => {
-    segBtn.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      const seg = segBtn.getAttribute('data-cmd-seg');
-      if (seg === 'ab') {
-        document.getElementById('btn-ab-compare')?.click();
-        return;
-      }
-      if (!cmdPopover) return;
-      const alreadyOpenOnSame = !cmdPopover.hidden && segBtn.getAttribute('aria-expanded') === 'true';
-      closeThemePopover();
-      closeMenuPopover();
-      if (alreadyOpenOnSame) {
-        closeCmdPopover();
-      } else {
-        cmdPopover.setAttribute('data-active-group', seg || 'tuning');
-        cmdPopover.hidden = false;
-        cmdSegBtns.forEach((b) => {
-          if (b.getAttribute('data-cmd-seg') !== 'ab') {
-            b.setAttribute('aria-expanded', String(b === segBtn));
-          }
-        });
-        const focusId = seg === 'tuning' ? 'sel-temperament' : seg === 'sound' ? 'sel-timbre' : 'sel-visual-kb';
-        document.getElementById(focusId)?.focus();
-      }
-    });
+  mountStudioCapsule({
+    state,
+    synth,
+    cmdPopover,
+    cmdSegBtns,
+    closeCmdPopover,
+    closeThemePopover,
+    closeMenuPopover,
+    recomputeTuningTable,
+    renderAll,
+    renderStageKeyboard,
+    updateAtelierChrome,
+    focusAtelierCompartment,
+    triggerNoteOn,
+    triggerNoteOff
   });
 
-  document.getElementById('btn-close-cmd-popover')?.addEventListener('click', () => closeCmdPopover());
+  const calibMount = document.getElementById('sayr-audio-calib-mount');
+  if (calibMount) {
+    try {
+      mountAudioCalibrationPanel(calibMount, {
+        lang: state.lang,
+        getCaptureState: () => ({ presetId: 'ACOUSTIC_MIC', preGain: 1, eqLowDb: 0, eqMidDb: 0, eqHighDb: 0, compressorOn: true }),
+        applyCaptureState: () => {},
+        getMasterState: () => ({ presetId: synth.getMasterPreset(), eqLowDb: 0, eqMidDb: 0, eqHighDb: 0 }),
+        applyMasterState: (st) => { if (st?.presetId) synth.setMasterPreset(st.presetId); },
+        isListening: () => Boolean(state.micActive),
+        calibrateNoiseFloor: async () => ({ status: 'CLEAN' })
+      });
+    } catch {}
+  }
 
   document.getElementById('btn-pckey-map-toggle')?.addEventListener('click', () => {
     const slot = document.getElementById('pckey-map-slot');
@@ -2595,15 +2617,13 @@ function bindEvents() {
       synth.panicStop();
       return;
     }
-    const baseMidi = Math.max(24, Math.min(108, (state.startMidi || 48) + (((state.rootPc || 0) % 12 + 12) % 12)));
-    const scaleMidis = [];
-    for (let step = 0; step <= 12; step += 1) {
-      const m = baseMidi + step;
-      if (m <= 127 && state.tuningTable[m]?.mapped !== false) {
-        scaleMidis.push(m);
-      }
-    }
-    const notes = scaleMidis.length >= 2 ? scaleMidis : [baseMidi, baseMidi + 2, baseMidi + 4, baseMidi + 5, baseMidi + 7, baseMidi + 9, baseMidi + 11, baseMidi + 12];
+    const notes = buildScalePlaybackMidis({
+      startMidi: state.startMidi,
+      rootPc: state.rootPc,
+      scaleId: state.modalityScaleId,
+      customScl: state.compareEqual12Tet ? null : state.customScl,
+      tuningTable: state.tuningTable
+    });
     synth.panicStop();
     const stepMs = 210;
     notes.forEach((m, idx) => {

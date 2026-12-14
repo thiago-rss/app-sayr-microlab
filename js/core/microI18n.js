@@ -218,7 +218,7 @@ export const MICRO_I18N = Object.freeze({
     abEqual: 'A/B: 12-TET (Comparando)',
     sustainBtn: 'Sustain (Hold)',
     stretchBtn: 'Curva Railsback',
-    playTriadBtn: 'Ouvir Tríade',
+    playTriadBtn: 'Ouvir Escala',
     panicBtn: 'Panic Stop',
     stageHint: 'Toque nas teclas, use QWERTY (Z..M / Q..P) ou conecte um controlador USB/BLE MIDI.',
     orientalHeading: 'Oriental Scale Tuner (Maqam ao Vivo)',
@@ -264,7 +264,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v3.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
     compAll: 'All',
@@ -478,7 +478,7 @@ export const MICRO_I18N = Object.freeze({
     abEqual: 'A/B: 12-TET (Comparing)',
     sustainBtn: 'Sustain (Hold)',
     stretchBtn: 'Railsback Stretch',
-    playTriadBtn: 'Play Triad',
+    playTriadBtn: 'Play Scale',
     panicBtn: 'Panic Stop',
     stageHint: 'Click keys, use QWERTY (Z..M / Q..P), or connect a USB/BLE MIDI keyboard.',
     orientalHeading: 'Oriental Scale Tuner (Live Maqam)',
@@ -524,7 +524,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v3.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
     compAll: 'Todos',
@@ -738,7 +738,7 @@ export const MICRO_I18N = Object.freeze({
     abEqual: 'A/B: 12-TET (Comparando)',
     sustainBtn: 'Sustain (Hold)',
     stretchBtn: 'Curva Railsback',
-    playTriadBtn: 'Oír Tríada',
+    playTriadBtn: 'Oír Escala',
     panicBtn: 'Panic Stop',
     stageHint: 'Toca las teclas, usa QWERTY (Z..M / Q..P) o conecta un teclado USB/BLE MIDI.',
     orientalHeading: 'Oriental Scale Tuner (Maqam en Vivo)',
@@ -784,7 +784,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v3.3.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
     compAll: 'Tous',
@@ -998,7 +998,7 @@ export const MICRO_I18N = Object.freeze({
     abEqual: 'A/B : 12-TET (Comparaison)',
     sustainBtn: 'Sustain (Hold)',
     stretchBtn: 'Courbe Railsback',
-    playTriadBtn: 'Écouter Triade',
+    playTriadBtn: 'Écouter Gamme',
     panicBtn: 'Panic Stop',
     stageHint: 'Jouez sur les touches, utilisez le clavier (Z..M / Q..P) ou connectez un clavier USB/BLE MIDI.',
     orientalHeading: 'Oriental Scale Tuner (Maqam en Direct)',
@@ -1044,7 +1044,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v3.3.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
     compAll: 'الكل',
@@ -1258,7 +1258,7 @@ export const MICRO_I18N = Object.freeze({
     abEqual: 'A/B: 12-TET (مقارنة)',
     sustainBtn: 'استمرار (Sustain)',
     stretchBtn: 'منحنى Railsback',
-    playTriadBtn: 'سماع التآلف',
+    playTriadBtn: 'سماع السلم',
     panicBtn: 'إيقاف فوري',
     stageHint: 'اضغط على المفاتيح أو استخدم لوحة المفاتيح أو صل لوحة مفاتيح USB/BLE MIDI.',
     orientalHeading: 'ضبط السلم الشرقي (المقامات بالزمن الحقيقي)',
@@ -1304,7 +1304,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v3.3.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
     compAll: 'Tümü',
@@ -1518,7 +1518,7 @@ export const MICRO_I18N = Object.freeze({
     abEqual: 'A/B: 12-TET (Karşılaştırma)',
     sustainBtn: 'Sustain (Tut)',
     stretchBtn: 'Railsback Eğrisi',
-    playTriadBtn: 'Akoru Dinle',
+    playTriadBtn: 'Diziyi Dinle',
     panicBtn: 'Acil Durdur',
     stageHint: 'Tuşlara basın, QWERTY (Z..M / Q..P) kullanın veya USB/BLE MIDI klavye bağlayın.',
     orientalHeading: 'Oryantal Dizi Ayarı (Canlı Makam)',
@@ -1564,7 +1564,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v3.3.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

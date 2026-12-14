@@ -39,6 +39,7 @@ export class PianoSynthEngine {
     /** @type {Map<number, { midi: number, baseFreqHz: number, oscs: OscillatorNode[], ratios: number[], gain: GainNode, sustained: boolean }>} */
     this.voices = new Map();
     this.maxVoices = 16;
+    this.masterVolume = 0.85;
   }
 
   ensureContext() {
@@ -55,13 +56,20 @@ export class PianoSynthEngine {
         if (outputNode && outputNode !== this.ctx.destination) {
           try { outputNode.connect(this.ctx.destination); } catch {}
         }
+        const masterGain = this.ctx.createGain();
+        masterGain.gain.value = this.masterVolume;
         if (inputNode) {
-          this.rack = { input: inputNode, raw: rack };
+          masterGain.connect(inputNode);
+          this.rack = { input: masterGain, raw: rack, masterGain };
         } else {
-          this.rack = { input: this.ctx.destination, raw: null };
+          masterGain.connect(this.ctx.destination);
+          this.rack = { input: masterGain, raw: null, masterGain };
         }
       } catch {
-        this.rack = { input: this.ctx.destination, raw: null };
+        const masterGain = this.ctx.createGain();
+        masterGain.gain.value = this.masterVolume;
+        masterGain.connect(this.ctx.destination);
+        this.rack = { input: masterGain, raw: null, masterGain };
       }
     }
     if (this.ctx.state === 'suspended') {
@@ -72,6 +80,15 @@ export class PianoSynthEngine {
 
   setTimbre(id) {
     if (PIANO_TIMBRES.includes(id)) this.timbre = id;
+  }
+
+  setMasterVolume(vol) {
+    const v = Math.max(0.05, Math.min(1, Number(vol) || 0.85));
+    this.masterVolume = v;
+    if (this.rack?.masterGain && this.ctx) {
+      try { this.rack.masterGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.02); }
+      catch { this.rack.masterGain.gain.value = v; }
+    }
   }
 
   setMasterPreset(presetId) {

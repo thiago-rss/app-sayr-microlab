@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-microlab-v3.2.0';
+const CACHE_NAME = 'sayr-microlab-v3.3.0';
 
 const CORE_ASSETS = [
   './',
@@ -55,6 +55,13 @@ const CORE_ASSETS = [
   './js/ui/handsFreePedalView.js',
   './js/ui/atelierCompartments.js',
   './js/ui/atelierIcons.js',
+  './js/ui/capsuleView.js',
+  './js/ui/bottomDockView.js',
+  './js/ui/systemDossierView.js',
+  './js/ui/audioCalibrationPanel.js',
+  './js/audio/rhythmEngine.js',
+  './js/theory/modalityCatalog.js',
+  './js/core/themeGraphics.js',
   './js/ui/studioHelpModalView.js'
 ];
 
@@ -74,4 +81,4 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
 });
-// sw-rev: 2026-12-13-v3.2.0-scale-default-palette-no-zen
+// sw-rev: 2026-12-14-v3.3.0-suite-reorg-isolated-e2e
