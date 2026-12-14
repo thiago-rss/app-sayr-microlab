@@ -1,5 +1,5 @@
-// sw-rev: 2026-12-14-v4.9.0-marco3-complete-theory-hub
-const CACHE_NAME = 'sayr-microlab-v4.9.0';
+// sw-rev: 2026-12-14-v5.0.0-marco3-complete-theory-hub
+const CACHE_NAME = 'sayr-microlab-v5.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -43,6 +43,8 @@ const CORE_ASSETS = [
   './js/views/acousticsPillarView.js',
   './js/views/studyPillarView.js',
   './js/views/toolsPillarView.js',
+  './js/core/sayrSyncBridgeV5.js',
+  './js/audio/midiInputRouter.js',
   './js/views/studioHelpModalView.js',
   './js/views/curriculumAndTeacherView.js',
   './js/theory/teacherStudentPack.js',

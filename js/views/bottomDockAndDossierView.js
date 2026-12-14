@@ -187,11 +187,12 @@ export function mountBottomDock({ getState, setState, actions }) {
     const sub = state.dossierSubTab || 'overview';
     const frag = document.createDocumentFragment();
 
+    const c = getCopy(state.lang);
     const tabs = el('div', 'pillar-subtabs');
     for (const [id, lbl] of [
-      ['overview', isPt ? 'Dossie & Campo Harmonico' : 'Dossier & Harmonic Field'],
-      ['chords', isPt ? 'Construtor & Inversoes' : 'Chord Builder & Inversions'],
-      ['radar', isPt ? 'Radar de Modulacao' : 'Modulation Radar']
+      ['overview', c.subDossierOverview],
+      ['chords', c.subChordBuilder],
+      ['radar', c.subModRadar]
     ]) {
       const b = el('button', 'pillar-subtab-btn' + (sub === id ? ' is-active' : ''), lbl);
       b.type = 'button';
@@ -323,10 +324,10 @@ export function mountBottomDock({ getState, setState, actions }) {
     toolsPop.id = 'atelier-tools-popover';
     toolsPop.hidden = !toolsOpen;
     for (const [subId, lbl] of [
-      ['maqam', isPt ? 'Maqam 24-TET (Alavancas)' : 'Maqam 24-TET Levers'],
-      ['scala', isPt ? 'Scala .scl / .kbm & EDO' : 'Scala .scl / .kbm & EDO'],
-      ['midi', isPt ? 'MIDI / MPE & Calibracao' : 'MIDI / MPE & Calibration'],
-      ['export', isPt ? 'Exportadores & #s=...' : 'Exporters & #s=...']
+      ['maqam', c.subMaqam],
+      ['scala', c.subScala],
+      ['midi', c.subMidi],
+      ['export', c.subExport]
     ]) {
       const tb = el('button', 'pop-action-btn', lbl);
       tb.type = 'button';

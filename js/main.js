@@ -22,6 +22,8 @@ import { mountBottomDock } from './views/bottomDockAndDossierView.js';
 import { renderQwertyLegendDock, syncActiveQwertyKeycaps } from './views/qwertyLegendView.js';
 import { renderMicrotonalStaffDock, syncLiveStaffNotes } from './views/microtonalStaffView.js';
 import { renderStudioHelpModal } from './views/studioHelpModalView.js';
+import { applyVelocityCurve, parseRawMidiPacket } from './audio/midiInputRouter.js';
+import { createSayrSyncBridge } from './core/sayrSyncBridgeV5.js';
 import { buildActiveQwertyMap, buildStepPayloadForModel, resolveEffectiveKeyboardModel } from './core/qwertyMapper.js';
 import {
   VALID_PHYSICAL_CODES,
@@ -38,6 +40,13 @@ import {
 
 const synth = new PianoSynthEngine();
 const bleBridge = new BleMidiBridge();
+let applyingRemoteSync = false;
+const syncBridge = createSayrSyncBridge({
+  onContextPatch: (patch) => {
+    applyingRemoteSync = true;
+    try { setState(patch, { skipSave: true }); } finally { applyingRemoteSync = false; }
+  }
+});
 
 // Drone Modal leve 100% Web Audio (Tonica + Quinta justa do temperamento ativo)
 const drone = {
@@ -133,6 +142,7 @@ function playPayloadDown(payload, vel = 0.8) {
   if (st.mpeThruEnabled && midiMpeBridge?.connected && midiMpeBridge?.selectedOutputId) {
     try { midiMpeBridge.sendNoteFreq(freqHz, { durationSec: 0.9, velocity: vel, refA4Hz: st.a4Hz }); } catch {}
   }
+  syncBridge.publishNoteEvent('on', { midi: payload.midi, freqHz, noteName: payload.noteName, centsFrom12Tet: payload.centsFrom12Tet });
   syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
   syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), st.activeMidis, st.activeStepKeys);
   syncLiveStaffNotes(document.getElementById('staff-stage-dock'), st, actions);
@@ -146,6 +156,7 @@ function playPayloadUp(payload) {
   const st = getState();
   const voiceKey = payload.voiceKey ?? payload.midi;
   synth.noteOff(voiceKey);
+  syncBridge.publishNoteEvent('off', { midi: payload.midi, freqHz: payload.freqHz || 0, noteName: payload.noteName || '' });
   if (!st.sustain) {
     if (payload.stepKey) {
       st.activeStepKeys.delete(payload.stepKey);
@@ -446,9 +457,55 @@ const actions = {
       setTimeout(() => URL.revokeObjectURL(url), 800);
     } catch {}
   },
+  handleRawMidiBytes(data) {
+    const pkt = parseRawMidiPacket(data);
+    const st = getState();
+    if (pkt.type === 'note_on') {
+      const entry = st.tuningTable?.[pkt.midi];
+      if (!entry || !entry.mapped) return;
+      const vel = applyVelocityCurve(pkt.rawVelocity, st.midiVelocityCurve || 'linear');
+      noteDown(pkt.midi, vel);
+      const evStr = 'MIDI #' + pkt.midi + ' (' + entry.noteName + ') ' + entry.freqHz.toFixed(1) + ' Hz';
+      st.midiLastEvent = evStr;
+      const badge = document.getElementById('midi-last-event-v5');
+      if (badge) badge.textContent = evStr;
+    } else if (pkt.type === 'note_off') {
+      noteUp(pkt.midi);
+    } else if (pkt.type === 'sustain') {
+      const down = Boolean(pkt.down);
+      synth.setSustain(down);
+      if (!down) {
+        st.activeMidis.clear();
+        st.activeStepKeys.clear();
+        st.activeMicroNotes.clear();
+        syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
+        syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), st.activeMidis, st.activeStepKeys);
+        syncLiveStaffNotes(document.getElementById('staff-stage-dock'), st, actions);
+        updateReadout('');
+      }
+      setState({ sustain: down }, { skipSave: true });
+    }
+  },
+  simulateMidiTestNote() {
+    actions.handleRawMidiBytes(Uint8Array.from([0x90, 60, 108]));
+    setTimeout(() => actions.handleRawMidiBytes(Uint8Array.from([0x80, 60, 0])), 420);
+  },
+  toggleSyncLive() {
+    const next = !(getState().syncLiveEnabled !== false);
+    syncBridge.setEnabled(next);
+    setState({ syncLiveEnabled: next }, { skipSave: true });
+  },
   async connectUsbMidi() {
     try {
       const ok = typeof midiMpeBridge?.connect === 'function' ? await midiMpeBridge.connect() : false;
+      if (typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function') {
+        try {
+          const access = await navigator.requestMIDIAccess({ sysex: false });
+          access.inputs.forEach((inp) => {
+            inp.onmidimessage = (ev) => actions.handleRawMidiBytes(ev.data);
+          });
+        } catch {}
+      }
       setState({ midiStatus: ok ? 'USB MIDI OK' : 'USB Indisponivel' }, { skipSave: true });
     } catch {
       setState({ midiStatus: 'USB Indisponivel' }, { skipSave: true });
@@ -456,6 +513,11 @@ const actions = {
   },
   async connectBleMidi() {
     try {
+      if (typeof bleBridge?.setOnMidiMessage === 'function') {
+        bleBridge.setOnMidiMessage((bytes) => actions.handleRawMidiBytes(bytes));
+      } else {
+        bleBridge.onMidiMessage = (bytes) => actions.handleRawMidiBytes(bytes);
+      }
       const ok = typeof bleBridge?.connect === 'function' ? await bleBridge.connect() : false;
       setState({ midiStatus: ok ? 'BLE MIDI OK' : 'BLE Indisponivel' }, { skipSave: true });
     } catch {
@@ -684,7 +746,12 @@ function init() {
     synth.retuneActiveVoices(st.tuningTable);
   };
 
-  subscribe(renderAll);
+  subscribe((st, patch) => {
+    renderAll(st);
+    if (!applyingRemoteSync && patch && (patch.themeId || patch.archId || patch.lang || patch.a4Hz !== undefined || patch.rootPc !== undefined || patch.temperamentId)) {
+      syncBridge.publishContext(st);
+    }
+  });
   renderAll(getState());
 
   // QWERTY play (12-TET, 24-TET & 32-TET)
@@ -711,6 +778,16 @@ function init() {
     if (!payload) return;
     heldPayloads.delete(ev.code);
     playPayloadUp(payload);
+  });
+
+  // Eventos seguros para integracao local MIDI/Sync (CSP-safe)
+  window.addEventListener('sayr:midi-raw', (ev) => {
+    const bytes = /** @type {CustomEvent} */ (ev).detail;
+    if (bytes) actions.handleRawMidiBytes(bytes);
+  });
+  window.addEventListener('sayr:sync-sim', (ev) => {
+    const msg = /** @type {CustomEvent} */ (ev).detail;
+    if (msg) syncBridge.handleIncomingSyncMessage(msg);
   });
 
   window.addEventListener('hashchange', () => {

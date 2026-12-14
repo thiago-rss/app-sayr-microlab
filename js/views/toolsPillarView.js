@@ -4,6 +4,8 @@
  * 4 sub-abas focadas: Maqam 24-TET · Scala & EDO · MIDI/MPE & Calibracao · Exportadores & #s=...
  * 100% DOM API (zero innerHTML, zero emojis).
  */
+import { getCopy } from '../core/v4I18n.js';
+import { VELOCITY_CURVES } from '../audio/midiInputRouter.js';
 import { NOTE_NAMES_12, generateEdoScl, parseScalaScl } from '../theory/scalaKbm.js';
 import {
   encodeSessionHashV4,
@@ -67,11 +69,12 @@ export function renderToolsPillar({ state, setState, actions }) {
   const frag = document.createDocumentFragment();
 
   const tabs = el('div', 'pillar-subtabs');
+  const c = getCopy(state.lang);
   const subDefs = [
-    ['maqam', isPt ? 'Maqam 24-TET (Alavancas)' : 'Maqam 24-TET Levers'],
-    ['scala', 'Scala .scl / .kbm & EDO'],
-    ['midi', isPt ? 'MIDI / MPE & Calibracao' : 'MIDI / MPE & Calibration'],
-    ['export', isPt ? 'Exportadores & #s=...' : 'Exporters & #s=...']
+    ['maqam', c.subMaqam],
+    ['scala', c.subScala],
+    ['midi', c.subMidi],
+    ['export', c.subExport]
   ];
   for (const [id, lbl] of subDefs) {
     const b = el('button', 'pillar-subtab-btn' + (sub === id ? ' is-active' : ''), lbl);
@@ -272,12 +275,12 @@ export function renderToolsPillar({ state, setState, actions }) {
     card.append(el('div', 'acoustics-card-head', isPt ? 'Hardware MIDI / MPE / MTS & Calibracao de Audio' : 'Hardware MIDI / MPE / MTS & Audio Calibration'));
 
     const row = el('div', 'cap-action-row');
-    const bUsb = el('button', 'cap-btn-accent', isPt ? 'Conectar USB MIDI' : 'Connect USB MIDI');
+    const bUsb = el('button', 'cap-btn-accent', c.midiConnectUsb);
     bUsb.id = 'btn-tools-usb-midi';
     bUsb.type = 'button';
     bUsb.addEventListener('click', () => actions.connectUsbMidi());
 
-    const bBle = el('button', 'cap-chip', isPt ? 'Conectar BLE MIDI' : 'Connect BLE MIDI');
+    const bBle = el('button', 'cap-chip', c.midiConnectBle);
     bBle.id = 'btn-tools-ble-midi';
     bBle.type = 'button';
     bBle.addEventListener('click', () => actions.connectBleMidi());
@@ -287,13 +290,40 @@ export function renderToolsPillar({ state, setState, actions }) {
     bMpe.type = 'button';
     bMpe.addEventListener('click', () => setState({ mpeThruEnabled: !state.mpeThruEnabled }, { skipSave: true }));
 
-    const bMts = el('button', 'cap-chip', isPt ? 'Enviar MTS SysEx (Oitava)' : 'Send MTS Octave SysEx');
+    const bMts = el('button', 'cap-chip', c.midiSendMts);
     bMts.id = 'btn-tools-send-mts';
     bMts.type = 'button';
     bMts.addEventListener('click', () => actions.sendMtsOctave());
 
-    row.append(bUsb, bBle, bMpe, bMts, el('span', 'cap-badge', state.midiStatus || 'idle'));
-    card.append(row);
+    const bSim = el('button', 'cap-chip', c.midiSimNote);
+    bSim.id = 'btn-tools-sim-midi';
+    bSim.type = 'button';
+    bSim.addEventListener('click', () => actions.simulateMidiTestNote());
+
+    row.append(bUsb, bBle, bMpe, bMts, bSim, el('span', 'cap-badge', state.midiStatus || 'idle'));
+
+    const row2 = el('div', 'cap-action-row');
+    const velLbl = el('span', 'cap-label', c.midiVelCurve + ':');
+    const selVel = /** @type {HTMLSelectElement} */ (el('select', 'cap-select cap-root-select'));
+    selVel.id = 'sel-midi-vel-curve';
+    for (const vc of VELOCITY_CURVES) {
+      const opt = el('option', '', vc.toUpperCase());
+      opt.value = vc;
+      if ((state.midiVelocityCurve || 'linear') === vc) opt.selected = true;
+      selVel.append(opt);
+    }
+    selVel.addEventListener('change', () => setState({ midiVelocityCurve: selVel.value }, { skipSave: true }));
+
+    const bSync = el('button', 'cap-chip' + (state.syncLiveEnabled !== false ? ' is-active' : ''), c.syncLiveLabel + ': ' + (state.syncLiveEnabled !== false ? 'ON' : 'OFF'));
+    bSync.id = 'btn-tools-sync-live';
+    bSync.type = 'button';
+    bSync.addEventListener('click', () => actions.toggleSyncLive());
+
+    const evBadge = el('span', 'cap-badge', state.midiLastEvent || 'MIDI IN: —');
+    evBadge.id = 'midi-last-event-v5';
+    row2.append(velLbl, selVel, bSync, evBadge);
+
+    card.append(row, row2);
 
     const calibMount = el('div', 'sayr-calib-mount-v4');
     calibMount.id = 'sayr-audio-calib-mount';

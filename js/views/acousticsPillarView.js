@@ -4,6 +4,7 @@
  * 4 sub-abas focadas · 100% DOM API (zero innerHTML, zero emojis)
  */
 import { HISTORICAL_TEMPERAMENTS, NOTE_NAMES_12 } from '../theory/scalaKbm.js';
+import { getCopy } from '../core/v4I18n.js';
 import { getTemperamentMeta } from '../theory/temperamentCatalogV4.js';
 import { renderHarmonicSeriesTonnetzSubView } from './harmonicSeriesSubView.js';
 import { getModalityScaleById } from '../theory/modalityCatalog.js';
@@ -189,12 +190,13 @@ export function renderAcousticsPillar({ state, setState, actions }) {
 
   // Sub-tabs bar (1 modulo focado por vez)
   const tabs = el('div', 'pillar-subtabs');
+  const c = getCopy(state.lang);
   const subDefs = [
-    ['astrolabe', isPt ? 'Astrolabio 360° & Batimentos' : '360° Astrolabe & Beating'],
-    ['dissonance', isPt ? 'Curva Plomp–Levelt' : 'Plomp–Levelt Curve'],
-    ['fifths', isPt ? 'Circulo de Quintas Editavel' : 'Editable Circle of 5ths'],
-    ['comparator', isPt ? 'Comparador A vs. B (53-TET)' : 'A vs. B Comparator (53-TET)'],
-    ['harmonics', isPt ? 'Serie Harmonica & Tonnetz' : 'Harmonic Series & Tonnetz']
+    ['astrolabe', c.subAstrolabe],
+    ['dissonance', c.subPlomp],
+    ['fifths', c.subFifths],
+    ['comparator', c.subComparator],
+    ['harmonics', c.subHarmonics]
   ];
   for (const [id, lbl] of subDefs) {
     const b = el('button', 'pillar-subtab-btn' + (sub === id ? ' is-active' : ''), lbl);

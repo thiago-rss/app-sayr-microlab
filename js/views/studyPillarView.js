@@ -4,6 +4,7 @@
  * 3 sub-abas focadas: Guia Ouvir & Ver (10 licoes), Treinador Auditivo SRS e Progressoes A/B em Loop.
  * 100% DOM API (zero innerHTML, zero emojis).
  */
+import { getCopy } from '../core/v4I18n.js';
 import { getListenSeeLessons } from '../theory/listenSeeLessons.js';
 import { EAR_DRILL_CATEGORIES, evaluateEarAnswer, getEarItemLabel } from '../theory/microEarTrainer.js';
 import {
@@ -43,14 +44,15 @@ export function renderStudyPillar({ state, setState, actions }) {
   const frag = document.createDocumentFragment();
 
   const tabs = el('div', 'pillar-subtabs');
+  const c = getCopy(state.lang);
   const doneN = getCurriculumDoneCount();
   const subDefs = [
-    ['listen_see', isPt ? 'Guia Ouvir & Ver (10)' : 'Listen & See Guide (10)'],
-    ['curriculum', (isPt ? 'Curriculo (' : 'Curriculum (') + doneN + '/' + ALL_CURRICULUM_LESSONS.length + ')'],
-    ['glossary', isPt ? 'Glossario (16)' : 'Glossary (16)'],
-    ['ear_trainer', isPt ? 'Treino Auditivo (SRS)' : 'Ear Trainer (SRS)'],
-    ['progressions', isPt ? 'Progressoes A/B em Loop' : 'A/B Loop Progressions'],
-    ['teacher', isPt ? 'Professor & Aluno' : 'Teacher & Student']
+    ['listen_see', c.subListenSee],
+    ['curriculum', c.subCurriculum + ' (' + doneN + '/' + ALL_CURRICULUM_LESSONS.length + ')'],
+    ['glossary', c.subGlossary],
+    ['ear_trainer', c.subEarTrainer],
+    ['progressions', c.subProgressions],
+    ['teacher', c.subTeacher]
   ];
   for (const [id, lbl] of subDefs) {
     const b = el('button', 'pillar-subtab-btn' + (sub === id ? ' is-active' : ''), lbl);

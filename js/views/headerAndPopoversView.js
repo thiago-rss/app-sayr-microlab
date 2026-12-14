@@ -186,8 +186,23 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       medSlot.dataset.renderedTheme = th.id;
     }
 
-    // Visibility of popovers
-    if (splitPop) splitPop.hidden = state.openPopover !== 'split';
+    // Localize Split Play labels in all 6 languages
+    if (splitPop) {
+      splitPop.hidden = state.openPopover !== 'split';
+      const sMap = [
+        ['btn-split-scale', c.splitPlayScale],
+        ['btn-split-chord', c.splitPlayChord],
+        ['btn-split-arp', c.splitArpChord],
+        ['btn-split-drone', c.splitDrone],
+        ['btn-split-ab', c.splitAb],
+        ['btn-split-sustain', c.splitSustain],
+        ['btn-split-panic', c.splitPanic]
+      ];
+      for (const [sid, txt] of sMap) {
+        const sb = document.getElementById(sid);
+        if (sb) sb.textContent = txt;
+      }
+    }
     btnCaret?.setAttribute('aria-expanded', String(state.openPopover === 'split'));
 
     const themeDrawer = document.getElementById('theme-drawer');
@@ -300,10 +315,13 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       const cbBtn = el('button', 'pop-action-btn' + (state.colorblindMode ? ' is-active' : ''), (isPt ? 'Formas & Daltonismo: ' : 'Shapes & Colorblind: ') + (state.colorblindMode ? 'ON' : 'OFF'));
       cbBtn.type = 'button';
       cbBtn.addEventListener('click', () => setState({ colorblindMode: !state.colorblindMode }));
-      const panicBtn = el('button', 'pop-action-btn', isPt ? 'Reativar Audio (Panic Stop)' : 'Reset Audio (Panic Stop)');
+      const syncBtn = el('button', 'pop-action-btn' + (state.syncLiveEnabled !== false ? ' is-active' : ''), c.syncLiveLabel + ': ' + (state.syncLiveEnabled !== false ? 'ON' : 'OFF'));
+      syncBtn.type = 'button';
+      syncBtn.addEventListener('click', () => actions.toggleSyncLive());
+      const panicBtn = el('button', 'pop-action-btn', c.splitPanic);
       panicBtn.type = 'button';
       panicBtn.addEventListener('click', () => { actions.panicStop(); setState({ openPopover: null }, { skipSave: true }); });
-      z2.append(cbBtn, panicBtn);
+      z2.append(cbBtn, syncBtn, panicBtn);
 
       // Zone 3: Studio & Theory (2-col grid)
       const z3 = el('div', 'menu-zone');
@@ -322,7 +340,7 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
         mkQuick(c.pillarStudy, 'study'),
         mkQuick(c.tools, 'tools')
       );
-      const bHelp = el('button', 'pop-action-btn menu-help-trigger', isPt ? 'Manual & Atalhos (?)' : 'Manual & Shortcuts (?)');
+      const bHelp = el('button', 'pop-action-btn menu-help-trigger', c.menuManualBtn);
       bHelp.id = 'btn-open-studio-help';
       bHelp.type = 'button';
       bHelp.addEventListener('click', () => setState({ helpModalOpen: true, helpModalTab: 'manual', openPopover: null }, { skipSave: true }));

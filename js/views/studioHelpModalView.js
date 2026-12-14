@@ -3,6 +3,8 @@
  * studioHelpModalView.js — Manual do Estudio, Guia de Atalhos (?) e Primeiros Passos (Sayr MicroLab v4.9.0)
  * 100% DOM API (zero innerHTML, zero emojis).
  */
+import { getCopy } from '../core/v4I18n.js';
+
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -50,13 +52,14 @@ export function renderStudioHelpModal(backdrop, { state, setState, actions }) {
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', isPt ? 'Manual e Atalhos do Sayr MicroLab' : 'Sayr MicroLab Manual and Shortcuts');
 
+  const c = getCopy(state.lang);
   const head = el('div', 'help-modal-head');
   const titleBox = el('div', 'qwerty-leg-title-wrap');
   titleBox.append(
-    el('span', 'qwerty-leg-badge', 'v4.9.0'),
-    el('strong', 'qwerty-leg-name', isPt ? 'Guia do Estudio — Sayr MicroLab' : 'Studio Guide — Sayr MicroLab')
+    el('span', 'qwerty-leg-badge', 'v5.0.0'),
+    el('strong', 'qwerty-leg-name', c.helpTitle)
   );
-  const closeBtn = el('button', 'cap-chip', isPt ? 'Fechar (Esc)' : 'Close (Esc)');
+  const closeBtn = el('button', 'cap-chip', c.closeEsc);
   closeBtn.id = 'btn-close-studio-help';
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => setState({ helpModalOpen: false }, { skipSave: true }));
@@ -64,9 +67,9 @@ export function renderStudioHelpModal(backdrop, { state, setState, actions }) {
 
   const tabs = el('div', 'pillar-subtabs help-modal-tabs');
   for (const [id, lbl] of [
-    ['manual', isPt ? 'Manual (6 Cap.)' : 'Manual (6 Ch.)'],
-    ['shortcuts', isPt ? 'Atalhos (?)' : 'Shortcuts (?)'],
-    ['onboarding', isPt ? 'Primeiros Passos' : 'Quick Start']
+    ['manual', c.helpTabManual],
+    ['shortcuts', c.helpTabShortcuts],
+    ['onboarding', c.helpTabOnboarding]
   ]) {
     const b = el('button', 'pillar-subtab-btn' + (tab === id ? ' is-active' : ''), lbl);
     b.type = 'button';

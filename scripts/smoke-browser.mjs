@@ -730,13 +730,75 @@ try {
   assert.ok(onda3.shortcutRows >= 6, 'Aba Atalhos deve listar os atalhos do estudio');
   console.log('  ✓ Suite 14 (Onda 3 v4.9.0): Curriculo (5 cap./15 licoes), Glossario (16), Modo Professor/Aluno (.sayrpack) e Manual/Atalhos (?) validados');
 
+  // 15. Onda 4 v5.0.0 — Web MIDI Input Bidirecional, BroadcastChannel Anti-Eco & Paridade 6 Idiomas
+  await reloadClean(1366, 840, false);
+  const onda4 = await evalJs(`(() => {
+    // 1) Abrir Pauta e disparar MIDI Note On (C4=60) via evento raw -> ilumina Piano + Pauta + registra evento
+    document.getElementById('btn-clarity-staff')?.click();
+    window.dispatchEvent(new CustomEvent('sayr:midi-raw', { detail: [0x90, 60, 108] }));
+    const midiKeyActive = Boolean(document.querySelector('#keyboard-stage rect[data-midi="60"]')?.classList.contains('is-active'));
+    const midiStaffLive = document.querySelectorAll('#micro-staff-svg .staff-note-head.is-live').length;
+    const midiReadout = (document.getElementById('stage-live-readout')?.textContent || '').trim();
+    window.dispatchEvent(new CustomEvent('sayr:midi-raw', { detail: [0x80, 60, 0] }));
+
+    // 2) Verificar aba MIDI/Sync (curva velocity + botao teste + toggle sync)
+    document.getElementById('btn-atelier-tools')?.click();
+    document.querySelector('#atelier-tools-popover [data-tool-entry="midi"]')?.click();
+    const hasVelSelect = Boolean(document.getElementById('sel-midi-vel-curve'));
+    const hasSyncBtn = Boolean(document.getElementById('btn-tools-sync-live'));
+    const lastMidiTxt = (document.getElementById('midi-last-event-v5')?.textContent || '').trim();
+
+    // 3) Simular sincronizacao BroadcastChannel vinda de outro estudio (theme fez_ivory + lang fr + a4 432)
+    window.dispatchEvent(new CustomEvent('sayr:sync-sim', {
+      detail: { type: 'SAYR_CONTEXT_SYNC', senderId: 'portal_remote', payload: { themeId: 'fez_ivory', archId: 'editorial', lang: 'fr', a4Hz: 432 } }
+    }));
+    const syncedTheme = document.documentElement.dataset.theme;
+    const syncedLang = document.documentElement.lang;
+
+    // 4) Validar traducao completa das sub-abas em FR, ES, AR (RTL) e TR
+    document.querySelector('#dock-primary-row [data-pillar="dossier"]')?.click();
+    const frTab = (document.querySelector('[data-dossier-sub="radar"]')?.textContent || '').trim();
+
+    document.getElementById('btn-header-menu')?.click();
+    document.querySelector('#header-menu-popover [data-lang="es"]')?.click();
+    const esTab = (document.querySelector('[data-dossier-sub="radar"]')?.textContent || '').trim();
+
+    document.querySelector('#header-menu-popover [data-lang="tr"]')?.click();
+    const trTab = (document.querySelector('[data-dossier-sub="radar"]')?.textContent || '').trim();
+
+    document.querySelector('#header-menu-popover [data-lang="ar"]')?.click();
+    const arDir = document.documentElement.dir;
+    const arTab = (document.querySelector('[data-dossier-sub="radar"]')?.textContent || '').trim();
+
+    document.querySelector('#header-menu-popover [data-lang="pt"]')?.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.getElementById('btn-hide-staff-dock')?.click();
+    document.getElementById('btn-toggle-deck-expand')?.click();
+
+    return { midiKeyActive, midiStaffLive, midiReadout, hasVelSelect, hasSyncBtn, lastMidiTxt, syncedTheme, syncedLang, frTab, esTab, trTab, arDir, arTab };
+  })()`);
+
+  assert.equal(onda4.midiKeyActive, true, 'MIDI Note On 60 deve iluminar a tecla C4 no piano');
+  assert.equal(onda4.midiStaffLive, 1, 'MIDI Note On 60 deve exibir nota ao vivo na Grande Pauta');
+  assert.ok(onda4.midiReadout.includes('Hz'), 'MIDI Note On deve atualizar telemetria Hz');
+  assert.equal(onda4.hasVelSelect && onda4.hasSyncBtn, true, 'Aba MIDI/Sync deve exibir seletor de velocity e toggle Sync Live');
+  assert.ok(onda4.lastMidiTxt.includes('#60'), 'Ultimo evento MIDI deve registrar #60: ' + onda4.lastMidiTxt);
+  assert.equal(onda4.syncedTheme, 'fez_ivory', 'BroadcastChannel sync deve aplicar tema remoto');
+  assert.equal(onda4.syncedLang, 'fr', 'BroadcastChannel sync deve aplicar idioma remoto');
+  assert.equal(onda4.frTab, 'Radar de Modulation');
+  assert.equal(onda4.esTab, 'Radar de Modulacion');
+  assert.equal(onda4.trTab, 'Modulasyon Radari');
+  assert.equal(onda4.arDir, 'rtl');
+  assert.ok(onda4.arTab.length > 0 && onda4.arTab !== onda4.frTab);
+  console.log('  ✓ Suite 15 (Onda 4 v5.0.0): MIDI Input Bidirecional (#60 -> Piano + Pauta), BroadcastChannel Sync e Paridade 6 Idiomas (FR/ES/TR/AR-RTL) validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.9.0 (Onda 3: Curriculo, Glossario, Professor/Aluno & Manual) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v5.0.0 (Onda 4: MIDI Input, BroadcastChannel Sync & 6 Idiomas) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');
