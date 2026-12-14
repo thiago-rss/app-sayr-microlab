@@ -121,6 +121,21 @@ try {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.text);
     return r.result.value;
   };
+  // Cold boot v2.0.0: Dock de 7 abas e colapso/expansão dos grids logo na carga inicial
+  const coldBoot = await evalJs(`(() => {
+    const dockBtns = document.querySelectorAll('#atelier-dock-bar .atelier-dock-btn').length;
+    const grids = Array.from(document.querySelectorAll('.micro-workspace-grid'));
+    const g0Single = grids[0]?.classList.contains('atelier-grid-single');
+    const g1Hidden = grids[1]?.classList.contains('atelier-comp-hidden');
+    const stageW = document.querySelector('.micro-stage-panel')?.getBoundingClientRect().width || 0;
+    const orientalW = document.querySelector('section[aria-labelledby="oriental-heading"]')?.getBoundingClientRect().width || 0;
+    return { dockBtns, g0Single, g1Hidden, ratio: stageW > 0 ? orientalW / stageW : 0 };
+  })()`);
+  assert.equal(coldBoot.dockBtns, 7, 'Cold boot deve renderizar os 7 botões do Dock Atelier');
+  assert.equal(coldBoot.g0Single && coldBoot.g1Hidden, true, 'Cold boot deve expandir Grid 1 (1fr) e ocultar Grid 2 vazio');
+  assert.ok(coldBoot.ratio > 0.95, 'Painel solo em stage_scales deve ocupar 100% da largura, não 50% (ratio=' + coldBoot.ratio.toFixed(2) + ')');
+  console.log('  ✓ Cold boot v2.0.0: Dock (7 abas) + largura 100% (ratio=' + coldBoot.ratio.toFixed(2) + ') + grid vazio oculto');
+
 
   const snap = await evalJs(`(() => {
     const keys = document.querySelectorAll('#keyboard-stage rect[data-midi]').length;
@@ -646,11 +661,18 @@ try {
     document.querySelector('[data-atelier-comp="acoustics_compare"]')?.click();
     const beatHidden = document.querySelector('section[aria-labelledby="beating-heading"]')?.classList.contains('atelier-comp-hidden');
     const progHidden = document.querySelector('section[aria-labelledby="prog-heading"]')?.classList.contains('atelier-comp-hidden');
+    document.querySelector('[data-atelier-comp="practice_srs"]')?.click();
+    const srsAllGridsHidden = Array.from(document.querySelectorAll('.micro-workspace-grid')).every((g) => g.classList.contains('atelier-comp-hidden'));
+    document.querySelector('[data-atelier-comp="live_midi"]')?.click();
+    const midiGridSingle = document.querySelectorAll('.micro-workspace-grid')[1]?.classList.contains('atelier-grid-single');
+    document.querySelector('[data-atelier-comp="all"]')?.click();
+    const allGrids2Col = Array.from(document.querySelectorAll('.micro-workspace-grid')).every((g) => !g.classList.contains('atelier-comp-hidden') && !g.classList.contains('atelier-grid-single'));
     document.querySelector('[data-atelier-comp="stage_scales"]')?.click();
-    return { dockBtns, beatShown: !beatHidden, progHidden };
+    return { dockBtns, beatShown: !beatHidden, progHidden, srsAllGridsHidden, midiGridSingle, allGrids2Col };
   })()`);
   assert.equal(wave200.dockBtns, 7, 'Dock Atelier deve exibir 7 compartimentos (incl. Todos)');
   assert.equal(wave200.beatShown && wave200.progHidden, true, 'Alternar compartimento deve mostrar Acustica e ocultar Progressoes');
+  assert.equal(wave200.srsAllGridsHidden && wave200.midiGridSingle && wave200.allGrids2Col, true, 'Grids devem colapsar em SRS, expandir 1fr em MIDI e voltar a 2 colunas em Todos');
   console.log('  ✓ v2.0.0 Atelier Edition: Dock de Compartimentos (' + wave200.dockBtns + ' abas) validado');
 
   // Mobile 390×844 sem overflow horizontal

@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * atelierCompartments.js — Compartimentos do Dock Atelier (Sayr MicroLab v2.0.0)
- * Organiza os paineis secundarios em abas navegaveis sem perder nenhum ID de DOM.
+ * Organiza os paineis secundarios em abas navegaveis sem perder nenhum ID de DOM,
+ * adaptando automaticamente containers .micro-workspace-grid (0 visiveis -> oculto, 1 visivel -> 100%).
  */
 
 export const ATELIER_STORAGE_KEY = 'sayr_microlab_atelier_tab_v1';
@@ -70,7 +71,8 @@ export function saveCompartmentId(id) {
 }
 
 /**
- * Aplica a visibilidade do compartimento ativo sobre as <section[aria-labelledby]> do Atelier.
+ * Aplica a visibilidade do compartimento ativo sobre as <section[aria-labelledby]>
+ * e ajusta os containers .micro-workspace-grid para nao deixarem colunas vazias nem buracos.
  * @param {ParentNode} root
  * @param {string} activeId
  */
@@ -84,6 +86,13 @@ export function applyAtelierCompartment(root, activeId) {
     if (!Object.prototype.hasOwnProperty.call(HEADING_TO_COMP, hId)) continue;
     const visible = norm === 'all' || allowed.has(hId);
     sec.classList.toggle('atelier-comp-hidden', !visible);
+  }
+  const grids = root.querySelectorAll('.micro-workspace-grid');
+  for (const grid of grids) {
+    const childSections = Array.from(grid.children).filter((el) => el.tagName === 'SECTION');
+    const visibleCount = childSections.filter((el) => !el.classList.contains('atelier-comp-hidden')).length;
+    grid.classList.toggle('atelier-comp-hidden', visibleCount === 0);
+    grid.classList.toggle('atelier-grid-single', visibleCount === 1);
   }
   return norm;
 }

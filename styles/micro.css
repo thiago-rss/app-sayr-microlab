@@ -1696,3 +1696,7 @@ body.is-zen .zen-stage-hud {
 .atelier-comp-hidden {
   display: none !important;
 }
+
+.micro-workspace-grid.atelier-grid-single {
+  grid-template-columns: 1fr;
+}

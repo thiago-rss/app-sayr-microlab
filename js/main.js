@@ -1376,22 +1376,29 @@ function renderAtelierDock() {
   };
   const dock = document.getElementById('atelier-dock-bar');
   if (dock) {
-    const frag = document.createDocumentFragment();
-    for (const comp of ATELIER_COMPARTMENTS) {
-      const active = state.atelierCompartment === comp.id;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'atelier-dock-btn' + (active ? ' is-active' : '');
-      btn.dataset.atelierComp = comp.id;
-      btn.setAttribute('aria-pressed', String(active));
-      btn.textContent = labels[comp.id] || comp.id;
-      btn.addEventListener('click', () => {
-        state.atelierCompartment = saveCompartmentId(comp.id);
-        renderAtelierDock();
-      });
-      frag.append(btn);
+    const existing = dock.querySelectorAll('.atelier-dock-btn');
+    if (existing.length !== ATELIER_COMPARTMENTS.length) {
+      const frag = document.createDocumentFragment();
+      for (const comp of ATELIER_COMPARTMENTS) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'atelier-dock-btn';
+        btn.dataset.atelierComp = comp.id;
+        btn.addEventListener('click', () => {
+          state.atelierCompartment = saveCompartmentId(comp.id);
+          renderAtelierDock();
+        });
+        frag.append(btn);
+      }
+      dock.replaceChildren(frag);
     }
-    dock.replaceChildren(frag);
+    for (const btn of dock.querySelectorAll('.atelier-dock-btn')) {
+      const compId = /** @type {HTMLElement} */ (btn).dataset.atelierComp || '';
+      const active = state.atelierCompartment === compId;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.textContent = labels[compId] || compId;
+    }
   }
   applyAtelierCompartment(document, state.atelierCompartment);
 }
@@ -3146,7 +3153,7 @@ function bindEvents() {
           return;
         }
       }
-      if (ev.altKey && !ev.ctrlKey && !ev.metaKey && /^Digit[1-6]$/.test(ev.code)) {
+      if (ev.altKey && !ev.ctrlKey && !ev.metaKey && /^Digit[0-6]$/.test(ev.code)) {
         const idx = Number(ev.code.replace('Digit', ''));
         const targetComp = ATELIER_COMPARTMENTS[idx];
         if (targetComp) {
