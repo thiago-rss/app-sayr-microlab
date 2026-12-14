@@ -1581,3 +1581,99 @@ html[data-shape="faceted"] .qwerty-keycap { border-radius: 4px; }
   border-color: var(--accent-gold);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-gold) 45%, transparent);
 }
+
+/* ==========================================================================
+ * v4.7.0 — Onda 1: Grande Pauta 24-TET, Construtor de Acordes & Radar 360
+ * ========================================================================== */
+.staff-stage-dock {
+  width: 100%;
+  max-width: 1180px;
+  padding: 8px 14px 6px;
+  border-radius: var(--radius-card);
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--specular);
+}
+.staff-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.staff-dock-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.staff-svg-wrap {
+  width: 100%;
+  height: 146px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.micro-staff-svg {
+  width: 100%;
+  max-width: 980px;
+  height: 146px;
+  display: block;
+}
+.staff-note-head { cursor: pointer; }
+.staff-note-head:hover { filter: brightness(1.18); }
+.staff-note-lbl {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.staff-note-lbl.is-micro { fill: var(--accent-micro); font-weight: 700; }
+
+.builder-pc-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.builder-pc-btn {
+  padding: 8px 4px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-panel) 74%, transparent);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.builder-pc-btn:hover { border-color: var(--accent-gold); color: var(--text-primary); }
+.builder-pc-btn.is-active {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: var(--accent-fg);
+}
+
+.mod-radar-svg { width: 100%; max-width: 280px; height: auto; margin: 0 auto; display: block; }
+.radar-target-node { cursor: pointer; }
+.radar-target-node:hover circle { stroke-width: 2.4; }
+.radar-node-pct { fill: var(--text-primary); font-family: var(--font-mono); font-size: 7px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.radar-node-name { fill: var(--text-muted); font-size: 7.5px; text-anchor: middle; pointer-events: none; }
+.radar-center-lbl { fill: var(--accent-gold); font-family: var(--font-display); font-size: 13px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+
+.radar-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+.radar-card {
+  padding: 9px 11px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-panel) 74%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.radar-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.84rem; }
+.radar-pivot-line { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-gold); }

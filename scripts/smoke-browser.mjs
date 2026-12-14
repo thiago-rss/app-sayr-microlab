@@ -571,13 +571,78 @@ try {
   assert.equal(v460Check.editorClosedAfterDelete, true, 'Excluir perfil customizado deve fechar editor e restaurar Auto');
   console.log('  ✓ Suite 11 (v4.6.0): 32-TET no menu, Auto-Sync 24/32-TET e Perfis Personalizados QWERTY (Editar + Learn no Piano + Excluir) validados');
 
+  // 12. Onda 1 v4.7.0 — Grande Pauta Microtonal 24-TET (0px shift), Construtor/Inversoes & Radar de Modulacao
+  await reloadClean(1366, 840, false);
+  const onda1 = await evalJs(`(() => {
+    const staffHiddenInit = Boolean(document.getElementById('staff-stage-dock')?.hidden);
+    document.getElementById('btn-clarity-staff')?.click();
+    const staffOpen = !document.getElementById('staff-stage-dock')?.hidden;
+    const staffLines = document.querySelectorAll('#micro-staff-svg .staff-line').length;
+    const staffNotes = document.querySelectorAll('#micro-staff-svg .staff-note-head').length;
+
+    const kbTopBefore = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyZ', bubbles: true }));
+    const kbTopDuring = document.querySelector('#keyboard-stage svg')?.getBoundingClientRect().top || 0;
+    const liveStaffNotes = document.querySelectorAll('#micro-staff-svg .staff-note-head.is-live').length;
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyZ', bubbles: true }));
+
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="modality"]')?.click();
+    const selS = document.getElementById('sel-modality-scale');
+    const rastOpt = selS ? Array.from(selS.options).find((o) => /rast/i.test(o.value) || /rast/i.test(o.textContent)) : null;
+    if (selS && rastOpt) { selS.value = rastOpt.value; selS.dispatchEvent(new Event('change', { bubbles: true })); }
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const quarterAccCount = document.querySelectorAll('#micro-staff-svg .staff-acc.is-half-flat').length;
+
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="modality"]')?.click();
+    const selS2 = document.getElementById('sel-modality-scale');
+    if (selS2) { selS2.value = 'major'; selS2.dispatchEvent(new Event('change', { bubbles: true })); }
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    document.getElementById('btn-toggle-deck-expand')?.click();
+    document.querySelector('[data-dossier-sub="chords"]')?.click();
+    const invCount = document.querySelectorAll('#chord-inversions-row [data-chord-inv]').length;
+    document.querySelector('#chord-builder-pc-grid [data-builder-pc="0"]')?.click();
+    document.querySelector('#chord-builder-pc-grid [data-builder-pc="3"]')?.click();
+    document.querySelector('#chord-builder-pc-grid [data-builder-pc="7"]')?.click();
+    const detectedTxt = (document.getElementById('chord-builder-detected')?.textContent || '').trim();
+    document.getElementById('btn-clear-chord-builder')?.click();
+
+    const modBeforeRadar = (document.getElementById('cmd-val-modality')?.textContent || '').trim();
+    document.querySelector('[data-dossier-sub="radar"]')?.click();
+    const radarHasSvg = Boolean(document.getElementById('modulation-radar-svg'));
+    const radarCards = document.querySelectorAll('#modulation-radar-cards .radar-card').length;
+    document.querySelector('#modulation-radar-cards [data-modulate-key]')?.click();
+    const modAfterRadar = (document.getElementById('cmd-val-modality')?.textContent || '').trim();
+    document.getElementById('btn-hide-staff-dock')?.click();
+
+    return {
+      staffHiddenInit, staffOpen, staffLines, staffNotes,
+      shiftPx: Math.abs(kbTopDuring - kbTopBefore),
+      liveStaffNotes, quarterAccCount, invCount, detectedTxt, radarHasSvg, radarCards, modBeforeRadar, modAfterRadar
+    };
+  })()`);
+
+  assert.equal(onda1.staffHiddenInit, true, 'Pauta nasce oculta no cold boot');
+  assert.equal(onda1.staffOpen, true, 'Botao Pauta na barra CLAREZA deve abrir a Grande Pauta');
+  assert.equal(onda1.staffLines, 10, 'Grande Pauta deve ter 10 linhas (Sol + Fa)');
+  assert.ok(onda1.staffNotes >= 7, 'Pauta deve exibir as notas da escala ativa');
+  assert.ok(onda1.shiftPx < 0.5, 'Tocar com Pauta aberta nao pode deslocar o piano (shift=' + onda1.shiftPx + 'px)');
+  assert.equal(onda1.liveStaffNotes, 1, 'Tocar KeyZ deve destacar nota ao vivo na Pauta');
+  assert.ok(onda1.quarterAccCount >= 1, 'Maqam Rast deve exibir acidente semi-bemol (half-flat) na Pauta');
+  assert.equal(onda1.invCount, 6, 'Construtor deve oferecer 6 voicings/inversoes');
+  assert.ok(onda1.detectedTxt.startsWith('Cm'), 'Construtor livre deve detectar C+Eb+G como Cm, atual=' + onda1.detectedTxt);
+  assert.equal(onda1.radarHasSvg, true, 'Radar de Modulacao deve renderizar SVG 360');
+  assert.ok(onda1.radarCards >= 6, 'Radar de Modulacao deve exibir >=6 destinos');
+  assert.notEqual(onda1.modAfterRadar, onda1.modBeforeRadar, 'Clicar em Modular deve atualizar a modalidade ativa: ' + onda1.modAfterRadar);
+  console.log('  ✓ Suite 12 (Onda 1 v4.7.0): Grande Pauta 24-TET (0px shift + semi-bemois), Construtor/Inversoes (Cm) e Radar de Modulacao (' + onda1.radarCards + ' destinos -> ' + onda1.modAfterRadar + ') validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.6.0 (32-TET + Auto-Sync + Perfis QWERTY Customizados) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.7.0 (Onda 1: Pauta 24-TET + Construtor + Radar) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');

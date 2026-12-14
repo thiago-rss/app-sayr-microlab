@@ -37,7 +37,8 @@ function savePrefs(st) {
       timbre: st.timbre,
       keyboardModel: st.keyboardModel,
       qwertyLayout: st.qwertyLayout,
-      showQwertyLegend: st.showQwertyLegend
+      showQwertyLegend: st.showQwertyLegend,
+      showStaff: st.showStaff
     }));
   } catch {}
 }
@@ -82,6 +83,10 @@ const state = {
   pcKeyboardEnabled: true,
   qwertyLayout: validSavedQw ? merged.qwertyLayout : 'auto',
   showQwertyLegend: Boolean(merged.showQwertyLegend),
+  showStaff: Boolean(merged.showStaff),
+  dossierSubTab: 'overview',
+  chordInversion: 'root',
+  customBuilderPcs: [],
   customQwertyProfiles: initProfiles,
   qwertyEditorOpen: false,
   selectedQwertyEditCode: 'KeyZ',

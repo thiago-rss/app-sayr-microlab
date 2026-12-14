@@ -46,10 +46,15 @@ const jsFiles = [
   'js/views/acousticsPillarView.js',
   'js/views/studyPillarView.js',
   'js/views/toolsPillarView.js',
+  'js/views/modulationRadarSubView.js',
+  'js/views/chordBuilderSubView.js',
+  'js/views/microtonalStaffView.js',
+  'js/theory/modulationRadarEngine.js',
+  'js/theory/chordBuilderEngine.js',
   'sw.js'
 ];
 
-console.log('=== Sayr MicroLab v4.6.0 (Marco 3 Completo) — Integrity Check ===');
+console.log('=== Sayr MicroLab v4.7.0 (Marco 3 Completo) — Integrity Check ===');
 
 for (const rel of jsFiles) {
   const full = path.join(ROOT, rel);
@@ -138,7 +143,7 @@ assert.equal(mLin24.effectiveLayout, 'linear_4row', 'Auto em 24-TET deve resolve
 assert.equal(mLin24.byCode.size, 36, 'Continuo 4 fileiras deve mapear 36 passos microtonais');
 const mIso = qw.buildActiveQwertyMap({ qwertyLayout: 'harmonic_isomorphic', startMidi: 48, a4Hz: 440, tuningTable: tblMeantone }, 'piano12');
 assert.equal(mIso.byCode.size, 36, 'Isomorfico deve mapear 36 teclas');
-console.log('  ✓ Motor QWERTY v4.6.0 (Auto, Piano 24t, Continuo 36p e Isomorfico em 12/24/32-TET) validado');
+console.log('  ✓ Motor QWERTY v4.7.0 (Auto, Piano 24t, Continuo 36p e Isomorfico em 12/24/32-TET) validado');
 
 const tCat = await import('file://' + path.join(ROOT, 'js/theory/temperamentCatalogV4.js'));
 const qp = await import('file://' + path.join(ROOT, 'js/core/qwertyProfiles.js'));
@@ -152,6 +157,17 @@ assert.equal(customMap.labelByStepKey.get('24:14'), 'S', 'Perfil customizado dev
 const impBad = qp.importCustomProfileJson('{"__proto__":{"polluted":true},"name":"X","bindings":{"KeyZ":0}}');
 assert.equal(impBad.ok, true);
 assert.equal(({}).polluted, undefined, 'Importacao de perfil QWERTY deve bloquear prototype pollution');
-console.log('  ✓ v4.6.0 (Temperamento 32-TET, Auto-Sync 24/32-TET & Perfis Customizados QWERTY anti-XSS) validado');
+console.log('  ✓ v4.7.0 (Temperamento 32-TET, Auto-Sync 24/32-TET & Perfis Customizados QWERTY anti-XSS) validado');
 
-console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v4.6.0 passaram!');
+const cb = await import('file://' + path.join(ROOT, 'js/theory/chordBuilderEngine.js'));
+const mr = await import('file://' + path.join(ROOT, 'js/theory/modulationRadarEngine.js'));
+const vDrop2 = cb.buildChordVoicing({ rootPc: 0, chordId: 'maj7', inversion: 'drop2', baseMidi: 48, tuningTable: tblMeantone });
+assert.equal(vDrop2.midis.length, 4, 'Drop-2 maj7 deve ter 4 notas');
+const detCm = cb.identifyChordFromPcs([0, 3, 7]);
+assert.equal(detCm.symbol, 'Cm', 'Construtor deve identificar [0,3,7] como Cm');
+const radC = mr.computeModulationTargets({ rootPc: 0, scaleId: 'major', startMidi: 48, lang: 'pt' });
+assert.ok(radC.targets.length >= 6, 'Radar de Modulacao deve calcular >=6 destinos');
+assert.ok(radC.targets.some((t) => t.rootPc === 9 && t.sharedPct === 100), 'Relativo Menor (A) de C Maior deve ter 100% de afinidade');
+console.log('  ✓ Onda 1 v4.7.0 (Voicings/Inversoes, Detector Cm & Radar de Modulacao ' + radC.targets.length + ' destinos) validada');
+
+console.log('\n✅ Todos os testes de integridade do Sayr MicroLab v4.7.0 passaram!');

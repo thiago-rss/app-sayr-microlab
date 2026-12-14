@@ -1,7 +1,7 @@
 // @ts-check
 /**
- * bottomDockAndDossierView.js — Dock Flutuante de 2 Niveis (1:1 Oud) + Pilar 1 (Dossie & Campo Harmonico)
- * Sayr MicroLab v4.0.0 · 100% DOM API (zero innerHTML, zero emojis)
+ * bottomDockAndDossierView.js — Dock Flutuante de 2 Niveis (1:1 Oud) + Pilares 1, 2, 3 & Ferramentas
+ * Sayr MicroLab v4.7.0 · 100% DOM API (zero innerHTML, zero emojis)
  */
 import { createSvgIcon } from '../core/svgIcons.js';
 import { getCopy } from '../core/v4I18n.js';
@@ -13,6 +13,8 @@ import { getWolfInfo } from '../state/store.js';
 import { renderAcousticsPillar } from './acousticsPillarView.js';
 import { renderStudyPillar } from './studyPillarView.js';
 import { renderToolsPillar } from './toolsPillarView.js';
+import { renderChordBuilderSubView } from './chordBuilderSubView.js';
+import { renderModulationRadarSubView } from './modulationRadarSubView.js';
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -42,7 +44,7 @@ export function mountBottomDock({ getState, setState, actions }) {
     }
   });
 
-  function renderDossierPillar(state) {
+  function renderDossierOverview(state) {
     const c = getCopy(state.lang);
     const isPt = state.lang === 'pt';
     const root = state.rootPc;
@@ -59,7 +61,6 @@ export function mountBottomDock({ getState, setState, actions }) {
 
     const frag = document.createDocumentFragment();
 
-    // 1. KPIs
     const kpiRow = el('div', 'dossier-kpi-row');
     const ft = Math.round(Number(state.fineTuneCents) || 0);
     const ftStr = ft === 0 ? '0c' : (ft > 0 ? '+' : '') + ft + 'c';
@@ -76,7 +77,6 @@ export function mountBottomDock({ getState, setState, actions }) {
     }
     frag.append(kpiRow);
 
-    // 2. Campo Harmonico Interativo (NOVO — Centro de Teoria Musical)
     const field = buildHarmonicField({
       rootPc: root,
       scaleId: state.modalityScaleId,
@@ -124,7 +124,6 @@ export function mountBottomDock({ getState, setState, actions }) {
       frag.append(hfSec);
     }
 
-    // 3. Tabela Grau a Grau Clicavel (12 graus)
     const tblSec = el('div', 'dossier-block');
     tblSec.append(el('h3', 'dossier-block-title', c.degreeTableTitle));
     const wrap = el('div', 'dossier-table-wrap');
@@ -183,17 +182,33 @@ export function mountBottomDock({ getState, setState, actions }) {
     return frag;
   }
 
-  function renderPlaceholderPillar(title, desc, items) {
-    const box = el('div', 'pillar-preview-box');
-    box.append(el('h3', 'dossier-block-title', title), el('p', 'pillar-preview-desc', desc));
-    const grid = el('div', 'pillar-preview-grid');
-    for (const [k, v] of items) {
-      const card = el('div', 'dossier-kpi-card');
-      card.append(el('span', 'dossier-kpi-k', k), el('strong', 'dossier-kpi-v', v));
-      grid.append(card);
+  function renderDossierPillar(state) {
+    const isPt = state.lang === 'pt';
+    const sub = state.dossierSubTab || 'overview';
+    const frag = document.createDocumentFragment();
+
+    const tabs = el('div', 'pillar-subtabs');
+    for (const [id, lbl] of [
+      ['overview', isPt ? 'Dossie & Campo Harmonico' : 'Dossier & Harmonic Field'],
+      ['chords', isPt ? 'Construtor & Inversoes' : 'Chord Builder & Inversions'],
+      ['radar', isPt ? 'Radar de Modulacao' : 'Modulation Radar']
+    ]) {
+      const b = el('button', 'pillar-subtab-btn' + (sub === id ? ' is-active' : ''), lbl);
+      b.type = 'button';
+      b.dataset.dossierSub = id;
+      b.addEventListener('click', () => setState({ dossierSubTab: id }, { skipSave: true }));
+      tabs.append(b);
     }
-    box.append(grid);
-    return box;
+    frag.append(tabs);
+
+    if (sub === 'chords') {
+      frag.append(renderChordBuilderSubView({ state, setState, actions }));
+    } else if (sub === 'radar') {
+      frag.append(renderModulationRadarSubView({ state, actions }));
+    } else {
+      frag.append(renderDossierOverview(state));
+    }
+    return frag;
   }
 
   return function renderBottomDock(state) {
@@ -203,7 +218,6 @@ export function mountBottomDock({ getState, setState, actions }) {
 
     deck.classList.toggle('is-collapsed', !state.dockExpanded);
 
-    // Level 1: Primary Theory Pillars + Serif Summary + Expand/Collapse
     const hFrag = document.createDocumentFragment();
     const tabsWrap = el('div', 'dock-tabs-row');
     const pillars = [
@@ -248,7 +262,6 @@ export function mountBottomDock({ getState, setState, actions }) {
     hFrag.append(tabsWrap, summary, expBtn);
     head.replaceChildren(hFrag);
 
-    // Level 2: Clarity & Tools Toolbar
     const cFrag = document.createDocumentFragment();
     cFrag.append(el('span', 'clarity-kicker', c.clarity));
 
@@ -273,9 +286,16 @@ export function mountBottomDock({ getState, setState, actions }) {
     const abBtn = el('button', 'clarity-pill' + (state.compareEqual12Tet ? ' is-active' : ''), 'A/B');
     abBtn.type = 'button';
     abBtn.addEventListener('click', () => setState({ compareEqual12Tet: !state.compareEqual12Tet }));
+
     const susBtn = el('button', 'clarity-pill' + (state.sustain ? ' is-active' : ''), 'Sustain');
     susBtn.type = 'button';
     susBtn.addEventListener('click', () => actions.toggleSustain());
+
+    const staffBtn = el('button', 'clarity-pill' + (state.showStaff ? ' is-active' : ''), c.cStaff);
+    staffBtn.id = 'btn-clarity-staff';
+    staffBtn.type = 'button';
+    staffBtn.setAttribute('aria-pressed', String(Boolean(state.showStaff)));
+    staffBtn.addEventListener('click', () => setState({ showStaff: !state.showStaff }));
 
     const qwLegBtn = el('button', 'clarity-pill' + (state.showQwertyLegend ? ' is-active' : ''), 'QWERTY');
     qwLegBtn.id = 'btn-clarity-qwerty';
@@ -283,7 +303,6 @@ export function mountBottomDock({ getState, setState, actions }) {
     qwLegBtn.setAttribute('aria-pressed', String(Boolean(state.showQwertyLegend)));
     qwLegBtn.addEventListener('click', () => setState({ showQwertyLegend: !state.showQwertyLegend }));
 
-    // Tools dropup
     const toolsWrap = el('div', 'dock-tools-wrap');
     toolsWrap.id = 'dock-tools-wrap';
     const toolsBtn = el('button', 'clarity-pill' + (state.activePillar === 'tools' ? ' is-active' : ''), '');
@@ -324,10 +343,9 @@ export function mountBottomDock({ getState, setState, actions }) {
     cmdBtn.type = 'button';
     cmdBtn.addEventListener('click', (ev) => { ev.stopPropagation(); setState({ openPopover: 'palette' }, { skipSave: true }); });
 
-    cFrag.append(abBtn, susBtn, qwLegBtn, toolsWrap, cmdBtn);
+    cFrag.append(abBtn, susBtn, staffBtn, qwLegBtn, toolsWrap, cmdBtn);
     clarity.replaceChildren(cFrag);
 
-    // Sheet Body (only built when expanded for zero wasted work)
     if (!state.dockExpanded) return;
     if (state.activePillar === 'dossier') {
       body.replaceChildren(renderDossierPillar(state));

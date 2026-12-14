@@ -20,6 +20,7 @@ import { mountHeaderAndPopovers } from './views/headerAndPopoversView.js';
 import { mountCommandCapsule } from './views/commandCapsuleView.js';
 import { mountBottomDock } from './views/bottomDockAndDossierView.js';
 import { renderQwertyLegendDock, syncActiveQwertyKeycaps } from './views/qwertyLegendView.js';
+import { renderMicrotonalStaffDock, syncLiveStaffNotes } from './views/microtonalStaffView.js';
 import { buildActiveQwertyMap, buildStepPayloadForModel, resolveEffectiveKeyboardModel } from './core/qwertyMapper.js';
 import {
   VALID_PHYSICAL_CODES,
@@ -132,6 +133,7 @@ function playPayloadDown(payload, vel = 0.8) {
   }
   syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
   syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), st.activeMidis, st.activeStepKeys);
+  syncLiveStaffNotes(document.getElementById('staff-stage-dock'), st, actions);
   const c = Math.round(Number(payload.centsFrom12Tet) || 0);
   const cTxt = c === 0 ? '0c' : (c > 0 ? '+' : '') + c + 'c';
   updateReadout((payload.noteName || '') + '  ·  ' + freqHz.toFixed(2) + ' Hz  ·  ' + cTxt);
@@ -151,6 +153,7 @@ function playPayloadUp(payload) {
     }
     syncActiveKeyboardKeys(document.getElementById('keyboard-stage'), st.activeMidis, st.activeStepKeys);
   syncActiveQwertyKeycaps(document.getElementById('qwerty-legend-dock'), st.activeMidis, st.activeStepKeys);
+    syncLiveStaffNotes(document.getElementById('staff-stage-dock'), st, actions);
     if (st.activeMidis.size === 0 && st.activeStepKeys.size === 0) updateReadout('');
   }
 }
@@ -353,6 +356,21 @@ const actions = {
     const json = exportCustomProfileJson(prof);
     const slug = prof.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'qwerty-profile';
     actions.downloadText('sayr-' + slug + '.json', json, 'application/json;charset=utf-8');
+  },
+  applyModulationTarget(target) {
+    if (!target) return;
+    setState({
+      rootPc: target.rootPc,
+      modalityScaleId: target.scaleId,
+      modalityTab: 'scales',
+      scaleHighlightOn: true,
+      harmonicChordPcs: null,
+      harmonicChordLabel: '',
+      customBuilderPcs: []
+    });
+    if (Array.isArray(target.pivotMidis) && target.pivotMidis.length) {
+      auditionMidisChord(target.pivotMidis, true);
+    }
   },
   importCustomQwertyProfile(rawText) {
     const res = importCustomProfileJson(rawText);
@@ -579,6 +597,7 @@ function init() {
     renderHeader(st);
     capsuleCtrl.render(st);
     renderStageLegendBar(st, wolf);
+    renderMicrotonalStaffDock(document.getElementById('staff-stage-dock'), { state: st, setState, actions });
     renderConcertKeyboard(document.getElementById('keyboard-stage'), {
       state: st,
       wolfPcs: wolf.pcs,
