@@ -1532,7 +1532,6 @@ function renderAcousticsLab() {
   renderSystemComparatorPanel();
   renderStageSetlistPanel();
   renderHandsFreePedalPanel();
-  renderAtelierDock();
         },
         onAdjustFifth: (idx, delta) => {
           state.fifthsPresetId = 'custom';
@@ -1554,6 +1553,7 @@ function renderAcousticsLab() {
 
 function renderAll() {
   applyVisuals();
+  renderAtelierDock();
   const c = getMicroCopy(state.lang);
 
   const setText = (id, txt) => {
