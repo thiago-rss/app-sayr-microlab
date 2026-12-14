@@ -552,19 +552,46 @@ export function renderMicrotonalKeyboard(container, opts) {
     if (BLACK_PCS.has(m % 12)) blacks.push({ midi: m, afterWhiteIdx: whiteIdx });
     else { whites.push({ midi: m, whiteIdx }); whiteIdx += 1; }
   }
-  const wW = 48, wH = 172, bW = 30, bH = 104;
+  const wW = 46, wH = 158, bW = 28, bH = 95, feltH = 5;
+  const totalW = Math.max(1, whites.length) * wW;
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${Math.max(1, whites.length) * wW} ${wH}`);
+  svg.setAttribute('viewBox', `0 0 ${totalW} ${wH}`);
   svg.setAttribute('class', 'micro-keyboard-svg is-piano12');
+
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const mkGrad = (id, stops) => {
+    const g = document.createElementNS(SVG_NS, 'linearGradient');
+    g.setAttribute('id', id);
+    g.setAttribute('x1', '0'); g.setAttribute('y1', '0'); g.setAttribute('x2', '0'); g.setAttribute('y2', '1');
+    for (const [off, col] of stops) {
+      const s = document.createElementNS(SVG_NS, 'stop');
+      s.setAttribute('offset', off); s.setAttribute('stop-color', col);
+      g.append(s);
+    }
+    return g;
+  };
+  defs.append(
+    mkGrad('microIvoryGrad', [['0%', '#fcf9f2'], ['78%', '#f4ede0'], ['100%', '#e6dcc8']]),
+    mkGrad('microRootIvoryGrad', [['0%', '#faecc8'], ['75%', '#eed7a4'], ['100%', '#dfc080']]),
+    mkGrad('microEbonyGrad', [['0%', '#352f29'], ['16%', '#1f1b17'], ['88%', '#14110f'], ['100%', '#0a0908']]),
+    mkGrad('microActiveKeyGrad', [['0%', '#e7bc6c'], ['100%', '#c28b32']])
+  );
+  svg.append(defs);
+
+  const felt = document.createElementNS(SVG_NS, 'rect');
+  felt.setAttribute('x', '0'); felt.setAttribute('y', '0');
+  felt.setAttribute('width', String(totalW)); felt.setAttribute('height', String(feltH));
+  felt.setAttribute('fill', '#6d1f1d');
+  svg.append(felt);
 
   for (const w of whites) {
     const info = tuningTable[w.midi];
     const pc = w.midi % 12;
     const rect = document.createElementNS(SVG_NS, 'rect');
     rect.setAttribute('x', String(w.whiteIdx * wW));
-    rect.setAttribute('y', '0');
+    rect.setAttribute('y', String(feltH));
     rect.setAttribute('width', String(wW));
-    rect.setAttribute('height', String(wH));
+    rect.setAttribute('height', String(wH - feltH));
     rect.setAttribute('rx', '4');
     rect.dataset.midi = String(w.midi);
     const cls = ['key-white'];
@@ -606,9 +633,9 @@ export function renderMicrotonalKeyboard(container, opts) {
     const pc = b.midi % 12;
     const rect = document.createElementNS(SVG_NS, 'rect');
     rect.setAttribute('x', String(b.afterWhiteIdx * wW - bW / 2));
-    rect.setAttribute('y', '0');
+    rect.setAttribute('y', String(feltH));
     rect.setAttribute('width', String(bW));
-    rect.setAttribute('height', String(bH));
+    rect.setAttribute('height', String(bH - feltH));
     rect.setAttribute('rx', '3');
     rect.dataset.midi = String(b.midi);
     const cls = ['key-black'];

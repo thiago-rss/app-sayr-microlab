@@ -264,7 +264,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Contínuo EDO / Scala',
-    footer: 'Sayr MicroLab v2.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
+    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Privado'
   },
   en: {
     compAll: 'All',
@@ -524,7 +524,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuous EDO / Scala',
-    footer: 'Sayr MicroLab v2.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
+    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline & Private'
   },
   es: {
     compAll: 'Todos',
@@ -784,7 +784,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continuo EDO / Scala',
-    footer: 'Sayr MicroLab v2.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
+    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline y Privado'
   },
   fr: {
     compAll: 'Tous',
@@ -1044,7 +1044,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Micro',
     pcKeyBadge32: '32-TET Micro',
     pcKeyBadgeEdo: 'Continu EDO / Scala',
-    footer: 'Sayr MicroLab v2.1.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
+    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Hors-ligne & Privé'
   },
   ar: {
     compAll: 'الكل',
@@ -1304,7 +1304,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET أرباع',
     pcKeyBadge32: '32-TET (32 خطوة)',
     pcKeyBadgeEdo: 'متواصل EDO / Scala',
-    footer: 'Sayr MicroLab v2.1.0 · Sayr Audio Labs · محلي وخاص 100%'
+    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · محلي وخاص 100%'
   },
   tr: {
     compAll: 'Tümü',
@@ -1564,7 +1564,7 @@ export const MICRO_I18N = Object.freeze({
     pcKeyBadge24: '24-TET Mikro',
     pcKeyBadge32: '32-TET Mikro',
     pcKeyBadgeEdo: 'Sürekli EDO / Scala',
-    footer: 'Sayr MicroLab v2.1.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
+    footer: 'Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · %100 Çevrimdışı'
   }
 });
 

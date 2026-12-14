@@ -1,0 +1,868 @@
+/* =========================================================================
+ * Sayr MicroLab v3.0.0 — Ateliê Acústico (Paridade Oud Visualizer / Sayr FretLab)
+ * Cabeçalho editorial aberto · Menu Unificado · Cápsula 4 segmentos · Palco aberto · Studio Deck
+ * ========================================================================= */
+
+:root {
+  --atelier-font-display: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", "Baskerville", Georgia, serif;
+  --atelier-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --atelier-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --atelier-glass: color-mix(in srgb, var(--micro-surface) 82%, transparent);
+  --atelier-glass-strong: color-mix(in srgb, var(--micro-surface) 94%, transparent);
+  --atelier-hairline: color-mix(in srgb, var(--micro-text) 13%, transparent);
+  --atelier-brass-soft: color-mix(in srgb, var(--micro-accent) 26%, transparent);
+  --atelier-spot: color-mix(in srgb, var(--micro-accent) 18%, transparent);
+  --atelier-spot-warm: color-mix(in srgb, var(--micro-accent) 8%, transparent);
+  --atelier-specular: inset 0 1px 0 rgba(255, 248, 232, 0.14);
+  --atelier-shadow-float: 0 18px 46px -14px rgba(0, 0, 0, 0.48), 0 3px 12px rgba(0, 0, 0, 0.22);
+}
+
+html[dir="rtl"] {
+  --atelier-font-display: "Geeza Pro", "Amiri", "Traditional Arabic", "Noto Naskh Arabic", Georgia, serif;
+}
+
+body {
+  font-family: var(--atelier-font-sans);
+  background-color: var(--micro-bg);
+  background-image:
+    radial-gradient(ellipse 68% 46% at 50% 24%, var(--atelier-spot) 0%, var(--atelier-spot-warm) 40%, transparent 74%),
+    radial-gradient(ellipse 100% 85% at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.28) 100%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+
+.micro-shell {
+  max-width: 1380px;
+  padding: 12px clamp(14px, 2.4vw, 32px) 32px;
+  gap: 10px;
+}
+
+.micro-badge,
+.key-cents-badge,
+.micro-stage-readout,
+.micro-deck-status {
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------------------
+ * 1. CABEÇALHO EDITORIAL ABERTO (ZERO CAIXA / ZERO MOLDURA)
+ * ------------------------------------------------------------------------- */
+.micro-topbar {
+  position: relative;
+  z-index: 65;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px 2px 6px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.micro-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.micro-medallion-slot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--micro-accent) 34%, transparent));
+  transition: transform 0.6s var(--atelier-ease);
+  flex-shrink: 0;
+}
+
+.micro-brand:hover .micro-medallion-slot {
+  transform: rotate(18deg) scale(1.04);
+}
+
+.micro-kicker {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--micro-accent);
+  line-height: 1.15;
+}
+
+.micro-title {
+  margin: 0;
+  font-family: var(--atelier-font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.82rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.02;
+  color: var(--micro-text);
+}
+
+.micro-topbar-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+#btn-play-triad.atelier-primary-btn {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--micro-btn-radius);
+  border: 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--micro-accent) 94%, #e2a44b),
+    color-mix(in srgb, var(--micro-accent) 68%, #7d4514)
+  );
+  color: var(--micro-accent-fg);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--micro-accent) 28%, transparent);
+  transition: transform 140ms ease, filter 140ms ease;
+}
+
+#btn-play-triad.atelier-primary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.atelier-header-pill {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--micro-btn-radius);
+  border: 1px solid var(--atelier-hairline);
+  background: var(--atelier-glass);
+  color: var(--micro-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--atelier-specular);
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.atelier-header-pill:hover,
+.atelier-header-pill[aria-expanded="true"],
+.atelier-header-pill[aria-pressed="true"] {
+  border-color: var(--micro-accent);
+  color: var(--micro-accent);
+  background: color-mix(in srgb, var(--micro-accent) 12%, var(--micro-surface));
+}
+
+.atelier-icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--atelier-hairline);
+  background: var(--atelier-glass);
+  color: var(--micro-text);
+  font-size: 0.96rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--atelier-specular);
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.atelier-icon-btn:hover,
+.atelier-icon-btn[aria-expanded="true"] {
+  border-color: var(--micro-accent);
+  color: var(--micro-accent);
+  background: color-mix(in srgb, var(--micro-accent) 12%, var(--micro-surface));
+}
+
+/* Menu Unificado (sayr-unified-menu) */
+.atelier-unified-menu {
+  position: absolute;
+  top: 58px;
+  right: clamp(14px, 2.4vw, 32px);
+  z-index: 80;
+  width: min(330px, calc(100% - 28px));
+  padding: 14px;
+  border-radius: calc(var(--micro-radius) + 4px);
+  border: 1px solid var(--atelier-brass-soft);
+  background: var(--atelier-glass-strong);
+  box-shadow: var(--atelier-shadow-float), var(--atelier-specular);
+  backdrop-filter: blur(22px) saturate(1.2);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.atelier-unified-menu[hidden] {
+  display: none !important;
+}
+
+html[dir="rtl"] .atelier-unified-menu {
+  right: auto;
+  left: clamp(14px, 2.4vw, 32px);
+}
+
+.atelier-menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.atelier-menu-section + .atelier-menu-section {
+  padding-top: 10px;
+  border-top: 1px solid var(--atelier-hairline);
+}
+
+.atelier-menu-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--micro-muted);
+}
+
+.atelier-menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.atelier-menu-stack .micro-btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+#theme-drawer.micro-drawer {
+  top: 58px;
+  right: clamp(14px, 2.4vw, 32px);
+  border-color: var(--atelier-brass-soft);
+  background: var(--atelier-glass-strong);
+  backdrop-filter: blur(22px) saturate(1.2);
+  box-shadow: var(--atelier-shadow-float), var(--atelier-specular);
+  border-radius: calc(var(--micro-radius) + 4px);
+}
+
+/* -------------------------------------------------------------------------
+ * 2. CÁPSULA FLUTUANTE DE COMANDO (4 SEGMENTOS — PADRÃO FRETLAB / OUD)
+ * ------------------------------------------------------------------------- */
+.atelier-cmd-wrap {
+  position: relative;
+  z-index: 55;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto 2px;
+}
+
+.atelier-cmd-bar {
+  display: grid;
+  grid-template-columns: 1.35fr 1.15fr 1.1fr 0.95fr;
+  align-items: stretch;
+  width: min(980px, 100%);
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--atelier-glass);
+  border: 1px solid var(--atelier-hairline);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24), var(--atelier-specular);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+
+html[data-shape="monolith"] .atelier-cmd-bar,
+html[data-shape="faceted"] .atelier-cmd-bar {
+  border-radius: var(--micro-radius);
+}
+
+.atelier-cmd-seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--micro-text);
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+html[data-shape="monolith"] .atelier-cmd-seg,
+html[data-shape="faceted"] .atelier-cmd-seg {
+  border-radius: calc(var(--micro-radius) - 1px);
+}
+
+.atelier-cmd-seg:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--atelier-hairline);
+  pointer-events: none;
+}
+
+.atelier-cmd-seg:hover {
+  background: color-mix(in srgb, var(--micro-accent) 10%, transparent);
+}
+
+.atelier-cmd-seg.is-active,
+.atelier-cmd-seg[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--micro-accent) 15%, var(--micro-surface));
+  border-color: var(--micro-accent);
+}
+
+.atelier-cmd-seg.is-active::after,
+.atelier-cmd-seg[aria-expanded="true"]::after {
+  opacity: 0;
+}
+
+.atelier-cmd-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.atelier-cmd-kicker {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--micro-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atelier-cmd-val {
+  font-family: var(--atelier-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--micro-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atelier-cmd-caret {
+  font-size: 0.68rem;
+  color: var(--micro-muted);
+  flex-shrink: 0;
+}
+
+/* Popover de Controles ancorado sob a cápsula */
+.micro-control-bar.atelier-cmd-popover {
+  position: absolute;
+  top: 114px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 62;
+  width: min(980px, calc(100% - 28px));
+  padding: 16px 18px;
+  border-radius: calc(var(--micro-radius) + 4px);
+  border: 1px solid var(--atelier-brass-soft);
+  background: var(--atelier-glass-strong);
+  box-shadow: var(--atelier-shadow-float), var(--atelier-specular);
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.micro-control-bar.atelier-cmd-popover[hidden] {
+  display: none !important;
+}
+
+.micro-control-bar.atelier-cmd-popover .micro-controls-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.atelier-popover-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--atelier-hairline);
+}
+
+/* -------------------------------------------------------------------------
+ * 3. PALCO ABERTO PROTAGONISTA (ZERO CAIXA PESADA + TECLADO DE LUTHIERIA)
+ * ------------------------------------------------------------------------- */
+.micro-stage-panel {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 0 4px !important;
+  gap: 8px;
+}
+
+.micro-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.micro-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#stage-active-system {
+  font-family: var(--atelier-font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--micro-text);
+}
+
+.micro-stage-readout {
+  margin: 0;
+  padding: 3px 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid var(--atelier-brass-soft);
+  background: color-mix(in srgb, var(--micro-accent) 14%, var(--micro-surface));
+  color: var(--micro-text);
+  transition: opacity 160ms ease;
+}
+
+.micro-stage-readout.is-idle {
+  display: none !important;
+}
+
+.atelier-stage-transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.atelier-stage-transport .micro-btn {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 0.74rem;
+  background: var(--atelier-glass);
+  border-color: var(--atelier-hairline);
+}
+
+.atelier-stage-transport .micro-btn.is-accent,
+.atelier-stage-transport .micro-btn[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--micro-accent) 22%, var(--micro-surface));
+  border-color: var(--micro-accent);
+  color: var(--micro-text);
+}
+
+.atelier-stage-transport .micro-btn.is-danger {
+  border-color: color-mix(in srgb, var(--micro-warn) 55%, transparent);
+  color: var(--micro-warn);
+}
+
+.atelier-oct-group {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--micro-btn-radius);
+  border: 1px solid var(--atelier-hairline);
+  background: var(--atelier-glass);
+  overflow: hidden;
+  height: 30px;
+}
+
+.atelier-oct-group .micro-btn {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  height: 28px;
+  padding: 0 9px;
+}
+
+.atelier-oct-group .micro-badge {
+  border: 0;
+  background: transparent;
+  padding: 0 7px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--micro-accent);
+}
+
+.micro-keyboard-stage {
+  position: relative;
+  padding: 10px 12px 12px;
+  border-radius: calc(var(--micro-radius) + 4px);
+  border: 1px solid var(--atelier-brass-soft);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--micro-surface) 92%, #000) 0%, color-mix(in srgb, var(--micro-bg) 96%, #000) 100%);
+  box-shadow:
+    0 20px 44px -18px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 244, 224, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.micro-keyboard-svg {
+  min-width: 0;
+  max-height: 236px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.micro-keyboard-svg.is-piano12 .key-white {
+  fill: url(#microIvoryGrad);
+  stroke: rgba(34, 26, 18, 0.42);
+  stroke-width: 1;
+  transition: fill 80ms ease, filter 80ms ease;
+}
+
+.micro-keyboard-svg.is-piano12 .key-white:hover {
+  filter: brightness(1.03);
+}
+
+.micro-keyboard-svg.is-piano12 .key-white.is-root {
+  fill: url(#microRootIvoryGrad);
+}
+
+.micro-keyboard-svg.is-piano12 .key-white.is-active {
+  fill: url(#microActiveKeyGrad);
+}
+
+.micro-keyboard-svg.is-piano12 .key-black {
+  fill: url(#microEbonyGrad);
+  stroke: rgba(8, 6, 4, 0.92);
+  stroke-width: 1;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
+  transition: fill 80ms ease;
+}
+
+.micro-keyboard-svg.is-piano12 .key-black.is-root {
+  fill: #493820;
+}
+
+.micro-keyboard-svg.is-piano12 .key-black.is-active {
+  fill: url(#microActiveKeyGrad);
+}
+
+.micro-pckey-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 0;
+  font-size: 0.74rem;
+}
+
+.micro-pckey-strip .micro-btn {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 0.72rem;
+  background: var(--atelier-glass);
+  border-color: var(--atelier-hairline);
+}
+
+.micro-pckey-strip .micro-badge {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+}
+
+.micro-pckey-map.is-collapsed {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------------------
+ * 4. STUDIO DECK EMOLDURADO (COMPARTIMENTOS REAIS — PADRÃO OUD VISUALIZER)
+ * ------------------------------------------------------------------------- */
+.micro-studio-deck {
+  border-radius: calc(var(--micro-radius) + 6px);
+  border: 1px solid var(--atelier-hairline);
+  background: var(--atelier-glass);
+  box-shadow: 0 16px 42px -18px rgba(0, 0, 0, 0.42), var(--atelier-specular);
+  backdrop-filter: blur(18px) saturate(1.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.micro-deck-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--atelier-hairline);
+  background: color-mix(in srgb, var(--micro-surface-2) 55%, transparent);
+}
+
+.atelier-dock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.atelier-dock-btn {
+  padding: 6px 12px;
+  border-radius: var(--micro-btn-radius);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--micro-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.atelier-dock-btn:hover {
+  color: var(--micro-text);
+  background: color-mix(in srgb, var(--micro-text) 6%, transparent);
+}
+
+.atelier-dock-btn.is-active {
+  background: color-mix(in srgb, var(--micro-accent) 18%, var(--micro-surface));
+  color: var(--micro-accent);
+  border-color: var(--atelier-brass-soft);
+  box-shadow: var(--atelier-specular);
+}
+
+.micro-deck-status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--micro-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.micro-deck-body {
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.micro-deck-body > .micro-panel,
+.micro-deck-body .micro-workspace-grid > .micro-panel {
+  background: color-mix(in srgb, var(--micro-surface) 76%, transparent);
+  border: 1px solid var(--atelier-hairline);
+  border-radius: var(--micro-radius);
+  box-shadow: none;
+}
+
+.micro-deck-body h2 {
+  font-family: var(--atelier-font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.micro-footer {
+  padding: 6px 4px 0;
+  border-top: 1px solid var(--atelier-hairline);
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+
+/* -------------------------------------------------------------------------
+ * 5. MODO ZEN CINEMATOGRÁFICO & MOBILE THUMB DOCK
+ * ------------------------------------------------------------------------- */
+.micro-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .atelier-cmd-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 18px;
+    gap: 4px;
+  }
+  .atelier-cmd-seg {
+    border-radius: 12px;
+    padding: 7px 12px;
+  }
+  .atelier-cmd-seg::after {
+    display: none;
+  }
+  .micro-control-bar.atelier-cmd-popover {
+    top: 156px;
+  }
+  .micro-control-bar.atelier-cmd-popover .micro-controls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .micro-deck-status {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    padding-bottom: 72px;
+  }
+  .micro-kicker {
+    display: none;
+  }
+  .micro-topbar-actions .atelier-header-pill span.atelier-hide-sm {
+    display: none;
+  }
+  .micro-control-bar.atelier-cmd-popover .micro-controls-grid {
+    grid-template-columns: 1fr;
+  }
+  .micro-mobile-dock {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 75;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--atelier-brass-soft);
+    background: var(--atelier-glass-strong);
+    box-shadow: var(--atelier-shadow-float), var(--atelier-specular);
+    backdrop-filter: blur(20px);
+  }
+  .micro-mob-btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 4px;
+    background: transparent;
+    color: var(--micro-text);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .micro-mob-btn.is-primary {
+    background: var(--micro-accent);
+    color: var(--micro-accent-fg);
+  }
+}
+
+/* =========================================================================
+ * v3.1.0 — Temas Atmosféricos Reais (Light/Dark), Ícones SVG, Cápsula Contextual & Sub-abas
+ * ========================================================================= */
+html[data-theme-mode="light"] {
+  --atelier-glass: rgba(255, 252, 246, 0.80);
+  --atelier-glass-strong: rgba(255, 253, 249, 0.94);
+  --atelier-hairline: rgba(74, 48, 20, 0.14);
+  --atelier-brass-soft: color-mix(in srgb, var(--micro-accent) 34%, rgba(74, 48, 20, 0.14));
+  --atelier-spot: color-mix(in srgb, var(--micro-accent) 16%, transparent);
+  --atelier-spot-warm: color-mix(in srgb, var(--micro-accent) 7%, transparent);
+  --atelier-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --atelier-shadow-float: 0 18px 42px -16px rgba(68, 44, 18, 0.24), 0 3px 10px rgba(68, 44, 18, 0.08);
+}
+
+html[data-theme-mode="light"] body {
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% 24%, var(--atelier-spot) 0%, var(--atelier-spot-warm) 42%, transparent 74%),
+    radial-gradient(ellipse 100% 85% at 50% 50%, transparent 55%, rgba(112, 76, 36, 0.12) 100%);
+}
+
+html[data-theme-mode="light"] .micro-keyboard-stage {
+  background: linear-gradient(180deg, #e7dcc8 0%, #d8c8ae 100%);
+  box-shadow: 0 18px 36px -18px rgba(68, 44, 18, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+html[data-theme-mode="light"] .micro-studio-deck {
+  box-shadow: 0 14px 36px -16px rgba(68, 44, 18, 0.16), var(--atelier-specular);
+}
+
+.atelier-svg-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+#btn-play-triad.atelier-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.atelier-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Cápsula de Controle Contextual (exibe apenas o grupo clicado) */
+.micro-control-bar.atelier-cmd-popover {
+  width: min(640px, calc(100% - 28px));
+}
+
+.micro-control-bar.atelier-cmd-popover .micro-controls-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.micro-control-bar.atelier-cmd-popover[data-active-group="tuning"] [data-cmd-group]:not([data-cmd-group="tuning"]),
+.micro-control-bar.atelier-cmd-popover[data-active-group="sound"] [data-cmd-group]:not([data-cmd-group="sound"]),
+.micro-control-bar.atelier-cmd-popover[data-active-group="stage"] [data-cmd-group]:not([data-cmd-group="stage"]) {
+  display: none !important;
+}
+
+/* Sub-abas do Studio Deck (1 painel focado por vez — fim da página gigante) */
+.atelier-subtabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--atelier-hairline);
+  background: color-mix(in srgb, var(--micro-surface) 42%, transparent);
+}
+
+.atelier-subtabs-bar[hidden] {
+  display: none !important;
+}
+
+.atelier-subtab-btn {
+  padding: 4px 11px;
+  border-radius: var(--micro-btn-radius);
+  border: 1px solid var(--atelier-hairline);
+  background: transparent;
+  color: var(--micro-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.atelier-subtab-btn:hover {
+  color: var(--micro-text);
+  border-color: var(--atelier-brass-soft);
+}
+
+.atelier-subtab-btn.is-active {
+  background: color-mix(in srgb, var(--micro-accent) 16%, var(--micro-surface));
+  color: var(--micro-accent);
+  border-color: var(--micro-accent);
+}

@@ -10,6 +10,7 @@
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles/micro.css" />
+  <link rel="stylesheet" href="./styles/atelier.css" />
 </head>
 <body>
   <div class="micro-shell">
@@ -23,15 +24,27 @@
       </div>
 
       <div class="micro-topbar-actions">
-        <div id="lang-row" class="micro-chip-row" role="group" aria-label="Language"></div>
-        <button type="button" id="btn-cmd-palette" class="micro-btn" title="Ctrl+K / Cmd+K">Comandos (K)</button>
-        <button type="button" id="btn-zen-mode" class="micro-btn" aria-pressed="false">Modo Zen</button>
-        <button type="button" id="btn-colorblind-mode" class="micro-btn" aria-pressed="false">Daltonismo / Formas</button>
-        <button type="button" id="btn-studio-guide" class="micro-btn" title="Manual, Atalhos (?) e Tutorial">Manual (?)</button>
-        <button type="button" id="btn-toggle-themes" class="micro-btn" aria-expanded="false">Temas (16)</button>
-        <a id="link-sayr-hub" class="micro-btn" href="https://thiago-rss.github.io/sayr-audio-labs/" target="_blank" rel="noopener noreferrer">Sayr Hub</a>
+        <button type="button" id="btn-play-triad" class="micro-btn atelier-primary-btn" data-ico="play">Ouvir Escala</button>
+        <button type="button" id="btn-cmd-palette" class="atelier-icon-btn" data-ico="command" aria-label="Comandos (K)" title="Comandos (Cmd+K / Ctrl+K)"></button>
+        <button type="button" id="btn-toggle-themes" class="atelier-icon-btn" data-ico="palette" aria-expanded="false" aria-label="Temas (16)" title="Temas (16)"></button>
+        <button type="button" id="btn-header-menu" class="atelier-icon-btn" data-ico="menu" aria-haspopup="true" aria-expanded="false" aria-label="Menu do Estúdio" title="Idiomas, Acessibilidade, Manual &amp; Hub"></button>
       </div>
     </header>
+
+    <section id="header-menu-popover" class="atelier-unified-menu" hidden aria-label="Menu Unificado do Estúdio">
+      <div class="atelier-menu-section">
+        <span class="atelier-menu-label">Idioma / Language</span>
+        <div id="lang-row" class="micro-chip-row" role="group" aria-label="Language"></div>
+      </div>
+      <div class="atelier-menu-section">
+        <span class="atelier-menu-label">Estúdio &amp; Acessibilidade</span>
+        <div class="atelier-menu-stack">
+          <button type="button" id="btn-colorblind-mode" class="micro-btn" aria-pressed="false">Daltonismo / Formas</button>
+          <button type="button" id="btn-studio-guide" class="micro-btn" title="Manual, Atalhos (?) e Tutorial">Manual (?)</button>
+          <a id="link-sayr-hub" class="micro-btn" href="https://thiago-rss.github.io/sayr-audio-labs/" target="_blank" rel="noopener noreferrer">Sayr Hub ↗</a>
+        </div>
+      </div>
+    </section>
 
     <div id="zen-stage-hud" class="zen-stage-hud" dir="ltr" aria-label="Stage Setlist HUD"></div>
 
@@ -46,25 +59,58 @@
       </div>
     </section>
 
-    <section class="micro-panel micro-control-bar" aria-label="Tuning and Sound Controls">
+    <section class="atelier-cmd-wrap" aria-label="Controles do Instrumento">
+      <nav id="atelier-cmd-bar" class="atelier-cmd-bar" aria-label="Barra de Comando Atelier">
+        <button type="button" class="atelier-cmd-seg" data-cmd-seg="tuning" aria-expanded="false">
+          <span class="atelier-cmd-text">
+            <span class="atelier-cmd-kicker">Sistema &amp; Tônica</span>
+            <span id="cmd-val-tuning" class="atelier-cmd-val">Meantone 1/4-Coma · C</span>
+          </span>
+          <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="atelier-cmd-seg" data-cmd-seg="sound" aria-expanded="false">
+          <span class="atelier-cmd-text">
+            <span class="atelier-cmd-kicker">Timbre &amp; A4</span>
+            <span id="cmd-val-sound" class="atelier-cmd-val">Grand Piano · 440 Hz</span>
+          </span>
+          <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="atelier-cmd-seg" data-cmd-seg="stage" aria-expanded="false">
+          <span class="atelier-cmd-text">
+            <span class="atelier-cmd-kicker">Teclado &amp; Extensão</span>
+            <span id="cmd-val-stage" class="atelier-cmd-val">Auto · 2 Oitavas</span>
+          </span>
+          <span class="atelier-cmd-caret" aria-hidden="true">▾</span>
+        </button>
+        <button type="button" class="atelier-cmd-seg" id="btn-cmd-ab-seg" data-cmd-seg="ab" aria-pressed="false">
+          <span class="atelier-cmd-text">
+            <span class="atelier-cmd-kicker">Comparação A/B</span>
+            <span id="cmd-val-ab" class="atelier-cmd-val">Temperamento Ativo</span>
+          </span>
+          <span class="atelier-cmd-caret" aria-hidden="true">⇄</span>
+        </button>
+      </nav>
+    </section>
+
+    <section id="atelier-controls-popover" class="micro-panel micro-control-bar atelier-cmd-popover" data-active-group="tuning" hidden aria-label="Tuning and Sound Controls">
       <div class="micro-controls-grid" dir="ltr">
-        <label class="micro-field">
+        <label class="micro-field" data-cmd-group="tuning">
           <span id="lbl-temp" class="micro-label">Temperamento / Sistema</span>
           <select id="sel-temperament" class="micro-select"></select>
         </label>
-        <label class="micro-field">
+        <label class="micro-field" data-cmd-group="tuning">
           <span id="lbl-root" class="micro-label">Tônica (Base)</span>
           <select id="sel-root" class="micro-select"></select>
         </label>
-        <label class="micro-field">
+        <label class="micro-field" data-cmd-group="sound">
           <span id="lbl-timbre" class="micro-label">Timbre Polifônico</span>
           <select id="sel-timbre" class="micro-select"></select>
         </label>
-        <label class="micro-field">
+        <label class="micro-field" data-cmd-group="sound">
           <span id="lbl-a4" class="micro-label">Referência A4</span>
           <select id="sel-a4" class="micro-select"></select>
         </label>
-        <label class="micro-field">
+        <label class="micro-field" data-cmd-group="stage">
           <span id="lbl-visual-kb" class="micro-label">Modelo Visual de Teclado</span>
           <select id="sel-visual-kb" class="micro-select">
             <option value="auto" selected>Auto (Por Escala / TET)</option>
@@ -78,26 +124,27 @@
             <option value="dual_manual">Manual Duplo (Ativo / 12-TET)</option>
           </select>
         </label>
-        <label class="micro-field">
+        <label class="micro-field" data-cmd-group="stage">
           <span id="lbl-range" class="micro-label">Teclas no Palco</span>
           <select id="sel-key-range" class="micro-select">
-            <option value="12" selected>1 Oitava</option>
-            <option value="24">2 Oitavas</option>
+            <option value="12">1 Oitava</option>
+            <option value="24" selected>2 Oitavas</option>
             <option value="36">3 Oitavas</option>
           </select>
         </label>
       </div>
-
-      <div class="micro-action-strip" dir="ltr">
-        <button type="button" id="btn-ab-compare" class="micro-btn is-accent" aria-pressed="false">A/B: Temperamento Ativo</button>
-        <button type="button" id="btn-sustain" class="micro-btn" aria-pressed="false">Sustain (Hold)</button>
-        <button type="button" id="btn-chord-builder" class="micro-btn" aria-pressed="false">Construtor de Acordes</button>
-        <button type="button" id="btn-stretch" class="micro-btn" aria-pressed="false">Curva Railsback</button>
-        <button type="button" id="btn-octave-down" class="micro-btn">Oct -</button>
-        <span id="lbl-octave-badge" class="micro-badge">C3</span>
-        <button type="button" id="btn-octave-up" class="micro-btn">Oct +</button>
-        <button type="button" id="btn-play-triad" class="micro-btn">Ouvir Tríade</button>
-        <button type="button" id="btn-panic" class="micro-btn is-danger">Panic Stop</button>
+      <div class="atelier-popover-foot" dir="ltr">
+        <div class="micro-action-strip">
+          <button type="button" id="btn-stretch" class="micro-btn" data-cmd-group="sound" aria-pressed="false">Curva Railsback</button>
+          <select id="sel-pckey-mode" data-cmd-group="stage" class="micro-select" aria-label="Computer Keyboard Layout">
+            <option value="auto" selected>Auto (Adaptativo)</option>
+            <option value="piano12">Piano 12-Key (Z..M / Q..I)</option>
+            <option value="tet24_micro">24-TET Micro (Quartos de Tom)</option>
+            <option value="tet32_micro">32-TET Micro (32 Passos/Oitava)</option>
+            <option value="edo_linear">Contínuo EDO / Scala (4 Fileiras)</option>
+          </select>
+        </div>
+        <button type="button" id="btn-close-cmd-popover" class="micro-btn">Concluir ✕</button>
       </div>
     </section>
 
@@ -106,30 +153,42 @@
         <div class="micro-stage-meta">
           <strong id="stage-active-system">Meantone 1/4-Coma</strong>
           <span id="stage-wolf-badge" class="micro-badge is-warn" hidden></span>
+          <div id="stage-live-readout" class="micro-stage-readout is-idle" dir="ltr">—</div>
         </div>
-        <span id="stage-hint" class="micro-muted">Toque nas teclas, use o teclado QWERTY (Z..M / Q..P) ou conecte um controlador USB/BLE MIDI.</span>
+        <div class="atelier-stage-transport" dir="ltr">
+          <button type="button" id="btn-ab-compare" class="micro-btn is-accent" aria-pressed="false">A/B: Temperamento Ativo</button>
+          <button type="button" id="btn-sustain" class="micro-btn" aria-pressed="false">Sustain (Hold)</button>
+          <button type="button" id="btn-chord-builder" class="micro-btn" aria-pressed="false">Construtor de Acordes</button>
+          <div class="atelier-oct-group" role="group" aria-label="Octave">
+            <button type="button" id="btn-octave-down" class="micro-btn">Oct -</button>
+            <span id="lbl-octave-badge" class="micro-badge">C3</span>
+            <button type="button" id="btn-octave-up" class="micro-btn">Oct +</button>
+          </div>
+          <button type="button" id="btn-panic" class="micro-btn is-danger">Panic Stop</button>
+        </div>
       </div>
-      <div id="stage-live-readout" class="micro-stage-readout" dir="ltr">—</div>
+
       <div id="keyboard-stage" class="micro-keyboard-stage" dir="ltr"></div>
+
       <div class="micro-pckey-strip">
         <div class="micro-action-strip" dir="ltr">
           <button type="button" id="btn-pckey-toggle" class="micro-btn" aria-pressed="true">Teclado PC: ON</button>
-          <select id="sel-pckey-mode" class="micro-select" aria-label="Computer Keyboard Layout">
-            <option value="auto" selected>Auto (Adaptativo)</option>
-            <option value="piano12">Piano 12-Key (Z..M / Q..I)</option>
-            <option value="tet24_micro">24-TET Micro (Quartos de Tom)</option>
-            <option value="tet32_micro">32-TET Micro (32 Passos/Oitava)</option>
-            <option value="edo_linear">Contínuo EDO / Scala (4 Fileiras)</option>
-          </select>
+          <button type="button" id="btn-pckey-map-toggle" class="micro-btn" aria-expanded="false">Mapa QWERTY ▾</button>
           <span id="pckey-mode-badge" class="micro-badge" dir="ltr">Piano 12-Key</span>
         </div>
+        <span id="stage-hint" class="micro-muted">Toque nas teclas, use QWERTY (Z..M / Q..P) ou conecte USB/BLE MIDI.</span>
         <span id="pckey-shortcuts-hint" class="micro-muted" dir="ltr">Space: Sustain · [ / ]: Oct · \: A/B · Esc: Panic</span>
       </div>
-      <div id="pckey-map-slot" class="micro-pckey-map" dir="ltr"></div>
+      <div id="pckey-map-slot" class="micro-pckey-map is-collapsed" dir="ltr"></div>
     </section>
 
-    <nav id="atelier-dock-bar" class="atelier-dock-bar" aria-label="Atelier Compartments"></nav>
-
+    <section id="atelier-studio-deck" class="micro-studio-deck" aria-label="Studio Deck">
+      <div class="micro-deck-header">
+        <nav id="atelier-dock-bar" class="atelier-dock-bar" aria-label="Atelier Compartments"></nav>
+        <span id="atelier-deck-status" class="micro-deck-status" dir="ltr">Meantone 1/4-Coma · C · 440 Hz</span>
+      </div>
+      <nav id="atelier-subtabs-bar" class="atelier-subtabs-bar" hidden aria-label="Sub-módulos do Compartimento"></nav>
+      <div class="micro-deck-body">
     <div class="micro-workspace-grid">
       <section class="micro-panel" aria-labelledby="oriental-heading">
         <div class="micro-section-head">
@@ -509,8 +568,11 @@
       </div>
     </section>
 
+      </div>
+    </section>
+
     <footer class="micro-footer">
-      <span id="lbl-footer">Sayr MicroLab v2.1.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
+      <span id="lbl-footer">Sayr MicroLab v3.2.0 · Sayr Audio Labs · Zero-Build · 100% Offline &amp; Privado</span>
       <div class="micro-hub-links">
         <a id="link-oud" href="https://thiago-rss.github.io/app-oud-visualizer/" target="_blank" rel="noopener noreferrer">Oud Visualizer</a>
         <a id="link-melograph" href="https://thiago-rss.github.io/app-sayr-melograph/" target="_blank" rel="noopener noreferrer">Sayr Melograph</a>
@@ -518,6 +580,14 @@
       </div>
     </footer>
   </div>
+
+  <nav id="micro-mobile-dock" class="micro-mobile-dock" aria-label="Transporte rápido mobile">
+    <button type="button" class="micro-mob-btn is-primary" data-mob-act="triad">Escala</button>
+    <button type="button" class="micro-mob-btn" data-mob-act="sustain">Sustain</button>
+    <button type="button" class="micro-mob-btn" data-mob-act="ab">A/B</button>
+    <button type="button" class="micro-mob-btn" data-mob-act="deck">Estúdio</button>
+    <button type="button" class="micro-mob-btn" data-mob-act="themes">Temas</button>
+  </nav>
 
   <div id="cmd-palette-backdrop" class="cmd-backdrop" hidden>
     <div class="cmd-dialog" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">

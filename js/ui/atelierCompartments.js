@@ -1,8 +1,8 @@
 // @ts-check
 /**
- * atelierCompartments.js — Compartimentos do Dock Atelier (Sayr MicroLab v2.0.0)
- * Organiza os paineis secundarios em abas navegaveis sem perder nenhum ID de DOM,
- * adaptando automaticamente containers .micro-workspace-grid (0 visiveis -> oculto, 1 visivel -> 100%).
+ * atelierCompartments.js — Compartimentos e Sub-abas do Studio Deck (Sayr MicroLab v3.1.0)
+ * Exibe 1 modulo focado por vez dentro de cada compartimento (eliminando paginas gigantescas),
+ * mantendo o modo "all" para visao completa e ajustando os .micro-workspace-grid automaticamente.
  */
 
 export const ATELIER_STORAGE_KEY = 'sayr_microlab_atelier_tab_v1';
@@ -10,30 +10,37 @@ export const ATELIER_STORAGE_KEY = 'sayr_microlab_atelier_tab_v1';
 export const ATELIER_COMPARTMENTS = Object.freeze([
   Object.freeze({
     id: 'all',
+    icon: 'grid',
     headings: []
   }),
   Object.freeze({
     id: 'stage_scales',
+    icon: 'keyboard',
     headings: ['oriental-heading', 'prog-heading', 'setlist-heading']
   }),
   Object.freeze({
     id: 'acoustics_compare',
+    icon: 'wave',
     headings: ['beating-heading', 'acoustics-lab-heading', 'parity-tools-heading']
   }),
   Object.freeze({
     id: 'practice_srs',
+    icon: 'ear',
     headings: ['ear-trainer-heading']
   }),
   Object.freeze({
     id: 'guides_teacher',
+    icon: 'book',
     headings: ['listen-see-heading', 'teacher-sheet-heading']
   }),
   Object.freeze({
     id: 'live_midi',
+    icon: 'midi',
     headings: ['midi-heading']
   }),
   Object.freeze({
     id: 'scala_studio',
+    icon: 'code',
     headings: ['scala-heading']
   })
 ]);
@@ -71,22 +78,27 @@ export function saveCompartmentId(id) {
 }
 
 /**
- * Aplica a visibilidade do compartimento ativo sobre as <section[aria-labelledby]>
- * e ajusta os containers .micro-workspace-grid para nao deixarem colunas vazias nem buracos.
+ * Aplica a visibilidade do compartimento e da sub-aba ativa (1 painel focado por vez),
+ * ou mostra tudo no modo 'all'.
  * @param {ParentNode} root
  * @param {string} activeId
+ * @param {string} [activeHeadingId='']
  */
-export function applyAtelierCompartment(root, activeId) {
+export function applyAtelierCompartment(root, activeId, activeHeadingId = '') {
   const norm = normalizeCompartmentId(activeId);
   const comp = ATELIER_COMPARTMENTS.find((c) => c.id === norm) || ATELIER_COMPARTMENTS[1];
-  const allowed = new Set(comp.headings);
+  const resolvedHeading = norm === 'all'
+    ? ''
+    : (comp.headings.includes(activeHeadingId) ? activeHeadingId : (comp.headings[0] || ''));
+
   const sections = root.querySelectorAll('section[aria-labelledby]');
   for (const sec of sections) {
     const hId = sec.getAttribute('aria-labelledby') || '';
     if (!Object.prototype.hasOwnProperty.call(HEADING_TO_COMP, hId)) continue;
-    const visible = norm === 'all' || allowed.has(hId);
+    const visible = norm === 'all' || hId === resolvedHeading;
     sec.classList.toggle('atelier-comp-hidden', !visible);
   }
+
   const grids = root.querySelectorAll('.micro-workspace-grid');
   for (const grid of grids) {
     const childSections = Array.from(grid.children).filter((el) => el.tagName === 'SECTION');
@@ -94,5 +106,5 @@ export function applyAtelierCompartment(root, activeId) {
     grid.classList.toggle('atelier-comp-hidden', visibleCount === 0);
     grid.classList.toggle('atelier-grid-single', visibleCount === 1);
   }
-  return norm;
+  return { compId: norm, activeHeadingId: resolvedHeading };
 }
