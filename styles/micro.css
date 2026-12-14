@@ -1700,3 +1700,49 @@ body.is-zen .zen-stage-hud {
 .micro-workspace-grid.atelier-grid-single {
   grid-template-columns: 1fr;
 }
+
+/* v2.1.0 Atelier Refinement — Topbar Compacta, Popover Flutuante & Modo Zen Completo */
+.micro-shell {
+  position: relative;
+}
+
+.micro-topbar {
+  padding: 9px 14px;
+  gap: 8px;
+}
+
+.micro-control-bar {
+  padding: 10px 14px;
+}
+
+#theme-drawer.micro-drawer {
+  position: absolute;
+  top: 72px;
+  right: 16px;
+  z-index: 60;
+  width: min(680px, calc(100% - 32px));
+  max-height: 72vh;
+  overflow-y: auto;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+html[dir="rtl"] #theme-drawer.micro-drawer {
+  right: auto;
+  left: 16px;
+}
+
+@media (max-width: 720px) {
+  #theme-drawer.micro-drawer {
+    top: 108px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+}
+
+body.is-zen section[aria-labelledby="prog-heading"],
+body.is-zen section[aria-labelledby="parity-tools-heading"],
+body.is-zen section[aria-labelledby="teacher-sheet-heading"],
+body.is-zen section[aria-labelledby="setlist-heading"] {
+  display: none !important;
+}

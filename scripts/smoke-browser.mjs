@@ -656,6 +656,46 @@ try {
 
 
   // v2.0.0 Atelier Edition: Dock de Compartimentos alternaveis
+
+  // v2.1.0 Refino Atelier: Popover flutuante (Esc + clique fora), auto-roteamento Cmd+K e Zen completo
+  const wave210 = await evalJs(`(() => {
+    const dr = document.getElementById('theme-drawer');
+    if (dr && !dr.hidden) document.getElementById('btn-toggle-themes')?.click();
+    const stageTopBefore = document.querySelector('.micro-stage-panel')?.getBoundingClientRect().top || 0;
+    document.getElementById('btn-toggle-themes')?.click();
+    const drawerOpen = !document.getElementById('theme-drawer')?.hidden;
+    const stageTopAfter = document.querySelector('.micro-stage-panel')?.getBoundingClientRect().top || 0;
+    const noShift = Math.abs(stageTopAfter - stageTopBefore) < 2;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const closedByEsc = Boolean(document.getElementById('theme-drawer')?.hidden);
+
+    document.getElementById('btn-toggle-themes')?.click();
+    document.querySelector('.micro-stage-panel')?.click();
+    const closedByOutside = Boolean(document.getElementById('theme-drawer')?.hidden);
+
+    // Auto-roteamento na Paleta Cmd+K (partindo de stage_scales -> acionar comando SRS)
+    document.querySelector('[data-atelier-comp="stage_scales"]')?.click();
+    document.getElementById('btn-cmd-palette')?.click();
+    const inp = document.getElementById('inp-cmd-search');
+    if (inp) { inp.value = 'spaced review'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+    document.querySelector('#cmd-palette-list .cmd-item')?.click();
+    const srsVisible = !document.querySelector('section[aria-labelledby="ear-trainer-heading"]')?.classList.contains('atelier-comp-hidden');
+    const srsBtnActive = document.querySelector('[data-atelier-comp="practice_srs"]')?.classList.contains('is-active');
+
+    // Zen completo oculta seções novas (prog, setlist, parity, teacher)
+    document.getElementById('btn-zen-mode')?.click();
+    const zenHidesAllNew = ['prog-heading', 'setlist-heading', 'parity-tools-heading', 'teacher-sheet-heading']
+      .every((id) => getComputedStyle(document.querySelector('section[aria-labelledby="' + id + '"]')).display === 'none');
+    document.getElementById('btn-zen-mode')?.click();
+    document.querySelector('[data-atelier-comp="stage_scales"]')?.click();
+
+    return { drawerOpen, noShift, closedByEsc, closedByOutside, srsVisible, srsBtnActive, zenHidesAllNew };
+  })()`);
+  assert.equal(wave210.drawerOpen && wave210.noShift, true, 'Theme drawer deve abrir como popover flutuante sem empurrar o palco');
+  assert.equal(wave210.closedByEsc && wave210.closedByOutside, true, 'Theme popover deve fechar por Esc e por clique fora');
+  assert.equal(wave210.srsVisible && wave210.srsBtnActive, true, 'Paleta Cmd+K deve auto-rotear o compartimento do Dock Atelier');
+  assert.equal(wave210.zenHidesAllNew, true, 'Modo Zen deve ocultar prog, setlist, parity e teacher');
+  console.log('  ✓ v2.1.0 Refino Atelier: Popover flutuante, auto-roteamento Cmd+K e Modo Zen completo validados');
   const wave200 = await evalJs(`(() => {
     const dockBtns = document.querySelectorAll('#atelier-dock-bar .atelier-dock-btn').length;
     document.querySelector('[data-atelier-comp="acoustics_compare"]')?.click();

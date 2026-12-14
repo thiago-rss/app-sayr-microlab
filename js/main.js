@@ -205,7 +205,7 @@ let helpModal = null;
 const progressionPlayer = new ProgressionLoopPlayer();
 const modalDrone = new ModalDroneEngine();
 const sessionLog = new SessionPracticeLog(30);
-sessionLog.record('init', 'Sayr MicroLab v2.0.0 ready');
+sessionLog.record('init', 'Sayr MicroLab v2.1.0 ready');
 let syncBridge = null;
 
 function pushStudioSyncState() {
@@ -1403,6 +1403,23 @@ function renderAtelierDock() {
   applyAtelierCompartment(document, state.atelierCompartment);
 }
 
+function focusAtelierCompartment(compId, headingId = '') {
+  if (state.zenMode) {
+    state.zenMode = false;
+    document.body.classList.remove('is-zen');
+  }
+  if (compId) {
+    state.atelierCompartment = saveCompartmentId(compId);
+    renderAtelierDock();
+  }
+  if (headingId && typeof document !== 'undefined') {
+    const target = document.getElementById(headingId)?.closest('section') || document.getElementById(headingId);
+    if (target && typeof target.scrollIntoView === 'function') {
+      try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch {}
+    }
+  }
+}
+
 function renderHandsFreePedalPanel() {
   const c = getMicroCopy(state.lang);
   const head = document.getElementById('pedal-mapper-heading');
@@ -1615,15 +1632,6 @@ function renderAll() {
   setText('btn-chord-builder', state.chordBuilderMode ? c.chordBuilderOn : c.chordBuilderOff);
   const btnChord = document.getElementById('btn-chord-builder');
   if (btnChord) btnChord.setAttribute('aria-pressed', String(state.chordBuilderMode));
-  const selVisListener = /** @type {HTMLSelectElement | null} */ (document.getElementById('sel-visual-kb'));
-  if (selVisListener && selVisListener.options.length >= 5) {
-    selVisListener.options[0].textContent = c.visAuto;
-    selVisListener.options[1].textContent = c.vis12;
-    selVisListener.options[2].textContent = c.vis24;
-    selVisListener.options[3].textContent = c.vis32;
-    selVisListener.options[4].textContent = c.visEdo;
-    selVisListener.value = state.visualKeyboardModel;
-  }
   setText('btn-ab-compare', state.compareEqual12Tet ? c.abEqual : c.abActive);
   setText('btn-sustain', c.sustainBtn);
   setText('btn-stretch', c.stretchBtn);
@@ -1889,6 +1897,26 @@ const commandPalette = new MicroCommandPalette({
     const c = getMicroCopy(state.lang);
     const items = [];
 
+    const dockLabels = {
+      all: c.compAll,
+      stage_scales: c.compStageScales,
+      acoustics_compare: c.compAcoustics,
+      practice_srs: c.compPracticeSrs,
+      guides_teacher: c.compGuidesTeacher,
+      live_midi: c.compLiveMidi,
+      scala_studio: c.compScalaStudio
+    };
+    ATELIER_COMPARTMENTS.forEach((comp, idx) => {
+      items.push({
+        id: 'comp-' + comp.id,
+        group: 'Atelier',
+        label: dockLabels[comp.id] || comp.id,
+        keywords: 'atelier tab compartment dock ' + comp.id + ' alt+' + idx,
+        hint: 'Alt+' + idx,
+        run: () => { focusAtelierCompartment(comp.id, comp.headings[0] || ''); }
+      });
+    });
+
     items.push({
       id: 'act-speed-trainer',
       group: 'Study',
@@ -1896,6 +1924,7 @@ const commandPalette = new MicroCommandPalette({
       keywords: 'speed trainer tap tempo bpm progression ramp',
       hint: 'BPM',
       run: () => {
+        focusAtelierCompartment('stage_scales', 'prog-heading');
         document.getElementById('btn-speed-trainer')?.click();
       }
     });
@@ -1906,6 +1935,7 @@ const commandPalette = new MicroCommandPalette({
       keywords: 'srs spaced review ear trainer intervals drill',
       hint: 'SRS',
       run: () => {
+        focusAtelierCompartment('practice_srs', 'ear-trainer-heading');
         state.earSrsMode = true;
         startNewEarQuestion();
       }
@@ -1956,6 +1986,7 @@ const commandPalette = new MicroCommandPalette({
       run: () => {
         state.compareRefId = 'edo_53_ottoman';
         sessionLog.record('Compare', 'edo_53_ottoman');
+        focusAtelierCompartment('acoustics_compare', 'acoustics-lab-heading');
         renderAll();
       }
     });
@@ -1965,7 +1996,10 @@ const commandPalette = new MicroCommandPalette({
       label: c.btnRearmAudio,
       keywords: 'rearm panic stop reset audio sound',
       hint: 'Audio',
-      run: () => { document.getElementById('btn-rearm-audio')?.click(); }
+      run: () => {
+        focusAtelierCompartment('acoustics_compare', 'parity-tools-heading');
+        document.getElementById('btn-rearm-audio')?.click();
+      }
     });
     items.push({
       id: 'act-zen',
@@ -2063,6 +2097,7 @@ const commandPalette = new MicroCommandPalette({
           state.customScl = null;
           state.scalaLabel = '';
           recomputeTuningTable();
+          focusAtelierCompartment('stage_scales', 'oriental-heading');
           renderAll();
         }
       });
@@ -2121,7 +2156,10 @@ const commandPalette = new MicroCommandPalette({
       label: c.btnExportScl,
       keywords: 'export scala scl file',
       hint: '.scl',
-      run: () => { document.getElementById('btn-export-scl')?.click(); }
+      run: () => {
+        focusAtelierCompartment('scala_studio', 'scala-heading');
+        document.getElementById('btn-export-scl')?.click();
+      }
     });
     items.push({
       id: 'exp-kbm',
@@ -2129,7 +2167,10 @@ const commandPalette = new MicroCommandPalette({
       label: c.btnExportKbm,
       keywords: 'export scala kbm mapping',
       hint: '.kbm',
-      run: () => { document.getElementById('btn-export-kbm')?.click(); }
+      run: () => {
+        focusAtelierCompartment('scala_studio', 'scala-heading');
+        document.getElementById('btn-export-kbm')?.click();
+      }
     });
     items.push({
       id: 'exp-mid',
@@ -2293,11 +2334,32 @@ function bindEvents() {
 
   const btnThemes = document.getElementById('btn-toggle-themes');
   const drawer = document.getElementById('theme-drawer');
-  btnThemes?.addEventListener('click', () => {
+  const closeThemePopover = () => {
+    if (!drawer || drawer.hidden) return false;
+    drawer.hidden = true;
+    btnThemes?.setAttribute('aria-expanded', 'false');
+    return true;
+  };
+  btnThemes?.addEventListener('click', (ev) => {
+    ev.stopPropagation();
     if (!drawer) return;
     drawer.hidden = !drawer.hidden;
     btnThemes.setAttribute('aria-expanded', String(!drawer.hidden));
   });
+  document.addEventListener('click', (ev) => {
+    if (!drawer || drawer.hidden) return;
+    const t = /** @type {Node | null} */ (ev.target);
+    if (t && !drawer.contains(t) && t !== btnThemes && !btnThemes?.contains(t)) {
+      closeThemePopover();
+    }
+  });
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && closeThemePopover()) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      btnThemes?.focus();
+    }
+  }, true);
 
   document.getElementById('btn-ab-compare')?.addEventListener('click', () => {
     state.compareEqual12Tet = !state.compareEqual12Tet;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sayr-microlab-v2.0.0';
+const CACHE_NAME = 'sayr-microlab-v2.1.0';
 
 const CORE_ASSETS = [
   './',
@@ -72,4 +72,4 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
 });
-// sw-rev: 2026-12-13-atelier-grid-fix
+// sw-rev: 2026-12-13-v2.1.0-atelier-refinement
