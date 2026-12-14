@@ -29,6 +29,7 @@
         <button type="button" id="btn-audio-split-caret" class="audio-split-caret" aria-haspopup="true" aria-expanded="false" aria-label="Opcoes de Audio"></button>
         <div id="audio-split-popover" class="floating-popover audio-split-popover" hidden></div>
       </div>
+      <button type="button" id="btn-zen-mode" class="header-circle-btn" aria-pressed="false" aria-label="Modo Zen" title="Modo Zen"></button>
       <button type="button" id="btn-cmd-palette" class="header-circle-btn" aria-label="Comandos (Cmd+K)" title="Cmd+K"></button>
       <button type="button" id="btn-toggle-themes" class="header-circle-btn" aria-haspopup="true" aria-expanded="false" aria-label="Temas (16)" title="Temas (16)"></button>
       <button type="button" id="btn-header-menu" class="header-circle-btn" aria-haspopup="true" aria-expanded="false" aria-label="Menu do Estudio" title="Menu"></button>
@@ -69,8 +70,10 @@
     </div>
   </div>
 
+  <button type="button" id="btn-exit-zen" class="zen-exit-pill" hidden>Sair do Zen (Esc)</button>
+
   <footer class="studio-footer">
-    <span id="lbl-footer">Sayr MicroLab v4.7.0 · Centro de Teoria Musical · Sayr Audio Labs</span>
+    <span id="lbl-footer">Sayr MicroLab v4.8.0 · Centro de Teoria Musical · Sayr Audio Labs</span>
   </footer>
 
   <script type="module" src="./js/main.js"></script>

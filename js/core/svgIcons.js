@@ -81,6 +81,10 @@ export function createSvgIcon(name, size = 16, cls = 'sayr-ico') {
     case 'chevronRight':
       add('polyline', { points: '9,6 15,12 9,18' });
       break;
+    case 'eye':
+      add('path', { d: 'M2.2 12S5.8 5.5 12 5.5 21.8 12 21.8 12 18.2 18.5 12 18.5 2.2 12 2.2 12Z' });
+      add('circle', { cx: 12, cy: 12, r: 3 });
+      break;
     case 'close':
       add('line', { x1: 6, y1: 6, x2: 18, y2: 18 });
       add('line', { x1: 18, y1: 6, x2: 6, y2: 18 });

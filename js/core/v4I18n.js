@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * v4I18n.js — Dicionario canonico 6 idiomas (PT/EN/ES/FR/AR/TR) do Sayr MicroLab v4.7.0
+ * v4I18n.js — Dicionario canonico 6 idiomas (PT/EN/ES/FR/AR/TR) do Sayr MicroLab v4.8.0
  */
 export const VALID_LANGS = Object.freeze(['pt', 'en', 'es', 'fr', 'ar', 'tr']);
 
@@ -27,6 +27,8 @@ export const V4_I18N = Object.freeze({
     cHz: 'Hz',
     cStaff: 'Pauta',
     tools: 'Ferramentas',
+    zenEnter: 'Modo Zen',
+    zenExit: 'Sair do Zen (Esc)',
     legRoot: 'Tonica',
     legScale: 'Escala',
     legChord: 'Acorde',
@@ -42,7 +44,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Campo Harmonico da Escala',
     degreeTableTitle: 'Dossie Grau a Grau (clicavel)',
-    footer: 'Sayr MicroLab v4.7.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.8.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
   }),
   en: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -66,6 +68,8 @@ export const V4_I18N = Object.freeze({
     cHz: 'Hz',
     cStaff: 'Staff',
     tools: 'Tools',
+    zenEnter: 'Zen Mode',
+    zenExit: 'Exit Zen (Esc)',
     legRoot: 'Tonic',
     legScale: 'Scale',
     legChord: 'Chord',
@@ -81,7 +85,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Scale Harmonic Field',
     degreeTableTitle: 'Degree-by-Degree Dossier (clickable)',
-    footer: 'Sayr MicroLab v4.7.0 · Music Theory Hub · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.8.0 · Music Theory Hub · Sayr Audio Labs · Zero-Build Offline'
   }),
   es: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -105,6 +109,8 @@ export const V4_I18N = Object.freeze({
     cHz: 'Hz',
     cStaff: 'Pentagrama',
     tools: 'Herramientas',
+    zenEnter: 'Modo Zen',
+    zenExit: 'Salir de Zen (Esc)',
     legRoot: 'Tonica',
     legScale: 'Escala',
     legChord: 'Acorde',
@@ -120,7 +126,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Campo Armonico de la Escala',
     degreeTableTitle: 'Dossier Grado a Grado (clicable)',
-    footer: 'Sayr MicroLab v4.7.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.8.0 · Centro de Teoria Musical · Sayr Audio Labs · Zero-Build Offline'
   }),
   fr: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -144,6 +150,8 @@ export const V4_I18N = Object.freeze({
     cHz: 'Hz',
     cStaff: 'Portee',
     tools: 'Outils',
+    zenEnter: 'Mode Zen',
+    zenExit: 'Quitter Zen (Esc)',
     legRoot: 'Tonique',
     legScale: 'Gamme',
     legChord: 'Accord',
@@ -159,7 +167,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Champ Harmonique de la Gamme',
     degreeTableTitle: 'Dossier Degre par Degre (cliquable)',
-    footer: 'Sayr MicroLab v4.7.0 · Centre de Theorie Musicale · Sayr Audio Labs · Zero-Build Offline'
+    footer: 'Sayr MicroLab v4.8.0 · Centre de Theorie Musicale · Sayr Audio Labs · Zero-Build Offline'
   }),
   ar: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -183,6 +191,8 @@ export const V4_I18N = Object.freeze({
     cHz: 'هرتز',
     cStaff: 'المدرج',
     tools: 'ادوات',
+    zenEnter: 'وضع التركيز',
+    zenExit: 'انهاء التركيز (Esc)',
     legRoot: 'القرار',
     legScale: 'السلم',
     legChord: 'التآلف',
@@ -198,7 +208,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'بوابة Sayr Audio Labs',
     harmonicFieldTitle: 'الحقل التآلفي للسلم',
     degreeTableTitle: 'جدول الدرجات التفاعلي',
-    footer: 'Sayr MicroLab v4.7.0 · مركز النظرية الموسيقية · Sayr Audio Labs'
+    footer: 'Sayr MicroLab v4.8.0 · مركز النظرية الموسيقية · Sayr Audio Labs'
   }),
   tr: Object.freeze({
     kicker: 'SAYR AUDIO LABS',
@@ -222,6 +232,8 @@ export const V4_I18N = Object.freeze({
     cHz: 'Hz',
     cStaff: 'Porte',
     tools: 'Araclar',
+    zenEnter: 'Zen Modu',
+    zenExit: 'Zen Cikisi (Esc)',
     legRoot: 'Karar',
     legScale: 'Dizi',
     legChord: 'Akor',
@@ -237,7 +249,7 @@ export const V4_I18N = Object.freeze({
     menuHub: 'Sayr Audio Labs Hub',
     harmonicFieldTitle: 'Dizi Armonik Alani',
     degreeTableTitle: 'Derece Dosyasi (tiklanabilir)',
-    footer: 'Sayr MicroLab v4.7.0 · Muzik Teorisi Merkezi · Sayr Audio Labs'
+    footer: 'Sayr MicroLab v4.8.0 · Muzik Teorisi Merkezi · Sayr Audio Labs'
   })
 });
 

@@ -78,7 +78,9 @@ const state = {
 
   startMidi: 48,
   keyCount: 24,
-  keyboardModel: ['auto', 'piano12', 'tet24', 'tet32'].includes(merged.keyboardModel) ? merged.keyboardModel : 'auto',
+  keyboardModel: ['auto', 'piano12', 'tet24', 'tet32', 'isomorphic'].includes(merged.keyboardModel) ? merged.keyboardModel : 'auto',
+  isomorphicLayout: 'wicki_hayden',
+  zenMode: false,
   keyLabelMode: 'note_cents',
   pcKeyboardEnabled: true,
   qwertyLayout: validSavedQw ? merged.qwertyLayout : 'auto',

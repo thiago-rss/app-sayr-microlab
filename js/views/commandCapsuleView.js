@@ -293,7 +293,8 @@ export function mountCommandCapsule({ getState, setState, actions }) {
         ['auto', isPt ? 'Auto (Adaptativo ao Sistema)' : 'Auto (Adaptive to System)'],
         ['piano12', isPt ? '12-TET (Piano de Concerto)' : '12-TET (Concert Piano)'],
         ['tet24', isPt ? '24-TET (24 Teclas · Quartos de Tom)' : '24-TET (24 Keys · Quarter-Tones)'],
-        ['tet32', isPt ? '32-TET (32 Teclas · 37.5c/passo)' : '32-TET (32 Keys · 37.5c/step)']
+        ['tet32', isPt ? '32-TET (32 Teclas · 37.5c/passo)' : '32-TET (32 Keys · 37.5c/step)'],
+        ['isomorphic', isPt ? 'Isomorfico Abstrato (32 Pads · EDO)' : 'Abstract Isomorphic (32 Pads · EDO)']
       ]) {
         const opt = el('option', '', lbl);
         opt.value = val;
@@ -304,7 +305,7 @@ export function mountCommandCapsule({ getState, setState, actions }) {
       modelRow.append(selM);
 
       const mChips = el('div', 'cap-chip-row');
-      for (const [val, lbl] of [['auto', 'Auto'], ['piano12', '12-TET'], ['tet24', '24-TET'], ['tet32', '32-TET']]) {
+      for (const [val, lbl] of [['auto', 'Auto'], ['piano12', '12-TET'], ['tet24', '24-TET'], ['tet32', '32-TET'], ['isomorphic', 'Isomorfico']]) {
         const b = el('button', 'cap-chip' + ((state.keyboardModel || 'auto') === val ? ' is-active' : ''), lbl);
         b.type = 'button';
         b.dataset.quickKbModel = val;
@@ -504,7 +505,7 @@ export function mountCommandCapsule({ getState, setState, actions }) {
 
       const octCount = Math.round((state.keyCount || 24) / 12);
       const effModel = resolveEffectiveKeyboardModel(state);
-      const modelTag = effModel === 'tet32' ? '32-TET' : effModel === 'tet24' ? '24-TET' : '12-TET';
+      const modelTag = effModel === 'isomorphic' ? 'Isomorfico' : effModel === 'tet32' ? '32-TET' : effModel === 'tet24' ? '24-TET' : '12-TET';
       const kbTxt = modelTag + ' · ' + octCount + (isPt ? (octCount === 1 ? ' Oitava' : ' Oitavas') : (octCount === 1 ? ' Octave' : ' Octaves'));
       const sndTxt = (TIMBRE_LABELS[state.timbre] || 'Grand Piano') + ' · ' + state.metroBpm + ' BPM';
 

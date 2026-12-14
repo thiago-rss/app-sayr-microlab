@@ -11,7 +11,10 @@ import {
   QUARTER_NAMES_24,
   buildActiveQwertyMap,
   buildMicroStepPayload,
-  resolveEffectiveKeyboardModel
+  buildStepPayloadForModel,
+  getIsomorphicGenerators,
+  resolveEffectiveKeyboardModel,
+  resolveIsomorphicDivision
 } from '../core/qwertyMapper.js';
 
 export { resolveEffectiveKeyboardModel, buildMicroStepPayload };
@@ -613,6 +616,134 @@ function renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, 
   container.replaceChildren(svg);
 }
 
+function renderIsomorphicAbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp }) {
+  const div = resolveIsomorphicDivision(state);
+  const isoLayout = state.isomorphicLayout || 'wicki_hayden';
+  const { colStep, rowStep } = getIsomorphicGenerators(div, isoLayout);
+  const labelMode = state.keyLabelMode || 'note_cents';
+  const rootPc = ((Number(state.rootPc) || 0) % 12 + 12) % 12;
+  const rootStep = Math.round(rootPc * (div / 12)) % div;
+
+  let chordPcs = null;
+  let scalePcs = null;
+  if (div === 12) {
+    if (state.harmonicChordPcs && state.harmonicChordPcs.size > 0) chordPcs = state.harmonicChordPcs;
+    else if (state.scaleHighlightOn && state.modalityTab === 'chords') chordPcs = resolveHighlightPcs(rootPc, getModalityChordById(state.modalityChordId).steps12);
+    else if (state.scaleHighlightOn) {
+      const sc = getModalityScaleById(state.modalityScaleId);
+      if (sc.steps12.length < 12) scalePcs = resolveHighlightPcs(rootPc, sc.steps12);
+    }
+  }
+
+  const rows = 4, cols = 8;
+  const padW = 104, padH = 48, gapX = 10, gapY = 8;
+  const staggerX = 24;
+  const gridW = cols * padW + (cols - 1) * gapX + (rows - 1) * staggerX + 20;
+  const gridH = rows * padH + (rows - 1) * gapY + 18;
+  const wingW = 74, topGuideH = 26, railH = 12, bandH = 4, rulerH = 24;
+  const keyY = topGuideH + railH + bandH;
+  const totalW = gridW + wingW * 2;
+  const totalH = keyY + gridH + 10 + rulerH;
+  const padRx = arch.keyRx === 0 ? 0 : arch.keyRx <= 2 ? 4 : arch.keyRx <= 4 ? 8 : 14;
+
+  const svg = mkSvg('svg', {
+    viewBox: '0 0 ' + totalW + ' ' + totalH,
+    class: 'concert-kb-svg is-abstract is-isomorphic',
+    'data-kb-model': 'isomorphic',
+    'data-kb-division': String(div),
+    'data-kb-scheme': pal.scheme,
+    'data-kb-shape': state.archId || 'fluid',
+    'data-kb-motif': pal.motifId,
+    role: 'group',
+    'aria-label': 'Isomorphic Abstract Architectural Keyboard'
+  });
+  svg.append(buildAbstractDefs(pal));
+  appendAbstractStageArchitecture(svg, { totalW, keysW: gridW, wingW, topGuideH, railH, bandH, wH: gridH, pal, arch });
+
+  const qMap = state.pcKeyboardEnabled ? buildActiveQwertyMap(state, 'isomorphic') : null;
+  const hintForIso = (sk) => (qMap ? (qMap.labelByStepKey.get(sk) || '') : '');
+
+  for (let r = 0; r < rows; r += 1) {
+    // r=0 na base (grave) -> r=3 no topo (agudo)
+    const visualRow = rows - 1 - r;
+    const rowOffX = wingW + 10 + r * staggerX;
+    const y = keyY + 9 + visualRow * (padH + gapY);
+
+    for (let c = 0; c < cols; c += 1) {
+      const stepOffset = r * rowStep + c * colStep;
+      const payload = buildStepPayloadForModel(stepOffset, 'isomorphic', state);
+      if (!payload) continue;
+      const x = rowOffX + c * (padW + gapX);
+      const cx = x + padW / 2;
+      const cy = y + padH / 2;
+      const mod = ((stepOffset % div) + div) % div;
+      const pc = payload.midi % 12;
+      const isRoot = div === 12 ? (pc === rootPc) : (mod === rootStep);
+      const isChord = Boolean(div === 12 && chordPcs && chordPcs.has(pc));
+      const isScale = Boolean(div === 12 && !chordPcs && scalePcs && scalePcs.has(pc));
+      const isInflected = Math.abs(Number(payload.centsFrom12Tet) || 0) >= 18;
+      const isActive = state.activeStepKeys.has(payload.stepKey);
+
+      if (visualRow === 0 && isRoot) appendStar(svg, cx, 12, 5.5, pal.gold, 0.94);
+
+      const cls = ['kb-iso-pad'];
+      if (isRoot) cls.push('is-root');
+      else if (isChord) cls.push('is-chord-tone');
+      else if (isScale) cls.push('is-in-scale');
+      if (isInflected && !isRoot) cls.push('is-micro');
+      if (isActive) cls.push('is-active');
+
+      const rect = mkSvg('rect', {
+        x, y, width: padW, height: padH, rx: padRx,
+        class: cls.join(' '),
+        stroke: isRoot || isChord ? pal.gold : isInflected ? pal.micro : pal.natStroke,
+        'stroke-width': isRoot ? 1.8 : arch.borderW
+      });
+      rect.dataset.midi = String(payload.midi);
+      rect.dataset.stepKey = payload.stepKey;
+      rect.dataset.isoPad = '1';
+      bindPointerPayload(rect, payload, onNoteDown, onNoteUp);
+      svg.append(rect);
+
+      // Fio especular no topo do pad
+      svg.append(mkSvg('line', {
+        x1: x + 6, y1: y + 1.5, x2: x + padW - 6, y2: y + 1.5,
+        stroke: isRoot ? pal.gold : (pal.isLight ? '#ffffff' : pal.gold),
+        'stroke-opacity': isRoot ? '0.62' : '0.18',
+        'stroke-width': '1',
+        'pointer-events': 'none'
+      }));
+
+      if (labelMode !== 'clean') {
+        const mainT = mkSvg('text', { x: cx, y: cy + 1, class: 'kb-iso-note' + (isRoot ? ' is-root' : '') + (isChord ? ' is-chord-ink' : '') });
+        mainT.textContent = labelMode === 'interval' ? ('+' + mod) : payload.noteName;
+        svg.append(mainT);
+
+        if (labelMode !== 'note') {
+          const subT = mkSvg('text', { x: cx, y: cy + 15, class: 'kb-iso-sub' + (isInflected ? ' is-inflected' : '') });
+          subT.textContent = labelMode === 'hz' ? (Math.round(payload.freqHz) + 'Hz') : fmtCents(payload.centsFrom12Tet);
+          svg.append(subT);
+        }
+      }
+
+      const hTxt = hintForIso(payload.stepKey);
+      if (hTxt) {
+        const h = mkSvg('text', { x: x + 12, y: y + 13, class: 'kb-iso-hint' });
+        h.textContent = hTxt;
+        svg.append(h);
+      }
+
+      if (r === 0) {
+        const rTick = mkSvg('text', { x: cx, y: totalH - 6, class: 'kb-ruler-tick' + (isRoot ? ' is-root' : '') });
+        rTick.textContent = div + '-EDO · +' + stepOffset;
+        svg.append(rTick);
+      }
+    }
+  }
+
+  container.replaceChildren(svg);
+}
+
 export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, onNoteUp }) {
   if (!container) return 'piano12';
   const pal = resolveAbstractPalette(state);
@@ -626,6 +757,10 @@ export function renderConcertKeyboard(container, { state, wolfPcs, onNoteDown, o
   if (model === 'tet32') {
     renderTet32AbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp });
     return 'tet32';
+  }
+  if (model === 'isomorphic') {
+    renderIsomorphicAbstractKeyboard(container, { state, pal, arch, onNoteDown, onNoteUp });
+    return 'isomorphic';
   }
 
   const startMidi = Number(state.startMidi) || 48;

@@ -29,6 +29,7 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
     btnCaret.replaceChildren(createSvgIcon('chevronDown', 13, 'sayr-ico'));
   }
   const iconTargets = [
+    ['btn-zen-mode', 'eye'],
     ['btn-cmd-palette', 'command'],
     ['btn-toggle-themes', 'palette'],
     ['btn-header-menu', 'menu']
@@ -47,6 +48,8 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
   btnCaret?.addEventListener('click', (ev) => { ev.stopPropagation(); togglePopover('split'); });
   document.getElementById('btn-toggle-themes')?.addEventListener('click', (ev) => { ev.stopPropagation(); togglePopover('themes'); });
   document.getElementById('btn-header-menu')?.addEventListener('click', (ev) => { ev.stopPropagation(); togglePopover('menu'); });
+  document.getElementById('btn-zen-mode')?.addEventListener('click', () => setState({ zenMode: !getState().zenMode, openPopover: null }, { skipSave: true }));
+  document.getElementById('btn-exit-zen')?.addEventListener('click', () => setState({ zenMode: false }, { skipSave: true }));
   document.getElementById('btn-cmd-palette')?.addEventListener('click', (ev) => { ev.stopPropagation(); togglePopover('palette'); });
 
   // Split Play Popover actions
@@ -93,6 +96,8 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       { label: isPt ? 'Alternar A/B (12-TET)' : 'Toggle A/B (12-TET)', tag: 'Tuning', fn: () => setState({ compareEqual12Tet: !getState().compareEqual12Tet }) },
       { label: isPt ? 'Expandir Dossie & Campo Harmonico' : 'Open Dossier & Harmonic Field', tag: 'Theory', fn: () => setState({ activePillar: 'dossier', dockExpanded: true }, { skipSave: true }) },
       { label: isPt ? 'Abrir Astrolabio & Acustica' : 'Open Astrolabe & Acoustics', tag: 'Acoustics', fn: () => setState({ activePillar: 'acoustics', dockExpanded: true }, { skipSave: true }) },
+      { label: isPt ? 'Serie Harmonica & Rede Justa (Tonnetz)' : 'Harmonic Series & Just Tonnetz', tag: 'Acoustics', fn: () => setState({ activePillar: 'acoustics', acousticsSubTab: 'harmonics', dockExpanded: true }, { skipSave: true }) },
+      { label: isPt ? 'Alternar Modo Zen' : 'Toggle Zen Mode', tag: 'View', fn: () => setState({ zenMode: !getState().zenMode }, { skipSave: true }) },
       ...MICROLAB_TEMPERAMENTS.map((t) => ({
         label: (isPt ? t.namePt : t.nameEn),
         tag: 'Temperament',
@@ -134,6 +139,8 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
   window.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape' && getState().openPopover) {
       setState({ openPopover: null }, { skipSave: true });
+    } else if (ev.key === 'Escape' && getState().zenMode) {
+      setState({ zenMode: false }, { skipSave: true });
     } else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
       togglePopover('palette');

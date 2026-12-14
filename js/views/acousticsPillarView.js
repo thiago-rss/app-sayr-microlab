@@ -5,6 +5,7 @@
  */
 import { HISTORICAL_TEMPERAMENTS, NOTE_NAMES_12 } from '../theory/scalaKbm.js';
 import { getTemperamentMeta } from '../theory/temperamentCatalogV4.js';
+import { renderHarmonicSeriesTonnetzSubView } from './harmonicSeriesSubView.js';
 import { getModalityScaleById } from '../theory/modalityCatalog.js';
 import {
   CIRCLE_FIFTHS_PRESETS,
@@ -192,7 +193,8 @@ export function renderAcousticsPillar({ state, setState, actions }) {
     ['astrolabe', isPt ? 'Astrolabio 360° & Batimentos' : '360° Astrolabe & Beating'],
     ['dissonance', isPt ? 'Curva Plomp–Levelt' : 'Plomp–Levelt Curve'],
     ['fifths', isPt ? 'Circulo de Quintas Editavel' : 'Editable Circle of 5ths'],
-    ['comparator', isPt ? 'Comparador A vs. B (53-TET)' : 'A vs. B Comparator (53-TET)']
+    ['comparator', isPt ? 'Comparador A vs. B (53-TET)' : 'A vs. B Comparator (53-TET)'],
+    ['harmonics', isPt ? 'Serie Harmonica & Tonnetz' : 'Harmonic Series & Tonnetz']
   ];
   for (const [id, lbl] of subDefs) {
     const b = el('button', 'pillar-subtab-btn' + (sub === id ? ' is-active' : ''), lbl);
@@ -407,6 +409,8 @@ export function renderAcousticsPillar({ state, setState, actions }) {
     wrap.append(tbl);
     card.append(topBar, wrap);
     frag.append(card);
+  } else if (sub === 'harmonics') {
+    frag.append(renderHarmonicSeriesTonnetzSubView({ state, actions }));
   }
 
   return frag;

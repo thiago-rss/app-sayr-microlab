@@ -119,6 +119,7 @@ function playPayloadDown(payload, vel = 0.8) {
   if (payload.stepKey) {
     st.activeStepKeys.add(payload.stepKey);
     st.activeMicroNotes.set(payload.stepKey, {
+      midi: payload.midi,
       noteName: payload.noteName || '',
       freqHz,
       centsFrom12Tet: payload.centsFrom12Tet || 0,
@@ -269,6 +270,23 @@ const actions = {
     setTimeout(() => synth.noteOn(64, f2, 0.78), 220);
     setTimeout(() => { synth.noteOff(60); synth.noteOff(64); }, 1100);
   },
+  auditionFreqList(freqs, arp = false) {
+    const valid = (freqs || []).filter((f) => Number.isFinite(Number(f)) && Number(f) > 20);
+    if (!valid.length) return;
+    synth.panicStop();
+    if (arp) {
+      valid.forEach((hz, idx) => {
+        const key = 800 + idx;
+        setTimeout(() => synth.noteOn(key, Number(hz), 0.72), idx * 145);
+        setTimeout(() => synth.noteOff(key), idx * 145 + 340);
+      });
+    } else {
+      valid.forEach((hz, idx) => synth.noteOn(820 + idx, Number(hz), 0.72));
+      setTimeout(() => {
+        valid.forEach((_, idx) => synth.noteOff(820 + idx));
+      }, 920);
+    }
+  },
   applyCircleFifths(offsetsVs12Tet, presetId) {
     setState({
       compareEqual12Tet: false,
@@ -291,7 +309,7 @@ const actions = {
       customSclLabel: '',
       customEdoN: edo
     };
-    if (edo === 24 || edo === 32) {
+    if (edo >= 5) {
       patch.keyboardModel = 'auto';
       if (!isCustomLayoutId(st.qwertyLayout)) patch.qwertyLayout = 'auto';
     }
@@ -591,6 +609,17 @@ function init() {
   const renderAll = (st) => {
     const c = getCopy(st.lang);
     const wolf = getWolfInfo();
+    document.body.classList.toggle('is-zen', Boolean(st.zenMode));
+    const zenBtn = document.getElementById('btn-zen-mode');
+    if (zenBtn) {
+      zenBtn.setAttribute('aria-pressed', String(Boolean(st.zenMode)));
+      zenBtn.setAttribute('title', c.zenEnter);
+    }
+    const exitZen = document.getElementById('btn-exit-zen');
+    if (exitZen) {
+      exitZen.hidden = !st.zenMode;
+      exitZen.textContent = c.zenExit;
+    }
     const foot = document.getElementById('lbl-footer');
     if (foot) foot.textContent = c.footer;
 

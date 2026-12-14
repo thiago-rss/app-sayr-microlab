@@ -1677,3 +1677,158 @@ html[data-shape="faceted"] .qwerty-keycap { border-radius: 4px; }
 }
 .radar-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.84rem; }
 .radar-pivot-line { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-gold); }
+
+/* ==========================================================================
+ * v4.8.0 — Onda 2: Serie Harmonica, Tonnetz, Teclado Isomorfico, Modo Zen & Ressonancia
+ * ========================================================================== */
+
+/* Micro-animacoes de ressonancia nas teclas e pads ativos */
+@keyframes sayrKeyResonance {
+  0% { filter: brightness(1.24); }
+  100% { filter: brightness(1.06); }
+}
+.concert-kb-svg.is-abstract .kb-key-white.is-active,
+.concert-kb-svg.is-abstract .kb-key-black.is-active,
+.concert-kb-svg.is-abstract .kb-key-quarter.is-active,
+.concert-kb-svg.is-abstract .kb-iso-pad.is-active {
+  animation: sayrKeyResonance 260ms var(--ease) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .concert-kb-svg.is-abstract .is-active { animation: none !important; }
+}
+
+/* Teclado Isomorfico Abstrato (32 Pads Arquitetonicos) */
+.kb-iso-pad {
+  fill: url(#kbNatGrad);
+  cursor: pointer;
+  opacity: 1;
+  transition: filter 110ms ease;
+}
+.kb-iso-pad:hover { filter: brightness(1.12); }
+.kb-iso-pad.is-root { fill: url(#kbRuby); }
+.kb-iso-pad.is-chord-tone { fill: url(#kbActive); }
+.kb-iso-pad.is-in-scale { fill: url(#kbNatRootGrad); }
+.kb-iso-pad.is-micro { fill: url(#kbQuarterGrad); }
+.kb-iso-pad.is-active { fill: url(#kbActive) !important; }
+
+.kb-iso-note {
+  fill: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.kb-iso-note.is-root { fill: #fbf6eb; }
+.kb-iso-note.is-chord-ink { fill: #140f0a; }
+.kb-iso-sub {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.kb-iso-sub.is-inflected { fill: var(--accent-micro); font-weight: 700; }
+.kb-iso-hint {
+  fill: var(--accent-gold);
+  opacity: 0.72;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Serie Harmonica (1..16) */
+.harm-series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  gap: 6px;
+}
+.harm-bar-card {
+  padding: 7px 5px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-panel) 74%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+.harm-bar-card:hover { border-color: var(--accent-gold); transform: translateY(-2px); }
+.harm-bar-card.is-root { border-color: var(--accent-gold); background: color-mix(in srgb, var(--accent-gold) 14%, var(--bg-elevated)); }
+.harm-bar-card.is-micro-prime { border-color: color-mix(in srgb, var(--accent-micro) 52%, var(--hairline)); }
+.harm-n { font-family: var(--font-mono); font-size: 0.64rem; color: var(--text-muted); font-weight: 700; }
+.harm-bar-track {
+  width: 14px;
+  height: 46px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--hairline) 70%, transparent);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.harm-bar-fill {
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-gold), color-mix(in srgb, var(--accent-gold) 45%, transparent));
+}
+.harm-bar-card.is-micro-prime .harm-bar-fill {
+  background: linear-gradient(180deg, var(--accent-micro), color-mix(in srgb, var(--accent-micro) 45%, transparent));
+}
+.harm-note { font-size: 0.78rem; color: var(--text-primary); }
+.harm-ratio { font-family: var(--font-mono); font-size: 0.64rem; color: var(--accent-gold); }
+.harm-dev { font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); }
+
+/* Rede Justa 5-Limit (Tonnetz SVG) */
+.tonnetz-svg { width: 100%; max-width: 580px; height: auto; margin: 0 auto; display: block; }
+.tonnetz-tri { cursor: pointer; }
+.tonnetz-tri-poly {
+  fill: color-mix(in srgb, var(--accent-gold) 10%, transparent);
+  stroke: var(--hairline);
+  stroke-width: 1;
+  transition: fill 130ms ease, stroke 130ms ease;
+}
+.tonnetz-tri.is-min .tonnetz-tri-poly { fill: color-mix(in srgb, var(--accent-micro) 10%, transparent); }
+.tonnetz-tri:hover .tonnetz-tri-poly { fill: color-mix(in srgb, var(--accent-gold) 28%, transparent); stroke: var(--accent-gold); }
+.tonnetz-tri-lbl { fill: var(--text-muted); font-size: 9px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.tonnetz-node { cursor: pointer; }
+.tonnetz-node-circle { fill: var(--bg-elevated); stroke: var(--border-soft); stroke-width: 1.4; transition: stroke 130ms ease; }
+.tonnetz-node.is-origin .tonnetz-node-circle { fill: #7c1c24; stroke: var(--accent-gold); stroke-width: 2; }
+.tonnetz-node:hover .tonnetz-node-circle { stroke: var(--accent-gold); stroke-width: 2; }
+.tonnetz-node-note { fill: var(--text-primary); font-size: 9.5px; font-weight: 700; text-anchor: middle; pointer-events: none; }
+.tonnetz-node.is-origin .tonnetz-node-note { fill: #fbf6eb; }
+.tonnetz-node-ratio { fill: var(--accent-gold); font-family: var(--font-mono); font-size: 7.2px; text-anchor: middle; pointer-events: none; }
+
+/* Modo Zen (Galeria Pura Focada no Instrumento) */
+body.is-zen {
+  padding-bottom: 24px;
+}
+body.is-zen .studio-header,
+body.is-zen .command-bar-shell,
+body.is-zen .studio-deck,
+body.is-zen .studio-footer {
+  display: none !important;
+}
+body.is-zen .studio-stage {
+  min-height: 100dvh;
+  padding-top: 28px;
+}
+.zen-exit-pill {
+  position: fixed;
+  top: 16px;
+  inset-inline-end: 20px;
+  z-index: 100;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-soft);
+  background: var(--glass-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-float);
+}
+.zen-exit-pill:hover { border-color: var(--accent-gold); color: var(--accent-gold); }

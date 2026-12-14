@@ -74,7 +74,7 @@ export function renderQwertyLegendDock(container, { state, setState, actions, on
     if (sc.steps12.length < 12) scalePcs = resolveHighlightPcs(rootPc, sc.steps12);
   }
 
-  const modelLbl = model === 'tet32' ? '32-TET' : model === 'tet24' ? '24-TET' : '12-TET';
+  const modelLbl = model === 'isomorphic' ? 'Isomorfico' : model === 'tet32' ? '32-TET' : model === 'tet24' ? '24-TET' : '12-TET';
   const activeLayoutName = map.customProfile
     ? map.customProfile.name
     : (() => {

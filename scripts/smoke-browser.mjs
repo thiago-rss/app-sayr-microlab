@@ -636,13 +636,62 @@ try {
   assert.notEqual(onda1.modAfterRadar, onda1.modBeforeRadar, 'Clicar em Modular deve atualizar a modalidade ativa: ' + onda1.modAfterRadar);
   console.log('  ✓ Suite 12 (Onda 1 v4.7.0): Grande Pauta 24-TET (0px shift + semi-bemois), Construtor/Inversoes (Cm) e Radar de Modulacao (' + onda1.radarCards + ' destinos -> ' + onda1.modAfterRadar + ') validados');
 
+  // 13. Onda 2 v4.8.0 — Serie Harmonica 1-16 & Tonnetz, Teclado Isomorfico Abstrato (32 pads) & Modo Zen
+  await reloadClean(1366, 840, false);
+  const onda2 = await evalJs(`(() => {
+    // 1) Pilar 2 -> Serie Harmonica & Tonnetz
+    document.querySelector('#dock-primary-row [data-pillar="acoustics"]')?.click();
+    document.querySelector('[data-acoustics-sub="harmonics"]')?.click();
+    const harmCards = document.querySelectorAll('#harmonic-series-grid .harm-bar-card').length;
+    const tonNodes = document.querySelectorAll('#tonnetz-svg .tonnetz-node').length;
+    const tonTris = document.querySelectorAll('#tonnetz-svg .tonnetz-tri').length;
+    document.getElementById('btn-toggle-deck-expand')?.click();
+
+    // 2) Teclado Isomorfico Abstrato (32 pads + mutacao 31-EDO em Auto)
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
+    document.querySelector('[data-quick-kb-model="isomorphic"]')?.click();
+    const isoPads = document.querySelectorAll('#keyboard-stage rect[data-iso-pad="1"]').length;
+    const isoModelAttr = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    // 3) Auto + 31-EDO via Ferramentas -> Scala deve ativar Isomorfico 31-EDO
+    document.querySelector('#atelier-cmd-bar [data-cmd-seg="keyboard"]')?.click();
+    document.querySelector('[data-quick-kb-model="auto"]')?.click();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.getElementById('btn-atelier-tools')?.click();
+    document.querySelector('#atelier-tools-popover [data-tool-entry="scala"]')?.click();
+    document.querySelector('[data-tools-edo="31"]')?.click();
+    const auto31Model = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-model');
+    const auto31Div = document.querySelector('#keyboard-stage svg')?.getAttribute('data-kb-division');
+    document.getElementById('btn-toggle-deck-expand')?.click();
+
+    // 4) Modo Zen (entrar via botao olho e sair via Esc)
+    document.getElementById('btn-zen-mode')?.click();
+    const zenOn = document.body.classList.contains('is-zen');
+    const exitVisible = !document.getElementById('btn-exit-zen')?.hidden;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const zenOff = !document.body.classList.contains('is-zen');
+
+    return { harmCards, tonNodes, tonTris, isoPads, isoModelAttr, auto31Model, auto31Div, zenOn, exitVisible, zenOff };
+  })()`);
+
+  assert.equal(onda2.harmCards, 16, 'Serie Harmonica deve renderizar 16 harmonicos clicaveis');
+  assert.equal(onda2.tonNodes, 15, 'Tonnetz deve renderizar 15 nos de razoes justas');
+  assert.equal(onda2.tonTris, 16, 'Tonnetz deve renderizar 16 triangulos harmonicos clicaveis');
+  assert.equal(onda2.isoPads, 32, 'Teclado Isomorfico Abstrato deve renderizar 32 pads SVG (4x8)');
+  assert.equal(onda2.isoModelAttr, 'isomorphic');
+  assert.equal(onda2.auto31Model, 'isomorphic', 'Auto + 31-EDO deve alternar palco para Isomorfico');
+  assert.equal(onda2.auto31Div, '31', 'Isomorfico em 31-EDO deve reportar divisao 31');
+  assert.equal(onda2.zenOn && onda2.exitVisible && onda2.zenOff, true, 'Modo Zen deve ativar, exibir pill de saida e sair por Esc');
+  console.log('  ✓ Suite 13 (Onda 2 v4.8.0): Serie Harmonica (16H), Tonnetz (15 nos / 16 triades), Isomorfico (32 pads + Auto 31-EDO) e Modo Zen validados');
+
   // 4. Mobile 390x844
   await reloadClean(390, 844, true);
   const overflow = await evalJs('document.documentElement.scrollWidth - window.innerWidth');
   assert.ok(overflow <= 2, 'Overflow horizontal no mobile: ' + overflow + 'px');
   assert.equal(errors.length, 0, 'Excecoes de runtime: ' + errors.join('; '));
   console.log('  ✓ Suite 4 (Mobile 390x844): 0 overflow horizontal e 0 excecoes de runtime');
-  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.7.0 (Onda 1: Pauta 24-TET + Construtor + Radar) aprovado 100%!');
+  console.log('\n✅ Smoke E2E do Sayr MicroLab v4.8.0 (Onda 2: Serie Harmonica, Tonnetz, Isomorfico & Zen) aprovado 100%!');
 } finally {
   ws.close();
   chrome.kill('SIGTERM');

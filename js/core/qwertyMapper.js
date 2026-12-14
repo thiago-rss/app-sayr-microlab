@@ -1,8 +1,9 @@
 // @ts-check
 /**
- * qwertyMapper.js — Motor de Mapeamento QWERTY Configuravel & Perfis Personalizados (12/24/32-TET)
- * Sayr MicroLab v4.6.0 · 100% puro (zero DOM)
+ * qwertyMapper.js — Motor de Mapeamento QWERTY & Modelos 12/24/32-TET + Isomorfico (Sayr MicroLab v4.8.0)
+ * 100% puro (zero DOM)
  */
+import { NOTE_NAMES_12 } from '../theory/scalaKbm.js';
 import { getModalityScaleById } from '../theory/modalityCatalog.js';
 import {
   PHYSICAL_KEY_ROWS_TOP_DOWN,
@@ -40,12 +41,13 @@ const FOUR_ROW_CODES_BOTTOM_UP = Object.freeze([
 
 export function resolveEffectiveKeyboardModel(state) {
   const pref = state?.keyboardModel || 'auto';
-  if (pref === 'piano12' || pref === 'tet24' || pref === 'tet32') return pref;
+  if (pref === 'piano12' || pref === 'tet24' || pref === 'tet32' || pref === 'isomorphic') return pref;
   if (state?.compareEqual12Tet) return 'piano12';
   const sclDeg = Number(state?.customScl?.degreeCount || 0);
   const edoN = Number(state?.customEdoN || 0);
   if (sclDeg === 32 || edoN === 32 || state?.temperamentId === 'edo_32tet') return 'tet32';
   if (sclDeg === 24 || edoN === 24 || state?.temperamentId === 'arabic_24tet') return 'tet24';
+  if ((sclDeg >= 5 && ![12, 24, 32].includes(sclDeg)) || (edoN >= 5 && ![12, 24, 32].includes(edoN))) return 'isomorphic';
   const sc = getModalityScaleById(state?.modalityScaleId);
   if (sc && sc.family === 'maqam' && sc.orientalCents && Object.keys(sc.orientalCents).length > 0) return 'tet24';
   return 'piano12';
@@ -59,7 +61,18 @@ export function resolveEffectiveQwertyLayout(state, effectiveModel = resolveEffe
     if (hit) return pref;
   }
   if (pref === 'piano_2row' || pref === 'linear_4row' || pref === 'harmonic_isomorphic') return pref;
+  if (effectiveModel === 'isomorphic') return 'harmonic_isomorphic';
   return effectiveModel === 'piano12' ? 'piano_2row' : 'linear_4row';
+}
+
+export function resolveIsomorphicDivision(state) {
+  const sclDeg = Number(state?.customScl?.degreeCount || 0);
+  const edoN = Number(state?.customEdoN || 0);
+  if (sclDeg >= 5 && sclDeg <= 72) return sclDeg;
+  if (edoN >= 5 && edoN <= 72) return edoN;
+  if (state?.temperamentId === 'edo_32tet') return 32;
+  if (state?.temperamentId === 'arabic_24tet') return 24;
+  return 12;
 }
 
 export function buildMicroStepPayload(stepIdx, stepsPerOct, state) {
@@ -79,14 +92,17 @@ export function buildMicroStepPayload(stepIdx, stepsPerOct, state) {
   const modStep = ((stepIdx % stepsPerOct) + stepsPerOct) % stepsPerOct;
   const noteName = stepsPerOct === 24
     ? (QUARTER_NAMES_24[modStep] + octNum)
-    : ('32#' + modStep);
+    : stepsPerOct === 12
+      ? ((NOTE_NAMES_12[modStep] || 'C') + octNum)
+      : (stepsPerOct + '#' + modStep);
   return {
-    model: stepsPerOct === 32 ? 'tet32' : 'tet24',
+    model: stepsPerOct === 32 ? 'tet32' : stepsPerOct === 24 ? 'tet24' : 'isomorphic',
     midi: nearestMidi,
     voiceKey,
     stepKey: stepsPerOct + ':' + stepIdx,
     stepIndex: stepIdx,
     modStep,
+    stepsPerOct,
     isQuarter: stepsPerOct === 24 && (modStep % 2 === 1),
     freqHz,
     noteName,
@@ -107,19 +123,50 @@ export function buildStepPayloadForModel(stepOffset, model, state) {
       stepKey: '',
       stepIndex: stepOffset,
       modStep: midi % 12,
+      stepsPerOct: 12,
       isQuarter: false,
       freqHz: entry.freqHz,
       noteName: entry.noteName,
       centsFrom12Tet: entry.centsFrom12Tet
     };
   }
+  if (model === 'isomorphic') {
+    const div = resolveIsomorphicDivision(state);
+    if (div === 12 && !state.customScl?.ok && !state.customEdoN) {
+      const midi = Math.max(24, Math.min(108, startMidi + stepOffset));
+      const entry = state.tuningTable?.[midi];
+      if (!entry || !entry.mapped) return null;
+      return {
+        model: 'isomorphic',
+        midi,
+        voiceKey: midi,
+        stepKey: 'iso:' + stepOffset,
+        stepIndex: stepOffset,
+        modStep: midi % 12,
+        stepsPerOct: 12,
+        isQuarter: false,
+        freqHz: entry.freqHz,
+        noteName: entry.noteName,
+        centsFrom12Tet: entry.centsFrom12Tet
+      };
+    }
+    const p = buildMicroStepPayload(stepOffset, div, state);
+    return { ...p, model: 'isomorphic', stepKey: 'iso:' + stepOffset };
+  }
   const stepsPerOct = model === 'tet32' ? 32 : 24;
   return buildMicroStepPayload(stepOffset, stepsPerOct, state);
 }
 
-/**
- * Constroi o mapa completo do teclado QWERTY ativo (padrao ou perfil personalizado do usuario).
- */
+export function getIsomorphicGenerators(div, layout = 'wicki_hayden') {
+  const fifth = Math.max(1, Math.round(div * Math.log2(1.5)));
+  const majorSecond = Math.max(1, Math.round(div * Math.log2(9 / 8)));
+  const majorThird = Math.max(1, Math.round(div * Math.log2(1.25)));
+  if (layout === 'harmonic_table') {
+    return { colStep: majorThird, rowStep: fifth };
+  }
+  return { colStep: majorSecond, rowStep: fifth };
+}
+
 export function buildActiveQwertyMap(state, effectiveModel = resolveEffectiveKeyboardModel(state)) {
   const layoutPref = String(state?.qwertyLayout || 'auto');
   const effectiveLayout = resolveEffectiveQwertyLayout(state, effectiveModel);
@@ -127,7 +174,6 @@ export function buildActiveQwertyMap(state, effectiveModel = resolveEffectiveKey
   const bindingsSnapshot = Object.create(null);
   const labelByMidi = new Map();
   const labelByStepKey = new Map();
-  /** @type {Array<{ rowId: string, kind: string, items: Array<{ code: string, keyLabel: string, stepOffset: number | null, payload: any }> }>} */
   const rows = [];
 
   const registerItem = (code, keyLabel, stepOffset) => {
@@ -189,8 +235,8 @@ export function buildActiveQwertyMap(state, effectiveModel = resolveEffectiveKey
     }
     for (let i = builtBottomUp.length - 1; i >= 0; i -= 1) rows.push(builtBottomUp[i]);
   } else {
-    const colStep = effectiveModel === 'tet32' ? 5 : effectiveModel === 'tet24' ? 4 : 2;
-    const rowStep = effectiveModel === 'tet32' ? 19 : effectiveModel === 'tet24' ? 14 : 7;
+    const div = effectiveModel === 'isomorphic' ? resolveIsomorphicDivision(state) : (effectiveModel === 'tet32' ? 32 : effectiveModel === 'tet24' ? 24 : 12);
+    const { colStep, rowStep } = getIsomorphicGenerators(div, state?.isomorphicLayout || 'wicki_hayden');
     const builtBottomUp = [];
     for (let r = 0; r < FOUR_ROW_CODES_BOTTOM_UP.length; r += 1) {
       const items = [];
