@@ -45,6 +45,7 @@ const CORE_ASSETS = [
   './js/views/studyPillarView.js',
   './js/views/toolsPillarView.js',
   './js/core/sayrSyncBridgeV5.js',
+  './js/core/sayrSyncBridge.js',
   './js/audio/midiInputRouter.js',
   './js/views/studioHelpModalView.js',
   './js/views/curriculumAndTeacherView.js',
