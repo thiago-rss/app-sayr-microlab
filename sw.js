@@ -53,6 +53,7 @@ const CORE_ASSETS = [
   './js/theory/theoryCurriculumAndGlossary.js',
   './js/views/harmonicSeriesSubView.js',
   './js/theory/harmonicSeriesTonnetz.js',
+  './js/theory/soundPhysicsEngine.js',
   './js/views/modulationRadarSubView.js',
   './js/views/chordBuilderSubView.js',
   './js/views/microtonalStaffView.js',
