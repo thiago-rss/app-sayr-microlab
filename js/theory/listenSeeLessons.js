@@ -191,7 +191,7 @@ export const LISTEN_SEE_LESSONS = Object.freeze([
     edo: 31,
     orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     visualModel: 'isomorphic',
-    demoMidis: [60, 64, 67],
+    demoMidis: [60, 70, 78, 85],
     badge: '31-EDO + Iso',
     copy: {
       pt: {
@@ -222,12 +222,12 @@ export const LISTEN_SEE_LESSONS = Object.freeze([
   },
   {
     id: 'makam_rast_53',
-    temperamentId: 'pythagorean',
+    temperamentId: 'turkish_53tet',
     rootPc: 0,
     edo: 53,
     orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     visualModel: 'piano24',
-    demoMidis: [60, 62, 64, 67],
+    demoMidis: [60, 69, 77, 82, 91],
     badge: '53-TET Rast',
     copy: {
       pt: {
@@ -263,7 +263,7 @@ export const LISTEN_SEE_LESSONS = Object.freeze([
     edo: 19,
     orientalOffsets: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     visualModel: 'isomorphic',
-    demoMidis: [60, 66, 71],
+    demoMidis: [60, 65, 71],
     badge: '19-EDO',
     copy: {
       pt: {

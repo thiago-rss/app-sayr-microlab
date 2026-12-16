@@ -1999,3 +1999,7 @@ html[data-theme-mode="light"] .concert-kb-svg.is-sculptural {
     opacity: 0.45;
   }
 }
+
+.curr-biblio-details { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border-subtle, rgba(255,255,255,0.14)); font-size: 0.78rem; }
+.curr-biblio-summary { cursor: pointer; font-weight: 600; opacity: 0.85; }
+.curr-biblio-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; opacity: 0.88; }

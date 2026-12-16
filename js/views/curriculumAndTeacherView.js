@@ -3,6 +3,7 @@
  * curriculumAndTeacherView.js — Sub-abas Curriculo, Glossario e Modo Professor/Aluno (Sayr MicroLab v4.9.0)
  * 100% DOM API (zero innerHTML, zero emojis).
  */
+import { resolveBibliographyForLesson, getBibliographyHeading, formatCitationText } from '../theory/bibliographyRegistry.js';
 import {
   ALL_CURRICULUM_LESSONS,
   CURRICULUM_CHAPTERS,
@@ -108,7 +109,22 @@ export function renderCurriculumSubView({ state, setState, actions }) {
     });
 
     btns.append(bRun, bDone);
-    card.append(top, desc, btns);
+    const bibDetails = document.createElement('details');
+    bibDetails.className = 'curr-biblio-details';
+    bibDetails.append(el('summary', 'curr-biblio-summary', getBibliographyHeading(isPt ? 'pt' : 'en')));
+    const bibUl = el('ul', 'curr-biblio-list');
+    const bibItems = resolveBibliographyForLesson({
+      studioId: 'microlab',
+      lessonId: lesson.id,
+      moduleId: chapter.id,
+      textHint: [lesson.titlePt, lesson.summaryPt, lesson.preset?.temperamentId || ''].join(' '),
+      maxItems: 2
+    });
+    for (const ref of bibItems) {
+      bibUl.append(el('li', 'curr-biblio-item', formatCitationText(ref)));
+    }
+    bibDetails.append(bibUl);
+    card.append(top, desc, btns, bibDetails);
     list.append(card);
   }
   frag.append(list);

@@ -54,6 +54,7 @@ const jsFiles = [
   'js/views/curriculumAndTeacherView.js',
   'js/theory/teacherStudentPack.js',
   'js/theory/theoryCurriculumAndGlossary.js',
+  'js/theory/bibliographyRegistry.js',
   'js/views/harmonicSeriesSubView.js',
   'js/theory/harmonicSeriesTonnetz.js',
   'js/views/modulationRadarSubView.js',

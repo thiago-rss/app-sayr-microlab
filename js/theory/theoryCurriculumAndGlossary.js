@@ -112,8 +112,8 @@ export const CURRICULUM_CHAPTERS = Object.freeze([
         id: 'cur_rast',
         titlePt: '4.1 Maqam Rast & a Terca Neutra (Sikah)',
         titleEn: '4.1 Maqam Rast & the Neutral Third (Sikah)',
-        summaryPt: 'Ative o teclado 24-TET e a Grande Pauta com semi-bemois para explorar o Jins Rast (1 - 2 - 3n - 4).',
-        summaryEn: 'Activate the 24-TET keyboard and Grand Staff half-flats to explore Jins Rast (1 - 2 - 3n - 4).',
+        summaryPt: 'Ative o teclado 24-TET e a Grande Pauta com semi-bemois para explorar o Jins Rast (pentacorde: 1 - 2 - 3n - 4 - 5).',
+        summaryEn: 'Activate the 24-TET keyboard and Grand Staff half-flats to explore Jins Rast (pentachord: 1 - 2 - 3n - 4 - 5).',
         preset: { temperamentId: 'arabic_24tet', rootPc: 0, scaleId: 'maqam_rast', showStaff: true, demoMidis: [60, 62, 64, 65, 67] }
       }),
       Object.freeze({
@@ -130,7 +130,7 @@ export const CURRICULUM_CHAPTERS = Object.freeze([
         titleEn: '4.3 24-TET vs. 53-TET (Holdrian Commas)',
         summaryPt: 'Use o Comparador A vs. B para traduzir desvios em cents para Komas Holdrianos da teoria otomana (22.64c/koma).',
         summaryEn: 'Use the A vs. B Comparator to translate cent offsets into Ottoman Holdrian Commas (22.64c/comma).',
-        preset: { temperamentId: 'just_5limit', rootPc: 0, scaleId: 'major', pillar: 'acoustics', subTab: 'comparator', demoMidis: [60, 64, 67] }
+        preset: { temperamentId: 'turkish_53tet', rootPc: 0, scaleId: 'major', pillar: 'acoustics', subTab: 'comparator', demoMidis: [60, 64, 67] }
       })
     ])
   }),
