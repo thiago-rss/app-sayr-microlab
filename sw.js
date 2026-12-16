@@ -60,7 +60,8 @@ const CORE_ASSETS = [
   './js/theory/modulationRadarEngine.js',
   './js/theory/chordBuilderEngine.js',
   './js/core/sayrpackCodec.js',
-  './js/theory/bibliographyRegistry.js'
+  './js/theory/bibliographyRegistry.js',
+  './js/audio/fieldReportEngine.js'
 ];
 
 self.addEventListener('install', (event) => {
