@@ -606,7 +606,42 @@ const actions = {
       }
     });
   },
-  setProgressionBpm(bpm) {
+  toggleIntervalDuel() {
+    const st = getState();
+    if (st.intervalDuelOn) {
+      progPlayer.stop(true);
+      synth.panicStop();
+      setState({ intervalDuelOn: false, progPlaying: false, progStepIndex: -1, compareEqual12Tet: false }, { skipSave: true });
+      return;
+    }
+    const targetTemp = (!st.temperamentId || st.temperamentId === 'equal_12tet') ? 'meantone_quarter' : st.temperamentId;
+    setState({
+      temperamentId: targetTemp,
+      customScl: null,
+      compareEqual12Tet: false,
+      progPresetId: 'wolf_contrast',
+      intervalDuelOn: true
+    }, { skipSave: true });
+    let cycleFlip = 0;
+    progPlayer.start({
+      presetId: 'wolf_contrast',
+      bpm: st.progBpm || 64,
+      onStep: (info) => {
+        if (info.stepIndex === 0 && cycleFlip > 0) {
+          setState({ compareEqual12Tet: !getState().compareEqual12Tet }, { skipSave: true });
+        }
+        if (info.stepIndex === 0) cycleFlip += 1;
+        const cur = getState();
+        const midis = resolveStepMidis(info, cur.rootPc, cur.startMidi || 48);
+        setState({ progPlaying: true, progStepIndex: info.stepIndex, intervalDuelOn: true }, { skipSave: true });
+        auditionMidisChord(midis, false);
+      },
+      onStop: () => {
+        setState({ progPlaying: false, progStepIndex: -1, intervalDuelOn: false }, { skipSave: true });
+      }
+    });
+  },
+    setProgressionBpm(bpm) {
     progPlayer.setBpm(bpm);
     setState({ progBpm: bpm }, { skipSave: true });
   },
@@ -680,6 +715,7 @@ const actions = {
     const bpm = rhythm.tap();
     setState({ metroBpm: bpm });
   },
+  resumeAudio() { try { synth?.ctx?.resume?.(); synth?.ensureAudioContext?.(); } catch {} },
   panicStop() {
     synth.panicStop();
     drone.stop();

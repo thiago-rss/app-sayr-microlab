@@ -314,7 +314,16 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       const z2 = el('div', 'menu-zone');
       z2.dataset.menuZone = 'session';
       z2.append(el('span', 'pop-section-label', c.menuSession));
-      const cbBtn = el('button', 'pop-action-btn' + (state.colorblindMode ? ' is-active' : ''), (isPt ? 'Formas & Daltonismo: ' : 'Shapes & Colorblind: ') + (state.colorblindMode ? 'ON' : 'OFF'));
+      const MENU_ACCESS_COPY = {
+        pt: { cb: 'Formas & Daltonismo', resume: 'Reativar Áudio (iOS / Safari)' },
+        en: { cb: 'Shapes & Colorblind', resume: 'Resume Audio (iOS / Safari)' },
+        es: { cb: 'Formas y Daltonismo', resume: 'Reactivar Audio (iOS / Safari)' },
+        fr: { cb: 'Formes & Daltonisme', resume: 'Réactiver Audio (iOS / Safari)' },
+        ar: { cb: 'الأشكال وعمى الألوان', resume: 'إعادة تفعيل الصوت' },
+        tr: { cb: 'Şekiller ve Renk Körlüğü', resume: 'Sesi Yeniden Başlat' }
+      };
+      const ac = MENU_ACCESS_COPY[state.lang] || MENU_ACCESS_COPY.en;
+      const cbBtn = el('button', 'pop-action-btn' + (state.colorblindMode ? ' is-active' : ''), ac.cb + ': ' + (state.colorblindMode ? 'ON' : 'OFF'));
       cbBtn.type = 'button';
       cbBtn.addEventListener('click', () => setState({ colorblindMode: !state.colorblindMode }));
       const syncBtn = el('button', 'pop-action-btn' + (state.syncLiveEnabled !== false ? ' is-active' : ''), c.syncLiveLabel + ': ' + (state.syncLiveEnabled !== false ? 'ON' : 'OFF'));
@@ -323,7 +332,15 @@ export function mountHeaderAndPopovers({ getState, setState, actions }) {
       const panicBtn = el('button', 'pop-action-btn', c.splitPanic);
       panicBtn.type = 'button';
       panicBtn.addEventListener('click', () => { actions.panicStop(); setState({ openPopover: null }, { skipSave: true }); });
-      z2.append(cbBtn, syncBtn, panicBtn);
+      const resumeAudioBtn = el('button', 'pop-action-btn', ac.resume);
+      resumeAudioBtn.type = 'button';
+      resumeAudioBtn.id = 'btn-menu-resume-audio';
+      resumeAudioBtn.addEventListener('click', () => {
+        if (typeof actions.resumeAudio === 'function') actions.resumeAudio();
+        else actions.panicStop();
+        setState({ openPopover: null }, { skipSave: true });
+      });
+      z2.append(cbBtn, syncBtn, resumeAudioBtn, panicBtn);
 
       // Zone 3: Studio & Theory (2-col grid)
       const z3 = el('div', 'menu-zone');

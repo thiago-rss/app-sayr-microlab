@@ -242,7 +242,16 @@ export function renderStudyPillar({ state, setState, actions }) {
     rng.type = 'range'; rng.min = '44'; rng.max = '144'; rng.step = '2'; rng.value = String(bpmVal);
     rng.addEventListener('input', () => actions.setProgressionBpm(Number(rng.value)));
 
-    bar.append(selP, bPlay, bAb, rng, el('span', 'cap-badge', bpmVal + ' BPM'));
+    const duelLabel = state.intervalDuelOn
+      ? (isPt ? ('Duelo A/B: ON (' + (state.compareEqual12Tet ? '12-TET' : 'Histórico') + ')') : ('Interval Duel: ON (' + (state.compareEqual12Tet ? '12-TET' : 'Historical') + ')'))
+      : (isPt ? 'Duelo de Intervalos (A/B)' : 'Interval Duel (A/B)');
+    const bDuel = el('button', state.intervalDuelOn ? 'cap-btn-accent' : 'cap-chip', duelLabel);
+    bDuel.id = 'btn-interval-duel-v4';
+    bDuel.type = 'button';
+    bDuel.setAttribute('aria-pressed', String(Boolean(state.intervalDuelOn)));
+    bDuel.addEventListener('click', () => actions.toggleIntervalDuel?.());
+
+    bar.append(selP, bPlay, bAb, bDuel, rng, el('span', 'cap-badge', bpmVal + ' BPM'));
     card.append(bar);
 
     const stepsRow = el('div', 'prog-steps-grid');
