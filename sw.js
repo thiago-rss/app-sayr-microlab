@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   './manifest.json',
   './assets/icon.svg',
   './styles/atelier-v4.css',
+  './styles/sayrInstrumentarium.css',
   './js/main.js',
   './js/state/store.js',
   './js/core/themes.js',
@@ -71,6 +72,8 @@ const CORE_ASSETS = [
   './js/audio/workletClockBridge.js',
   './js/audio/sayrDspEngine.js',
   './js/audio/takeLabEngine.js',
+  './js/audio/polyCqtEngine.js',
+  './js/audio/microtonalTranscriber.js',
   './js/ui/workbookExporter.js'
 ];
 
