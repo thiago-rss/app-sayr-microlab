@@ -25,6 +25,25 @@ function toBase64Url(str) {
  * @param {{ entityId?: string, temperamentId?: string, rootPc?: number, a4Hz?: number, themeId?: string, archId?: string, lang?: string }} st
  */
 export function buildSisterStudioUrl(studioKey, st) {
+  if (studioKey === 'iqa') {
+    const lang = /^(pt|en|es|fr|ar|tr)$/.test(String(st?.lang || '')) ? st.lang : 'pt';
+    const payload = {
+      v: 1,
+      src: 'microlab',
+      app: 'iqa',
+      e: String(st?.entityId || 'rast').replace(/^maqam_/, ''),
+      th: String(st?.themeId || 'damascus_oud'),
+      arch: String(st?.archId || 'fluid'),
+      l: lang,
+      lang
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const rawUrl = 'https://thiago-rss.github.io/app-sayr-iqa/#s=' + b64;
+    return rawUrl;
+  }
   const base = SISTER_STUDIO_URLS[studioKey];
   if (!base) return '';
   const entity = String(st?.entityId || 'rast').replace(/^maqam_/, '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'rast';
