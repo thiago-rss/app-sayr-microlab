@@ -2,6 +2,8 @@
 /**
  * rhythmEngine.js — Motor Ritmico Lookahead Web Audio da Suite Sayr (Sayr MicroLab v3.3.0)
  */
+import { createSampleAccurateClock } from './workletClockBridge.js';
+
 export const RHYTHM_PATTERNS = Object.freeze([
   Object.freeze({ id: 'meter_4_4', labelPt: '4/4 (Pulso Padrao)', labelEn: '4/4 (Standard Pulse)', steps: ['D', 'T', 'T', 'T'], subDiv: 1 }),
   Object.freeze({ id: 'meter_3_4', labelPt: '3/4 (Valsa / Ternario)', labelEn: '3/4 (Triple)', steps: ['D', 'T', 'T'], subDiv: 1 }),
@@ -25,8 +27,7 @@ export class MicroRhythmEngine {
     this.patternId = 'meter_4_4';
     this.isPlaying = false;
     this.stepIdx = 0;
-    this.nextNoteTime = 0;
-    this._timerId = null;
+    this._clock = null;
     this._noiseBuf = null;
     this._tapTimes = [];
   }
@@ -37,12 +38,14 @@ export class MicroRhythmEngine {
 
   setBpm(bpm) {
     this.bpm = Math.max(40, Math.min(220, Math.round(Number(bpm) || 120)));
+    if (this._clock) this._clock.setBpm(this.bpm);
     return this.bpm;
   }
 
   setPattern(id) {
     this.patternId = getRhythmPatternById(id).id;
     this.stepIdx = 0;
+    if (this._clock) this._clock.setSubdivision(this.getPattern().subDiv || 1);
     return this.patternId;
   }
 
@@ -105,24 +108,18 @@ export class MicroRhythmEngine {
     } catch {}
   }
 
-  _scheduler() {
-    if (!this.isPlaying) return;
-    const ctx = this.getContext();
-    if (!ctx || ctx.state !== 'running') return;
-    if (this.nextNoteTime < ctx.currentTime - 0.25) this.nextNoteTime = ctx.currentTime + 0.03;
+  _onClockTick(ctx, audioTime) {
+    if (!this.isPlaying || !ctx || ctx.state !== 'running') return;
     const pat = this.getPattern();
-    const stepDurSec = 60 / this.bpm / (pat.subDiv || 1);
-    while (this.nextNoteTime < ctx.currentTime + 0.12) {
-      const idx = this.stepIdx % pat.steps.length;
-      const stroke = pat.steps[idx];
-      this._scheduleStroke(ctx, stroke, this.nextNoteTime);
-      const delayMs = Math.max(0, Math.round((this.nextNoteTime - ctx.currentTime) * 1000));
-      setTimeout(() => {
-        if (this.isPlaying) this.onBeat(idx, pat.steps.length, stroke);
-      }, delayMs);
-      this.stepIdx = (idx + 1) % pat.steps.length;
-      this.nextNoteTime += stepDurSec;
-    }
+    const t = Math.max(ctx.currentTime, Number.isFinite(audioTime) ? audioTime : ctx.currentTime);
+    const idx = this.stepIdx % pat.steps.length;
+    const stroke = pat.steps[idx];
+    this._scheduleStroke(ctx, stroke, t);
+    const delayMs = Math.max(0, Math.round((t - ctx.currentTime) * 1000));
+    setTimeout(() => {
+      if (this.isPlaying) this.onBeat(idx, pat.steps.length, stroke);
+    }, delayMs);
+    this.stepIdx = (idx + 1) % pat.steps.length;
   }
 
   start() {
@@ -130,16 +127,20 @@ export class MicroRhythmEngine {
     const ctx = this.getContext();
     this.isPlaying = true;
     this.stepIdx = 0;
-    this.nextNoteTime = ctx ? ctx.currentTime + 0.03 : 0;
-    this._scheduler();
-    this._timerId = setInterval(() => this._scheduler(), 25);
+    const pat = this.getPattern();
+    this._clock = createSampleAccurateClock(ctx, {
+      bpm: this.bpm,
+      subdivision: pat.subDiv || 1,
+      onTick: ({ audioTime }) => this._onClockTick(ctx, audioTime)
+    });
+    this._clock.start();
   }
 
   stop() {
     this.isPlaying = false;
-    if (this._timerId !== null) {
-      clearInterval(this._timerId);
-      this._timerId = null;
+    if (this._clock) {
+      this._clock.dispose();
+      this._clock = null;
     }
     this.stepIdx = 0;
     const pat = this.getPattern();
