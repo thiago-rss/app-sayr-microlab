@@ -18,6 +18,7 @@ const jsFiles = [
   'js/core/qwertyProfiles.js',
   'js/core/qwertyMapper.js',
   'js/core/sisterStudioLinks.js',
+  'js/core/sayrpackCodec.js',
   'js/security/securityGuard.js',
   'js/theory/scalaKbm.js',
   'js/theory/temperamentCatalogV4.js',

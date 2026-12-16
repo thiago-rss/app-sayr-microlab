@@ -58,7 +58,8 @@ const CORE_ASSETS = [
   './js/views/chordBuilderSubView.js',
   './js/views/microtonalStaffView.js',
   './js/theory/modulationRadarEngine.js',
-  './js/theory/chordBuilderEngine.js'
+  './js/theory/chordBuilderEngine.js',
+  './js/core/sayrpackCodec.js'
 ];
 
 self.addEventListener('install', (event) => {
