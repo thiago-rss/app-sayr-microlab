@@ -33,6 +33,7 @@ const jsFiles = [
   'js/audio/audioSignalChain.js',
   'js/audio/instrumentAudioRegistry.js',
   'js/audio/pianoSynthEngine.js',
+  'js/audio/stageAudioController.js',
   'js/audio/rhythmEngine.js',
   'js/audio/midiMpeBridge.js',
   'js/audio/bleMidiBridge.js',

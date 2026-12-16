@@ -100,15 +100,20 @@ const evalJs = async (expression) => {
 await send('Page.enable');
 await send('Runtime.enable');
 
+let suiteRunId = 0;
 async function reloadClean(width = 1366, height = 840, mobile = false) {
-  await evalJs('try { localStorage.clear(); sessionStorage.clear(); } catch {}');
+  suiteRunId += 1;
+  await evalJs('try { localStorage.clear(); sessionStorage.clear(); if (location.hash) history.replaceState(null, "", "/"); } catch {}');
+  await send('Page.navigate', { url: 'about:blank' });
+  await new Promise((r) => setTimeout(r, 40));
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
-  await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/' });
-  for (let i = 0; i < 30; i += 1) {
+  await send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/?suite=' + suiteRunId });
+  for (let i = 0; i < 35; i += 1) {
     await new Promise((r) => setTimeout(r, 80));
     const ready = await evalJs('Boolean(document.querySelector("#keyboard-stage svg [data-midi]"))');
     if (ready) break;
   }
+  await evalJs('try { localStorage.clear(); sessionStorage.clear(); } catch {}');
 }
 
 try {
@@ -160,6 +165,7 @@ try {
   console.log('  ✓ Suite 1 (Cold Boot v4.4.1): Palco livre (' + Math.round(boot.stageRatio * 100) + '%), Legenda + Referencia Viva, 0.0px layout shift ao tocar e Dock recolhido validados');
 
   // 2. Temas (16), Claro/Escuro, 4 Arquiteturas, Menu 4 Zonas e Arabe RTL
+  await reloadClean(1366, 840, false);
   const themesCheck = await evalJs(`(() => {
     const darkBg = getComputedStyle(document.body).backgroundColor;
     document.getElementById('btn-toggle-themes')?.click();

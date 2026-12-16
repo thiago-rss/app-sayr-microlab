@@ -61,7 +61,9 @@ const CORE_ASSETS = [
   './js/theory/chordBuilderEngine.js',
   './js/core/sayrpackCodec.js',
   './js/theory/bibliographyRegistry.js',
-  './js/audio/fieldReportEngine.js'
+  './js/audio/fieldReportEngine.js',
+  './js/core/sayrUrlCodec.js',
+  './js/audio/stageAudioController.js'
 ];
 
 self.addEventListener('install', (event) => {
