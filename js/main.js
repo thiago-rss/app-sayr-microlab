@@ -47,6 +47,32 @@ const syncBridge = createSayrSyncBridge({
   onContextPatch: (patch) => {
     applyingRemoteSync = true;
     try { setState(patch, { skipSave: true }); } finally { applyingRemoteSync = false; }
+  },
+  onTransportEvent: (tr) => {
+    if (!tr) return;
+    applyingRemoteSync = true;
+    try {
+      const st = getState();
+      if (Number.isFinite(tr.bpm) && tr.bpm !== st.metroBpm) {
+        actions.setBpm(tr.bpm);
+      }
+      if (tr.action === 'start' && !st.rhythmPlaying) {
+        actions.toggleRhythm();
+      } else if (tr.action === 'stop' && st.rhythmPlaying) {
+        actions.toggleRhythm();
+      }
+    } finally {
+      applyingRemoteSync = false;
+    }
+  },
+  onLiveNote: (note) => {
+    if (!note || (note.src !== 'desktop-workbench' && note.src !== 'portal')) return;
+    if (!Number.isFinite(note.midi)) return;
+    if (note.kind === 'on') {
+      audioCtrl.noteDown(note.midi, 0.78);
+    } else if (note.kind === 'off') {
+      audioCtrl.noteUp(note.midi);
+    }
   }
 });
 
