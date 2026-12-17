@@ -1,3 +1,4 @@
+import { applyRuntimeProfileToDom } from './ui/runtimeProfile.js';
 import { initSayrTermPopover } from './ui/termPopover.js';
 // @ts-check
 /**
@@ -569,3 +570,5 @@ if (typeof document !== 'undefined') {
 }
 
 initSayrTermPopover();
+
+applyRuntimeProfileToDom();
