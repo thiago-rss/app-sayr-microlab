@@ -546,3 +546,16 @@ if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 }
+
+// Onda 4+5 (v2.14.0): Foco no Teclado Microtonal com persistência local
+if (typeof document !== 'undefined') {
+  const microFocusKey = 'sayr_micro_stage_focus_v1';
+  const microFocusBtn = document.getElementById('btn-micro-stage-focus');
+  const applyMicroFocus = (on) => {
+    document.body.classList.toggle('micro-stage-focus', Boolean(on));
+    if (microFocusBtn) microFocusBtn.setAttribute('aria-pressed', String(Boolean(on)));
+    try { window.localStorage?.setItem(microFocusKey, on ? '1' : '0'); } catch {}
+  };
+  try { if (window.localStorage?.getItem(microFocusKey) === '1') applyMicroFocus(true); } catch {}
+  microFocusBtn?.addEventListener('click', () => applyMicroFocus(!document.body.classList.contains('micro-stage-focus')));
+}
