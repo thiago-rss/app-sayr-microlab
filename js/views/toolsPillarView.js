@@ -373,9 +373,8 @@ export function renderToolsPillar({ state, setState, actions }) {
       mkExpBtn('btn-copy-hash-v4', isPt ? 'Copiar Link da Sessao (#s=...)' : 'Copy Session Link (#s=...)', '#S=...', () => {
         const hash = encodeSessionHashV4(state);
         const fullUrl = window.location.origin + window.location.pathname + hash;
-        try { window.history.replaceState(null, '', hash); } catch {}
         try { navigator.clipboard?.writeText(fullUrl).catch(() => {}); } catch {}
-        toolsStatusNote = 'Link atualizado: ' + hash.slice(0, 42) + '...';
+        toolsStatusNote = isPt ? 'Link de sessao copiado para a area de transferencia.' : 'Session link copied to clipboard.';
         setState({ toolsTick: Date.now() }, { skipSave: true });
       }),
       mkExpBtn('btn-print-sheet-v4', isPt ? 'Imprimir Prancha do Dossie' : 'Print Dossier Sheet', 'PDF / PRINT', () => {

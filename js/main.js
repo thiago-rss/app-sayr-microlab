@@ -530,9 +530,16 @@ function init() {
     if (msg) syncBridge.handleIncomingSyncMessage(msg);
   });
 
+  if (typeof window !== 'undefined' && window.location.hash) {
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+  }
+
   window.addEventListener('hashchange', () => {
     const patch = decodeSessionHashV4(window.location.hash);
     if (patch && Object.keys(patch).length > 0) setState(patch);
+    if (window.location.hash) {
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+    }
   });
 
   loadEditorialFontsAsync();
