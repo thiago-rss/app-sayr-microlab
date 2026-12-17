@@ -74,7 +74,8 @@ const CORE_ASSETS = [
   './js/audio/takeLabEngine.js',
   './js/audio/polyCqtEngine.js',
   './js/audio/microtonalTranscriber.js',
-  './js/ui/workbookExporter.js'
+  './js/ui/workbookExporter.js',
+  './js/ui/termPopover.js'
 ];
 
 self.addEventListener('install', (event) => {

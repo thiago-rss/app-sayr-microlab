@@ -1,3 +1,4 @@
+import { initSayrTermPopover } from './ui/termPopover.js';
 // @ts-check
 /**
  * main.js — Orquestrador enxuto do Sayr MicroLab (Fase 3 · Onda 3C)
@@ -566,3 +567,5 @@ if (typeof document !== 'undefined') {
   try { if (window.localStorage?.getItem(microFocusKey) === '1') applyMicroFocus(true); } catch {}
   microFocusBtn?.addEventListener('click', () => applyMicroFocus(!document.body.classList.contains('micro-stage-focus')));
 }
+
+initSayrTermPopover();
