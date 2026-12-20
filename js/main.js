@@ -76,17 +76,6 @@ const syncBridge = createSayrSyncBridge({
   }
 });
 
-function loadEditorialFontsAsync() {
-  if (typeof document === 'undefined' || document.getElementById('sayr-v4-fonts')) return;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-  try {
-    const link = document.createElement('link');
-    link.id = 'sayr-v4-fonts';
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
-    document.head.append(link);
-  } catch {}
-}
 
 function buildIdleStageReference(st) {
   const isPt = st.lang === 'pt';
@@ -570,7 +559,6 @@ function init() {
     }
   });
 
-  loadEditorialFontsAsync();
 
   if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
