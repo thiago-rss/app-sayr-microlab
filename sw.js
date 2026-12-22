@@ -11,6 +11,7 @@ const CORE_ASSETS = [
   './styles/atelier-v4.css',
   './styles/sayrInstrumentarium.css',
   './js/main.js',
+  './js/ui/sayrTrailBanner.js',
   './js/state/store.js',
   './js/core/themes.js',
   './js/core/themeGraphics.js',
